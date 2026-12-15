@@ -390,6 +390,74 @@ async function rollAeonUltimate(item, actor) {
   return damageRoll ?? attack;
 }
 
+function weaponSkillKey(item) {
+  const weaponGroup = String(item.system.weaponGroup ?? "").toLowerCase();
+  return item.system.weaponSkill || (weaponGroup === "bows" || weaponGroup === "crossbows" ? "ranged" : weaponGroup === "staves" ? "spellcraft" : "one-handed");
+}
+
+function weaponModeOf(item) {
+  const weaponGroup = String(item.system.weaponGroup ?? "").toLowerCase();
+  return ["bows", "crossbows"].includes(weaponGroup) || /ranged|range|distance/i.test(String(item.system.range ?? "")) ? "ranged" : "melee";
+}
+
+/**
+ * Weapon chat card: a short description with Attack and Damage buttons, so
+ * the hit is rolled first and the damage only when the attack lands.
+ */
+async function postItemCard(item, actor) {
+  const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
+  const t = key => game.i18n.localize(key);
+  const skillKey = weaponSkillKey(item);
+  const subtitle = [item.system.category || item.system.weaponGroup, t(SKILL_LABELS[skillKey] ?? skillKey), item.system.range].filter(Boolean).map(esc).join(" · ");
+  const description = item.system.specialRules || item.system.description || "";
+  const damage = item.system.damage?.formula || item.system.roll?.formula || "";
+  const damageType = itemDamageType(item);
+  const proficient = actor.type === "npc" || !item.system.weaponGroup || actor.system.combat.weaponProficiencies?.includes(String(item.system.weaponGroup).toLowerCase());
+  const tags = [
+    damage && `${esc(damage)} ${esc(damageType)}`,
+    item.system.attack?.bonus ? `${t("LA.WeaponBonus")} ${signed(safeNumber(item.system.attack.bonus))}` : "",
+    item.system.weaponSize,
+    item.system.equipped ? t("LA.Equipped") : t("LA.NotEquipped"),
+    proficient ? t("LA.Proficient") : t("LA.UnproficientPenalty")
+  ].filter(Boolean).map(tag => `<span class="la-card-tag">${esc(tag)}</span>`).join("");
+  const content = `<div class="la-item-card" data-item-uuid="${esc(item.uuid)}" data-actor-uuid="${esc(actor.uuid)}">
+    <header class="la-card-header"><img src="${esc(resolveItemIcon(item.toObject()))}" alt=""><div><h3>${esc(item.name)}</h3><span class="la-card-sub">${subtitle}</span></div></header>
+    ${description ? `<details class="la-card-desc"><summary>${t("LA.Description")}</summary><p>${esc(description)}</p></details>` : ""}
+    <div class="la-card-buttons">
+      <button type="button" data-la-card="attack"><i class="fas fa-dice-d20"></i> ${t("LA.Attack")}</button>
+      ${damage ? `<button type="button" data-la-card="damage"><i class="fas fa-droplet"></i> ${t("LA.Damage")}</button>` : ""}
+    </div>
+    <footer class="la-card-tags">${tags}</footer>
+  </div>`;
+  return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content, flags: { "last-arc-analogue": { itemCard: true } } });
+}
+
+function bindItemCard(message, html) {
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  const card = root?.querySelector?.(".la-item-card");
+  if (!card || card.dataset.laBound) return;
+  card.dataset.laBound = "1";
+  for (const button of card.querySelectorAll("[data-la-card]")) {
+    button.addEventListener("click", async event => {
+      event.preventDefault();
+      const item = await fromUuid(card.dataset.itemUuid);
+      if (!item?.isOwner) return ui.notifications.warn(game.i18n.localize("LA.ItemCardNotOwner"));
+      button.disabled = true;
+      try {
+        if (button.dataset.laCard === "attack") {
+          const result = await item.rollAttack();
+          if (result && message.isOwner) await message.setFlag("last-arc-analogue", "naturalTwenty", result.naturalTwenty);
+        } else {
+          await item.rollDamage({ naturalTwenty: !!message.getFlag("last-arc-analogue", "naturalTwenty") });
+        }
+      } catch (error) {
+        console.error(`Last Arc | Item card ${button.dataset.laCard} failed`, error);
+        ui.notifications.error(game.i18n.localize("LA.ItemRollFailed"));
+      } finally { button.disabled = false; }
+    });
+  }
+}
+
 function itemDamageType(item) {
   const type = String(item.system.damage?.type ?? item.system.damageType ?? "unaspected");
   if (!/^see text$/i.test(type)) return type;
@@ -469,6 +537,19 @@ Hooks.once("init", () => {
   Hooks.on("renderDialog", themeDialog);
   Hooks.on("renderDialogV2", themeDialog);
   registerHeroPoints();
+  // Game paused banner: Last Arc emblem instead of Foundry's spinning clockwork.
+  const themePause = (_app, html) => {
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    const pause = root?.id === "pause" ? root : root?.querySelector?.("#pause") ?? document.getElementById("pause");
+    if (!pause) return;
+    pause.classList.add("la-pause");
+    const img = pause.querySelector("img");
+    if (img) { img.src = "systems/last-arc-analogue/assets/ui/pause-emblem.png"; img.classList.remove("fa-spin"); }
+  };
+  Hooks.on("renderGamePause", themePause);
+  Hooks.on("renderPause", themePause);
+  Hooks.on("renderChatMessage", bindItemCard);
+  Hooks.on("renderChatMessageHTML", bindItemCard);
   registerDamageChatControls();
   registerRuleStatusEffects();
   Hooks.on("renderChatMessage", (_message, html) => applyImageFallbacks(html));
@@ -914,8 +995,6 @@ class LastArcItem extends Item {
     if (actor?.system.aeon?.isAeon && this.type === "feature" && this.system.automation?.kind === "aeonUltimate") return rollAeonUltimate(this, actor);
     if (actor?.system.aeon?.isAeon && this.type === "feature" && this.system.automation?.kind === "aeonAction") return rollAeonAction(this, actor);
     let formula = this.system.damage?.formula || this.system.roll?.formula;
-    let weaponMode = "melee";
-    let meleeStrike = null;
     const title = this.name;
     let damageTitle = title;
     if (this.type === "armor" && this.system.armorType === "shield" && actor) {
@@ -931,49 +1010,8 @@ class LastArcItem extends Item {
       if (game.combat) await actor.update({ "system.combat.shieldBlocksThisTurn": safeNumber(actor.system.combat.shieldBlocksThisTurn) + 1 });
       return block;
     }
-    if (this.type === "weapon" && actor) {
-      if (actor.system.combat.injuries?.some(injury => injury.type === "severed-arm") && (this.system.weaponSkill === "two-handed" || safeNumber(this.system.hands) >= 2)) {
-        ui.notifications.warn(game.i18n.localize("LA.CannotUseTwoHandedSeveredArm"));
-        return null;
-      }
-      const weaponGroup = String(this.system.weaponGroup ?? "").toLowerCase();
-      const staticAdversaryAttack = actor.type === "npc" && this.system.npcStaticAttack;
-      const proficiencyPenalty = !staticAdversaryAttack && weaponGroup && !actor.system.combat.weaponProficiencies?.includes(weaponGroup) ? -5 : 0;
-      const performanceAttackBonus = safeNumber(actor.system.combat.performanceWeaponSkillBonus) + safeNumber(actor.system.combat.performanceAttackBonus);
-      const skillKey = this.system.weaponSkill || (weaponGroup === "bows" || weaponGroup === "crossbows" ? "ranged" : weaponGroup === "staves" ? "spellcraft" : "one-handed");
-      const skillBonus = safeNumber(actor.system.skills?.[skillKey]?.total);
-      const bonus = skillBonus + safeNumber(this.system.attack?.bonus) + proficiencyPenalty + performanceAttackBonus;
-      const attack = await (new Roll(statusRollFormula(actor, `1d20 + (${bonus})`), actor.getRollData())).evaluate();
-      const specialNote = this.system.specialRules ? `<br><small>${foundry.utils.escapeHTML(this.system.specialRules)}</small>` : "";
-      const blindHint = actorHasStatus(actor, "blinded") ? `<br><small>${game.i18n.localize("LA.StatusBlindAttackHint")}</small>` : "";
-      await attack.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${game.i18n.localize("LA.AttackRoll")}: ${foundry.utils.escapeHTML(title)} (${game.i18n.localize(SKILL_LABELS[skillKey] ?? skillKey)} ${signed(skillBonus)}; ${game.i18n.localize("LA.WeaponBonus")} ${signed(safeNumber(this.system.attack?.bonus))}${proficiencyPenalty ? `; ${game.i18n.localize("LA.UnproficientPenalty")}` : ""})${specialNote}${blindHint}` });
-      for (const token of game.user?.targets ?? []) await breakConfusionOnAllyAttack(actor, token.actor, attack.total);
-      const naturalTwenty = attack.dice.some(die => die.results?.some(result => result.result === 20 && result.active !== false));
-      weaponMode = ["bows", "crossbows"].includes(weaponGroup) || /ranged|range|distance/i.test(String(this.system.range ?? "")) ? "ranged" : "melee";
-      if (formula) {
-        const levelBonus = staticAdversaryAttack ? 0 : Math.floor(safeNumber(actor.system.details.level) / 2);
-        const strengthMultiplier = weaponGroup === "staves" || weaponGroup === "crossbows" || weaponMode === "ranged" && weaponGroup !== "bows" ? 0 : this.system.weaponSkill === "two-handed" ? 2 : 1;
-        const strengthBonus = staticAdversaryAttack ? 0 : safeNumber(actor.system.attributes.str?.modifier) * strengthMultiplier;
-        const flatBonus = levelBonus + strengthBonus;
-        if (flatBonus) formula = `(${formula}) + (${flatBonus})`;
-      }
-      const damageBonuses = (actor.system.combat.performanceDamageDice ?? []).filter(entry => entry.weaponMode === weaponMode);
-      if (formula && damageBonuses.length) formula = `${formula} + ${damageBonuses.map(entry => `1d${safeNumber(entry.die)}`).join(" + ")}`;
-      if (weaponMode === "melee") meleeStrike = activeMeleeStrike(actor);
-      if (formula && ["bows", "crossbows"].includes(weaponGroup) && naturalTwenty && safeNumber(actor.system.combat.rangedCriticalMultiplier) > 2) {
-        const multiplier = safeNumber(actor.system.combat.rangedCriticalMultiplier);
-        formula = `(${formula}) * ${multiplier}`;
-        damageTitle = `${title} — Critical ×${multiplier}`;
-      }
-    }
+    if (this.type === "weapon" && actor) return postItemCard(this, actor);
     if (formula) {
-      if (actor && this.type === "weapon" && weaponMode === "melee" && meleeStrike) {
-        const baseRoll = await (new Roll(formula, actor.getRollData())).evaluate();
-        const strikeRoll = await (new Roll(`${meleeStrike.dice}d6`, actor.getRollData())).evaluate();
-        await postDamageRoll(baseRoll, { speaker: ChatMessage.getSpeaker({ actor }), flavor: damageTitle, type: itemDamageType(this) });
-        await postDamageRoll(strikeRoll, { speaker: ChatMessage.getSpeaker({ actor }), flavor: `${foundry.utils.escapeHTML(meleeStrike.name)} — ${foundry.utils.escapeHTML(title)}`, type: meleeStrike.type });
-        return strikeRoll;
-      }
       const roll = await (new Roll(formula, actor?.getRollData?.() ?? {})).evaluate();
       await postDamageRoll(roll, { speaker: ChatMessage.getSpeaker({ actor }), flavor: damageTitle, type: itemDamageType(this) });
       return roll;
@@ -981,6 +1019,69 @@ class LastArcItem extends Item {
     const details = [this.system.description, this.system.specialRules].filter(Boolean).map(text => `<p>${foundry.utils.escapeHTML(text)}</p>`).join("");
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<h3>${foundry.utils.escapeHTML(title)}</h3>${details}` });
     return null;
+  }
+
+  /** Rolls a weapon's attack (the "Attack" button of its chat card). */
+  async rollAttack() {
+    const actor = this.parent;
+    if (!actor || this.type !== "weapon") return null;
+    if (actor.system.combat.dead || actor.system.combat.unconscious) {
+      ui.notifications.warn(game.i18n.localize(actor.system.combat.dead ? "LA.Dead" : "LA.CannotActUnconscious"));
+      return null;
+    }
+    const blocked = actionBlockReason(actor, { item: this });
+    if (blocked) { ui.notifications.warn(blocked); return null; }
+    if (actor.system.combat.injuries?.some(injury => injury.type === "severed-arm") && (this.system.weaponSkill === "two-handed" || safeNumber(this.system.hands) >= 2)) {
+      ui.notifications.warn(game.i18n.localize("LA.CannotUseTwoHandedSeveredArm"));
+      return null;
+    }
+    const title = this.name;
+    const weaponGroup = String(this.system.weaponGroup ?? "").toLowerCase();
+    const staticAdversaryAttack = actor.type === "npc" && this.system.npcStaticAttack;
+    const proficiencyPenalty = !staticAdversaryAttack && weaponGroup && !actor.system.combat.weaponProficiencies?.includes(weaponGroup) ? -5 : 0;
+    const performanceAttackBonus = safeNumber(actor.system.combat.performanceWeaponSkillBonus) + safeNumber(actor.system.combat.performanceAttackBonus);
+    const skillKey = weaponSkillKey(this);
+    const skillBonus = safeNumber(actor.system.skills?.[skillKey]?.total);
+    const bonus = skillBonus + safeNumber(this.system.attack?.bonus) + proficiencyPenalty + performanceAttackBonus;
+    const attack = await (new Roll(statusRollFormula(actor, `1d20 + (${bonus})`), actor.getRollData())).evaluate();
+    const blindHint = actorHasStatus(actor, "blinded") ? `<br><small>${game.i18n.localize("LA.StatusBlindAttackHint")}</small>` : "";
+    await attack.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${game.i18n.localize("LA.AttackRoll")}: ${foundry.utils.escapeHTML(title)} (${game.i18n.localize(SKILL_LABELS[skillKey] ?? skillKey)} ${signed(skillBonus)}; ${game.i18n.localize("LA.WeaponBonus")} ${signed(safeNumber(this.system.attack?.bonus))}${proficiencyPenalty ? `; ${game.i18n.localize("LA.UnproficientPenalty")}` : ""})${blindHint}` });
+    for (const token of game.user?.targets ?? []) await breakConfusionOnAllyAttack(actor, token.actor, attack.total);
+    const naturalTwenty = attack.dice.some(die => die.results?.some(result => result.result === 20 && result.active !== false));
+    return { roll: attack, naturalTwenty };
+  }
+
+  /** Rolls a weapon's damage (the "Damage" button of its chat card). */
+  async rollDamage({ naturalTwenty = false } = {}) {
+    const actor = this.parent;
+    if (!actor || this.type !== "weapon") return null;
+    let formula = this.system.damage?.formula || this.system.roll?.formula;
+    if (!formula) { ui.notifications.warn(game.i18n.localize("LA.NoDamageFormula")); return null; }
+    const title = this.name;
+    let damageTitle = title;
+    const weaponGroup = String(this.system.weaponGroup ?? "").toLowerCase();
+    const staticAdversaryAttack = actor.type === "npc" && this.system.npcStaticAttack;
+    const weaponMode = weaponModeOf(this);
+    const levelBonus = staticAdversaryAttack ? 0 : Math.floor(safeNumber(actor.system.details.level) / 2);
+    const strengthMultiplier = weaponGroup === "staves" || weaponGroup === "crossbows" || weaponMode === "ranged" && weaponGroup !== "bows" ? 0 : this.system.weaponSkill === "two-handed" ? 2 : 1;
+    const strengthBonus = staticAdversaryAttack ? 0 : safeNumber(actor.system.attributes.str?.modifier) * strengthMultiplier;
+    const flatBonus = levelBonus + strengthBonus;
+    if (flatBonus) formula = `(${formula}) + (${flatBonus})`;
+    const damageBonuses = (actor.system.combat.performanceDamageDice ?? []).filter(entry => entry.weaponMode === weaponMode);
+    if (damageBonuses.length) formula = `${formula} + ${damageBonuses.map(entry => `1d${safeNumber(entry.die)}`).join(" + ")}`;
+    const meleeStrike = weaponMode === "melee" ? activeMeleeStrike(actor) : null;
+    if (["bows", "crossbows"].includes(weaponGroup) && naturalTwenty && safeNumber(actor.system.combat.rangedCriticalMultiplier) > 2) {
+      const multiplier = safeNumber(actor.system.combat.rangedCriticalMultiplier);
+      formula = `(${formula}) * ${multiplier}`;
+      damageTitle = `${title} — Critical ×${multiplier}`;
+    }
+    const roll = await (new Roll(formula, actor.getRollData())).evaluate();
+    await postDamageRoll(roll, { speaker: ChatMessage.getSpeaker({ actor }), flavor: damageTitle, type: itemDamageType(this) });
+    if (meleeStrike) {
+      const strikeRoll = await (new Roll(`${meleeStrike.dice}d6`, actor.getRollData())).evaluate();
+      await postDamageRoll(strikeRoll, { speaker: ChatMessage.getSpeaker({ actor }), flavor: `${foundry.utils.escapeHTML(meleeStrike.name)} — ${foundry.utils.escapeHTML(title)}`, type: meleeStrike.type });
+    }
+    return roll;
   }
 
   async rollTalent(actor) {

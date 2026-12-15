@@ -2,7 +2,12 @@
 
 Unofficial Foundry VTT system framework for Last Arc: Tactics Analogue. This release provides structured race, class, Technick, Performance, Magick, and advanced-class talent records with automation for character calculations and supported effects. The repository includes the system's structured rule data and user-provided FFXIV-inspired icon assets in `assets/ffxiv-icons/`.
 
-**Current stable release: 1.2.1** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+**Current stable release: 1.3.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+
+## Version 1.3.0
+
+- Weapons now post a chat card (description, tags, Attack and Damage buttons) instead of rolling everything at once. Roll Attack first, then Damage if it hits; a natural 20 on the card's attack feeds ranged critical multipliers.
+- Game paused banner uses the Last Arc emblem instead of Foundry's spinning clockwork.
 
 ## Version 1.2.1
 

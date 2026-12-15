@@ -595,6 +595,10 @@
     "TyrfingCurseShift": "Cursed: your ethos shifts 1 step toward corrupt evil (or you lose 1 permanent attribute point if already corrupt evil).",
     "TyrfingCurseSafe": "The curse stirs, but your ethos holds.",
     "PersistentSteps": "Persistent steps",
-    "PersistentStepsHint": "From abilities; cleared by an 8-hour rest. Injuries count separately."
+    "PersistentStepsHint": "From abilities; cleared by an 8-hour rest. Injuries count separately.",
+    "NotEquipped": "Not equipped",
+    "Proficient": "Proficient",
+    "NoDamageFormula": "This item has no damage formula.",
+    "ItemCardNotOwner": "You do not own this item."
   }
 }

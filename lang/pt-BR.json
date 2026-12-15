@@ -595,6 +595,10 @@
     "TyrfingCurseShift": "Amaldiçoada: seu ethos muda 1 passo em direção a mal corrupto (ou você perde 1 ponto permanente de atributo se já for mal corrupto).",
     "TyrfingCurseSafe": "A maldição se agita, mas seu ethos resiste.",
     "PersistentSteps": "Degraus persistentes",
-    "PersistentStepsHint": "De habilidades; somem num descanso de 8 horas. Lesões contam à parte."
+    "PersistentStepsHint": "De habilidades; somem num descanso de 8 horas. Lesões contam à parte.",
+    "NotEquipped": "Não equipado",
+    "Proficient": "Proficiente",
+    "NoDamageFormula": "Este item não tem fórmula de dano.",
+    "ItemCardNotOwner": "Você não controla este item."
   }
 }
