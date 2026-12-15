@@ -52,6 +52,10 @@
   background: transparent !important; background-image: none !important;
 }
 .last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg) > .window-resizable-handle { z-index: 6; }
+/* Minimized: collapse to the header bar like any Foundry window. */
+.last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg).minimized { min-width: 0 !important; min-height: 0 !important; overflow: hidden !important; border-radius: 8px; }
+.last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg).minimized > .window-header { border-radius: 8px; border-bottom: 0 !important; }
+.last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg).minimized > .window-content, .last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg).minimized > .window-resizable-handle { display: none !important; }
 
 /* ── Sheet canvas ─────────────────────────────────────────────────────── */
 .last-arc.window-app form.la-sheet.la-jrpg {

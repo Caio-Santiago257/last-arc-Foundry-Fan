@@ -1142,6 +1142,9 @@ class LastArcActorSheet extends ActorSheet {
     return foundry.utils.mergeObject(super.defaultOptions, {
       classes: ["last-arc", "sheet", "actor"], template: "systems/last-arc-analogue/templates/actor-sheet.hbs",
       width: 1050, height: 820, resizable: true, tabs: [{ navSelector: ".sheet-tabs", contentSelector: ".sheet-body", initial: "overview" }],
+      // Keep the scroll position of these panes when the sheet re-renders
+      // after any update (HP/MP, rest, casting a spell, ...).
+      scrollY: [".la-body", ".la-sidebar", ".sheet-body", ".tab.active", ".la-npc-body", ".items-list"],
       dragDrop: [{ dragSelector: ".item-list .item", dropSelector: null }]
     });
   }
