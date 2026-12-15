@@ -57,6 +57,7 @@ export async function postDamageRoll(roll, {
           type: String(type || "unaspected").toLowerCase(),
           bypassDR: Boolean(bypassDR),
           damageFormula: String(roll.formula ?? ""),
+          flavor: String(flavor ?? "").replace(/<[^>]*>/g, " ").slice(0, 200),
           baseRollTotal: Math.max(0, Number(roll.total) || 0),
           resource: resource === "mp" ? "mp" : "hp",
           source,
@@ -131,7 +132,9 @@ async function applyToActor(actor, payload, amount, type, aeonEntity = "", share
   const matches = actorHasStatus(actor, "drenched") && ["cold", "electric"].includes(String(type).toLowerCase())
     || actorHasStatus(actor, "oiled") && String(type).toLowerCase() === "fire";
   if (matches && sharedBonus) finalAmount += Math.floor(sharedBonus.total * Math.max(0, Math.min(1, Number(amount) / Math.max(1, Number(payload.baseRollTotal) || Number(payload.amount) || 1))));
-  return actor.applyDamage(finalAmount, { type, bypassDR: Boolean(payload.bypassDR), aeonEntity });
+  const applied = await actor.applyDamage(finalAmount, { type, bypassDR: Boolean(payload.bypassDR), aeonEntity });
+  Hooks.callAll("lastArcDamageApplied", { target: actor, payload, applied });
+  return applied;
 }
 
 async function rollSharedStatusBonus(payload, type, targets) {

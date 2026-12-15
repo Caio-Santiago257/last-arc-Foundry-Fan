@@ -186,7 +186,14 @@
 @keyframes la-jr-pulse { 50% { box-shadow: 0 0 20px rgba(231, 201, 127, .7); } }
 
 /* attribute crystals */
-.last-arc.window-app form.la-sheet.la-jrpg .la-attribute-strip { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attribute-strip { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) 34px; gap: 8px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-roll {
+  display: grid; place-items: center; align-content: center; gap: 4px; width: 34px; height: 100%; padding: 0; margin: 0;
+  color: var(--jr-gold); background: linear-gradient(180deg, rgba(231, 201, 127, .16), rgba(14, 16, 42, .9)); border: 1px solid rgba(231, 201, 127, .45); border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); cursor: pointer; font-size: 16px; transition: box-shadow .15s, color .15s;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-roll span { font: 500 9px/1 var(--jr-num); letter-spacing: .08em; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-roll:hover { color: #fff; box-shadow: inset 0 0 16px var(--jr-gold-glow); }
 .last-arc.window-app form.la-sheet.la-jrpg .la-attr {
   --attr: var(--jr-azure);
   position: relative; display: grid; grid-template-rows: auto auto auto; justify-items: center; gap: 1px;
@@ -266,6 +273,8 @@
 .last-arc.window-app form.la-sheet.la-jrpg button.la-vital { cursor: pointer; transition: background .15s, box-shadow .15s; }
 .last-arc.window-app form.la-sheet.la-jrpg button.la-vital:hover { background: var(--jr-glass-hi); box-shadow: inset 0 0 18px rgba(89, 195, 255, .35); }
 .last-arc.window-app form.la-sheet.la-jrpg .la-vital-hero strong { color: var(--jr-gold); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-vital-hero strong i { color: var(--jr-faint); font-size: 12px; font-style: normal; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-vital-hero strong em { color: #fff4cf; }
 
 /* HP / MP gauges */
 .last-arc.window-app form.la-sheet.la-jrpg .la-gauges { display: grid; gap: 9px; padding: 11px 12px 12px; background: var(--jr-glass); border: 1px solid var(--jr-line); border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
@@ -452,6 +461,10 @@
 .last-arc.window-app form.la-sheet.la-jrpg .la-break-step.current > span { color: #1a1206 !important; background: var(--jr-gold) !important; }
 .last-arc.window-app form.la-sheet.la-jrpg .la-break-step.critical { border-color: rgba(217, 42, 82, .55) !important; }
 .last-arc.window-app form.la-sheet.la-jrpg .la-break-status { color: var(--jr-soft) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-persistent { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-persistent label { display: flex; align-items: center; gap: 8px; color: var(--jr-dim); font: 500 10px var(--jr-num); letter-spacing: .12em; text-transform: uppercase; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-persistent input { width: 52px !important; text-align: center; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-persistent small { color: var(--jr-faint); font: italic 13px var(--jr-serif); }
 .last-arc.window-app form.la-sheet.la-jrpg .la-break-actions { gap: 8px; }
 .last-arc.window-app form.la-sheet.la-jrpg .la-protection-grid > div { background: rgba(6, 8, 26, .45) !important; border: 1px solid var(--jr-line) !important; border-radius: 3px; color: var(--jr-ink) !important; }
 .last-arc.window-app form.la-sheet.la-jrpg .la-protection-grid b { color: var(--jr-gold) !important; font-family: var(--jr-num) !important; font-weight: 500 !important; letter-spacing: .08em; }
@@ -519,3 +532,130 @@
   .last-arc.window-app form.la-sheet.la-jrpg .la-attribute-strip { gap: 5px; }
 }
 .last-arc.window-app form.la-sheet.la-jrpg .la-portrait.la-portrait-default img { object-fit: contain; object-position: center; padding: 40px; background: radial-gradient(circle at 50% 40%, #2b2f74, #0d0f2a 75%); opacity: .85; }
+
+/* ════════════════════════════════════════════════════════════════════════
+   DIALOGS — every Dialog / DialogV2 opened in a Last Arc world
+   (rest, apply damage, protections, talent and spell choices, confirmations,
+   hero points, attribute assignment) and the item sheet window.
+   ════════════════════════════════════════════════════════════════════════ */
+:is(.window-app, .application).la-jrpg-dialog {
+  --jr-ink: #efedf7; --jr-soft: #cfcde3; --jr-dim: #9d9bbd; --jr-faint: #6d6b8f;
+  --jr-line: rgba(170, 178, 240, .22); --jr-line-strong: rgba(190, 198, 255, .42);
+  --jr-gold: #e7c97f; --jr-gold-deep: #a98236; --jr-gold-glow: rgba(231, 201, 127, .35);
+  --jr-violet: #6c4fe0; --jr-crimson: #d92a52; --jr-azure: #59c3ff;
+  --jr-display: "LA Cormorant SC", "Cormorant SC", Georgia, serif;
+  --jr-serif: "LA Crimson Pro", "Crimson Pro", Georgia, serif;
+  --jr-num: "LA Oswald", Oswald, "Arial Narrow", sans-serif;
+  --jr-emblem: linear-gradient(135deg, var(--jr-violet) 0%, #a0316f 55%, var(--jr-crimson) 100%);
+  color: var(--jr-ink) !important;
+  background: #0b0c22 !important;
+  border: 1px solid rgba(190, 198, 255, .35) !important; border-radius: 8px !important;
+  box-shadow: 0 0 0 1px #000, 0 18px 50px rgba(0, 0, 0, .7), 0 0 30px rgba(108, 79, 224, .22) !important;
+}
+:is(.window-app, .application).la-jrpg-dialog > .window-header, :is(.window-app, .application).la-jrpg-dialog > header.window-header {
+  border: 0 !important; border-bottom: 1px solid rgba(231, 201, 127, .3) !important; border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, #14163a, #0b0c22) !important; color: var(--jr-dim) !important;
+  font: 500 12px var(--jr-num); letter-spacing: .08em; text-transform: uppercase;
+}
+:is(.window-app, .application).la-jrpg-dialog > .window-header .window-title { color: var(--jr-gold) !important; font: 600 16px var(--jr-display) !important; letter-spacing: .08em; text-transform: none; }
+:is(.window-app, .application).la-jrpg-dialog > .window-header a, :is(.window-app, .application).la-jrpg-dialog > .window-header button { color: var(--jr-dim) !important; }
+:is(.window-app, .application).la-jrpg-dialog > .window-header a:hover, :is(.window-app, .application).la-jrpg-dialog > .window-header button:hover { color: #fff !important; }
+:is(.window-app, .application).la-jrpg-dialog > .window-content, :is(.window-app, .application).la-jrpg-dialog .window-content, :is(.window-app, .application).la-jrpg-dialog .last-arc-dialog-content {
+  color: var(--jr-ink) !important;
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(108, 79, 224, .22), transparent 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(217, 42, 82, .12), transparent 65%),
+    linear-gradient(180deg, #121433 0%, #0b0c22 100%) !important;
+  background-image:
+    radial-gradient(120% 70% at 100% 0%, rgba(108, 79, 224, .22), transparent 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(217, 42, 82, .12), transparent 65%),
+    linear-gradient(180deg, #121433 0%, #0b0c22 100%) !important;
+  font-family: Signika, "Segoe UI", sans-serif;
+}
+:is(.window-app, .application).la-jrpg-dialog .window-content { padding: 14px 16px 12px !important; }
+:is(.window-app, .application).la-jrpg-dialog .dialog-content, :is(.window-app, .application).la-jrpg-dialog form { color: var(--jr-ink) !important; background: none !important; }
+:is(.window-app, .application).la-jrpg-dialog p, :is(.window-app, .application).la-jrpg-dialog li, :is(.window-app, .application).la-jrpg-dialog .dialog-content > div { color: var(--jr-soft) !important; font: 15px/1.45 var(--jr-serif); }
+:is(.window-app, .application).la-jrpg-dialog p strong, :is(.window-app, .application).la-jrpg-dialog p b { color: #fff; }
+:is(.window-app, .application).la-jrpg-dialog h2, :is(.window-app, .application).la-jrpg-dialog h3, :is(.window-app, .application).la-jrpg-dialog h4 { margin: 4px 0 8px; padding: 0; border: 0 !important; color: #fff !important; font: 600 16px var(--jr-display) !important; letter-spacing: .08em; text-shadow: 0 0 12px rgba(108, 79, 224, .6); }
+:is(.window-app, .application).la-jrpg-dialog label { color: var(--jr-dim) !important; font: 500 11px/1.3 var(--jr-num); letter-spacing: .1em; text-transform: uppercase; }
+:is(.window-app, .application).la-jrpg-dialog label > span, :is(.window-app, .application).la-jrpg-dialog label > b, :is(.window-app, .application).la-jrpg-dialog .la-choice-row span, :is(.window-app, .application).la-jrpg-dialog .la-high-arcana-option span { text-transform: none; letter-spacing: normal; }
+:is(.window-app, .application).la-jrpg-dialog form > label, :is(.window-app, .application).la-jrpg-dialog .dialog-content > form > label { display: grid; gap: 5px; margin: 0 0 10px; }
+:is(.window-app, .application).la-jrpg-dialog label.checkbox, :is(.window-app, .application).la-jrpg-dialog form > label.checkbox { display: flex; align-items: center; gap: 8px; color: var(--jr-soft) !important; font: 14px var(--jr-serif) !important; letter-spacing: 0; text-transform: none; }
+:is(.window-app, .application).la-jrpg-dialog input:not([type=checkbox]):not([type=radio]), :is(.window-app, .application).la-jrpg-dialog select, :is(.window-app, .application).la-jrpg-dialog textarea {
+  height: 28px; padding: 2px 8px; color: var(--jr-ink) !important;
+  background: rgba(6, 8, 26, .65) !important; border: 1px solid var(--jr-line) !important; border-radius: 3px !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5) !important; font: 14px Signika, sans-serif; text-transform: none; letter-spacing: normal;
+}
+:is(.window-app, .application).la-jrpg-dialog textarea { height: auto; }
+:is(.window-app, .application).la-jrpg-dialog input:not([type=checkbox]):not([type=radio]):focus, :is(.window-app, .application).la-jrpg-dialog select:focus, :is(.window-app, .application).la-jrpg-dialog textarea:focus { outline: none; border-color: var(--jr-azure) !important; box-shadow: 0 0 0 2px rgba(89, 195, 255, .2) !important; }
+:is(.window-app, .application).la-jrpg-dialog input::placeholder, :is(.window-app, .application).la-jrpg-dialog textarea::placeholder { color: var(--jr-faint) !important; }
+:is(.window-app, .application).la-jrpg-dialog select option { color: var(--jr-ink); background: #121433; }
+:is(.window-app, .application).la-jrpg-dialog input[type=checkbox], :is(.window-app, .application).la-jrpg-dialog input[type=radio] { width: 16px; height: 16px; margin: 0; accent-color: var(--jr-crimson); cursor: pointer; flex: 0 0 auto; }
+:is(.window-app, .application).la-jrpg-dialog fieldset {
+  margin: 0 0 12px; padding: 10px 12px 12px !important; min-width: 0;
+  background: rgba(20, 24, 60, .55) !important; border: 1px solid var(--jr-line) !important; border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+:is(.window-app, .application).la-jrpg-dialog legend { padding: 0 8px; color: var(--jr-gold) !important; font: 600 13px var(--jr-display) !important; letter-spacing: .14em; text-transform: none; }
+:is(.window-app, .application).la-jrpg-dialog hr { border: 0; border-top: 1px solid var(--jr-line); }
+:is(.window-app, .application).la-jrpg-dialog small, :is(.window-app, .application).la-jrpg-dialog .hint, :is(.window-app, .application).la-jrpg-dialog .notes { color: var(--jr-faint) !important; font: italic 13px/1.4 var(--jr-serif) !important; letter-spacing: 0; text-transform: none; }
+:is(.window-app, .application).la-jrpg-dialog table { border-collapse: collapse; background: none !important; border: 1px solid var(--jr-line); }
+:is(.window-app, .application).la-jrpg-dialog th { color: var(--jr-gold) !important; background: rgba(6, 8, 26, .6) !important; font: 500 11px var(--jr-num); letter-spacing: .1em; text-transform: uppercase; }
+:is(.window-app, .application).la-jrpg-dialog td { color: var(--jr-soft) !important; border-color: var(--jr-line) !important; background: none !important; }
+:is(.window-app, .application).la-jrpg-dialog .dialog-buttons, :is(.window-app, .application).la-jrpg-dialog footer.form-footer, :is(.window-app, .application).la-jrpg-dialog .form-footer { display: flex; gap: 10px; margin-top: 12px; padding: 0; background: none !important; border: 0 !important; }
+:is(.window-app, .application).la-jrpg-dialog .dialog-buttons button, :is(.window-app, .application).la-jrpg-dialog .form-footer button, :is(.window-app, .application).la-jrpg-dialog footer button {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; margin: 0; padding: 0 14px;
+  color: var(--jr-gold) !important; background: linear-gradient(180deg, rgba(231, 201, 127, .14), rgba(231, 201, 127, .03)) !important;
+  border: 1px solid rgba(231, 201, 127, .5) !important; border-radius: 3px !important; box-shadow: none !important;
+  font: 500 12px var(--jr-num) !important; letter-spacing: .16em; text-transform: uppercase; cursor: pointer;
+  transition: background .15s, color .15s, box-shadow .15s;
+}
+:is(.window-app, .application).la-jrpg-dialog .dialog-buttons button:hover, :is(.window-app, .application).la-jrpg-dialog .form-footer button:hover, :is(.window-app, .application).la-jrpg-dialog footer button:hover { color: #1a1206 !important; background: linear-gradient(180deg, #ffe7a6, var(--jr-gold)) !important; box-shadow: 0 0 16px var(--jr-gold-glow) !important; }
+:is(.window-app, .application).la-jrpg-dialog .dialog-buttons button.default, :is(.window-app, .application).la-jrpg-dialog .dialog-buttons button.bright, :is(.window-app, .application).la-jrpg-dialog .form-footer button[data-action=ok], :is(.window-app, .application).la-jrpg-dialog .form-footer button.default, :is(.window-app, .application).la-jrpg-dialog footer button[autofocus] {
+  color: #fff !important; background: var(--jr-emblem) !important; border-color: rgba(231, 201, 127, .7) !important; box-shadow: 0 0 14px rgba(217, 42, 82, .35) !important;
+}
+:is(.window-app, .application).la-jrpg-dialog .dialog-buttons button.default:hover, :is(.window-app, .application).la-jrpg-dialog .form-footer button[data-action=ok]:hover { filter: brightness(1.12); color: #fff !important; }
+:is(.window-app, .application).la-jrpg-dialog button:focus-visible { outline: 2px solid var(--jr-azure); outline-offset: 2px; }
+
+/* choice lists used by the system's pickers */
+:is(.window-app, .application).la-jrpg-dialog .la-choice-row, :is(.window-app, .application).la-jrpg-dialog .la-high-arcana-option, :is(.window-app, .application).la-jrpg-dialog .la-hero-option, :is(.window-app, .application).la-jrpg-dialog .la-protection-option, :is(.window-app, .application).la-jrpg-dialog .la-attribute-assignment-choice {
+  color: var(--jr-ink) !important; background: rgba(6, 8, 26, .45) !important; border: 1px solid var(--jr-line) !important; border-radius: 3px;
+  font: 14px/1.35 var(--jr-serif) !important; letter-spacing: 0; text-transform: none; transition: background .15s, border-color .15s;
+}
+:is(.window-app, .application).la-jrpg-dialog .la-choice-row:hover, :is(.window-app, .application).la-jrpg-dialog .la-high-arcana-option:hover, :is(.window-app, .application).la-jrpg-dialog .la-hero-option:hover, :is(.window-app, .application).la-jrpg-dialog .la-protection-option:hover { background: linear-gradient(90deg, rgba(89, 195, 255, .16), rgba(6, 8, 26, .45)) !important; border-color: var(--jr-line-strong) !important; }
+:is(.window-app, .application).la-jrpg-dialog .la-choice-row b, :is(.window-app, .application).la-jrpg-dialog .la-high-arcana-option b, :is(.window-app, .application).la-jrpg-dialog .la-hero-option b, :is(.window-app, .application).la-jrpg-dialog .la-choice-row strong { color: #fff; font-weight: 600; }
+:is(.window-app, .application).la-jrpg-dialog .la-choice-row small, :is(.window-app, .application).la-jrpg-dialog .la-high-arcana-option small, :is(.window-app, .application).la-jrpg-dialog .la-hero-option small { color: var(--jr-dim) !important; font: 13px/1.4 var(--jr-serif) !important; font-style: normal !important; }
+:is(.window-app, .application).la-jrpg-dialog .la-protection-config-grid { gap: 12px; }
+:is(.window-app, .application).la-jrpg-dialog .la-protection-config-group { background: rgba(20, 24, 60, .55) !important; border: 1px solid var(--jr-line) !important; border-radius: 4px; }
+:is(.window-app, .application).la-jrpg-dialog .la-protection-config-group h3, :is(.window-app, .application).la-jrpg-dialog .la-protection-config-group legend { color: var(--jr-gold) !important; }
+:is(.window-app, .application).la-jrpg-dialog .la-protection-option { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px !important; }
+:is(.window-app, .application).la-jrpg-dialog .la-attribute-assignment-form fieldset { gap: 8px 12px; }
+:is(.window-app, .application).la-jrpg-dialog .la-attribute-assignment-choice { display: grid !important; grid-template-columns: minmax(0, 1fr) 90px; align-items: center; gap: 8px; padding: 6px 8px !important; }
+
+/* hero point dialog */
+:is(.window-app, .application).la-jrpg-dialog .la-hero-available { margin: 0 0 10px; color: var(--jr-gold) !important; font: 500 13px var(--jr-num) !important; letter-spacing: .06em; }
+:is(.window-app, .application).la-jrpg-dialog .la-hero-options { display: grid; gap: 6px; }
+:is(.window-app, .application).la-jrpg-dialog .la-hero-option { display: grid !important; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px !important; cursor: pointer; }
+:is(.window-app, .application).la-jrpg-dialog .la-hero-option span { display: grid; gap: 2px; }
+:is(.window-app, .application).la-jrpg-dialog .la-hero-option select { width: 120px; }
+:is(.window-app, .application).la-jrpg-dialog .la-hero-attack { display: flex !important; align-items: center; gap: 8px; color: var(--jr-soft) !important; font: 14px var(--jr-serif) !important; letter-spacing: 0 !important; text-transform: none !important; }
+:is(.window-app, .application).la-jrpg-dialog .la-hero-hints { margin: 8px 0 0; padding-left: 18px; }
+:is(.window-app, .application).la-jrpg-dialog .la-hero-hints li { color: var(--jr-dim) !important; font-size: 13px; }
+
+/* item sheet window chrome */
+.last-arc.sheet.item.window-app { border: 1px solid rgba(190, 198, 255, .3) !important; border-radius: 8px !important; box-shadow: 0 0 0 1px #000, 0 16px 44px rgba(0, 0, 0, .65), 0 0 26px rgba(108, 79, 224, .18) !important; }
+.last-arc.sheet.item.window-app > .window-header { border: 0 !important; border-bottom: 1px solid rgba(231, 201, 127, .3) !important; background: linear-gradient(180deg, #14163a, #0b0c22) !important; color: #9d9bbd !important; }
+.last-arc.sheet.item.window-app > .window-header .window-title { color: #e7c97f !important; font: 600 15px "LA Cormorant SC", Georgia, serif !important; letter-spacing: .08em; }
+.last-arc.sheet.item.window-app > .window-content, .last-arc.sheet.item.window-app > .window-content > form, .last-arc.sheet.item.window-app .la-sheet {
+  background: radial-gradient(120% 60% at 100% 0%, rgba(108, 79, 224, .2), transparent 60%), linear-gradient(180deg, #121433, #0b0c22) !important;
+}
+.last-arc.sheet.item.window-app .la-item-header { background: linear-gradient(115deg, rgba(36, 42, 98, .8), rgba(18, 20, 50, .8)) !important; border-bottom: 1px solid rgba(231, 201, 127, .35) !important; }
+.last-arc.sheet.item.window-app .la-item-header input[name=name], .last-arc.sheet.item.window-app .la-item-reading-heading h2 { color: #fff !important; font-family: "LA Cormorant SC", Georgia, serif !important; letter-spacing: .03em; }
+.last-arc.sheet.item.window-app .la-item-reading-heading h2 { font-size: 24px !important; }
+.last-arc.sheet.item.window-app .la-item-description-text, .last-arc.sheet.item.window-app .la-item-rule-block p { color: #cfcde3 !important; font-family: "LA Crimson Pro", Georgia, serif !important; font-size: 15px !important; }
+.last-arc.sheet.item.window-app .la-item-facts > div { background: rgba(6, 8, 26, .5) !important; border-left: 2px solid #e7c97f !important; }
+.last-arc.sheet.item.window-app .la-item-facts strong { color: #efedf7 !important; }
+.last-arc.sheet.item.window-app .la-item-rule-block h3, .last-arc.sheet.item.window-app .la-item-facts small { color: #e7c97f !important; }
+.last-arc.sheet.item.window-app .la-tabs { background: rgba(6, 8, 26, .55) !important; border-color: rgba(170, 178, 240, .22) !important; }
+.last-arc.sheet.item.window-app .la-tabs .item.active { color: #fff !important; border-color: #d92a52 !important; }
+.last-arc.sheet.item.window-app input:not([type=checkbox]):not([type=radio]), .last-arc.sheet.item.window-app select, .last-arc.sheet.item.window-app textarea { color: #efedf7 !important; background: rgba(6, 8, 26, .6) !important; border-color: rgba(170, 178, 240, .25) !important; }

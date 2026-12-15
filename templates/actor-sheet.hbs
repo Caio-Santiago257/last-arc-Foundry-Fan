@@ -32,6 +32,7 @@
         <input class="la-attr-score" type="number" name="system.attributes.{{attribute.key}}.score" value="{{attribute.score}}" aria-label="{{localize attribute.label}}">
       </div>
       {{/each}}
+      <button type="button" class="roll-attributes la-attr-roll" data-tooltip="{{localize 'LA.RollAttributes'}}" aria-label="{{localize 'LA.RollAttributes'}}"><i class="fas fa-dice" aria-hidden="true"></i><span>2d6</span></button>
     </div>
   </header>
 
@@ -47,7 +48,7 @@
       <div class="la-vitals">
         <button type="button" class="rollable la-vital la-vital-init" data-roll="initiative" data-bonus="{{system.initiative.total}}" title="{{localize 'LA.Initiative'}} · {{localize 'LA.Roll'}}"><strong>{{#if system.combat.initiativeDie}}{{system.combat.initiativeDie}}{{else}}1d20{{/if}}<em>{{numberFormat system.initiative.total sign=true}}</em></strong><small>{{localize "LA.Initiative"}}</small></button>
         <div class="la-vital la-vital-speed" title="{{localize 'LA.Speed'}}"><strong>{{system.combat.speed}}</strong><small>{{localize "LA.Speed"}}</small></div>
-        <div class="la-vital la-vital-hero" title="{{localize 'LA.HeroPoints'}}"><strong>{{system.resources.heroPoints.value}}</strong><small>{{localize "LA.HeroPoints"}}</small></div>
+        <button type="button" class="la-vital la-vital-hero la-hero-spend" data-tooltip="{{localize 'LA.HeroPointSpend'}}" aria-label="{{localize 'LA.HeroPointSpend'}}"><strong>{{system.resources.heroPoints.value}}{{#if system.resources.heroPoints.temp}}<em>+{{system.resources.heroPoints.temp}}</em>{{/if}}<i>/{{system.resources.heroPoints.max}}</i></strong><small>{{localize "LA.HeroPoints"}}</small></button>
       </div>
 
       <div class="la-gauges">
@@ -114,7 +115,8 @@
         <section class="la-panel la-break-panel">
           <div class="la-break-heading"><div><h2>{{localize "LA.BreakGauge"}}</h2><p>{{localize "LA.BreakThresholdFormula"}}: {{localize "LA.Fortitude"}} ({{system.defences.fort.total}}) + {{localize "LA.BreakThresholdBonus"}} ({{system.combat.breakThresholdBonus}}) + {{localize "LA.BreakThresholdMisc"}} ({{system.combat.damageThreshold}}) + {{localize "LA.SizeModifier"}} ({{system.combat.breakThresholdSizeBonus}})</p></div><strong>{{system.combat.breakThreshold}}</strong></div>
           <div class="la-break-track" role="list" aria-label="{{localize 'LA.BreakGauge'}}">{{#each gaugeSteps as |step|}}<div class="la-break-step {{#if step.current}}current{{/if}} {{#if step.bottom}}critical{{else}}penalty{{/if}}" role="listitem"><span>{{step.step}}</span><small>{{step.label}}</small></div>{{/each}}</div>
-          <p class="la-break-status">{{#if system.combat.dead}}<strong>{{localize "LA.Dead"}}</strong>{{else if system.combat.unconscious}}<strong>{{localize "LA.Unconscious"}}</strong>{{else}}{{localize "LA.CurrentBreakPenalty"}}: <b>{{breakGaugePenaltyLabel}}</b>{{/if}}{{#if system.combat.persistentHpRecovery}}<span>{{localize "LA.PersistentRecoveryBlocked"}}</span>{{/if}}</p>
+          <div class="la-break-persistent"><label>{{localize "LA.PersistentSteps"}}<input type="number" name="system.combat.persistentSteps" value="{{system.combat.persistentSteps}}" min="0" max="5"></label><small>{{localize "LA.PersistentStepsHint"}}</small></div>
+                  <p class="la-break-status">{{#if system.combat.dead}}<strong>{{localize "LA.Dead"}}</strong>{{else if system.combat.unconscious}}<strong>{{localize "LA.Unconscious"}}</strong>{{else}}{{localize "LA.CurrentBreakPenalty"}}: <b>{{breakGaugePenaltyLabel}}</b>{{/if}}{{#if system.combat.persistentHpRecovery}}<span>{{localize "LA.PersistentRecoveryBlocked"}}</span>{{/if}}</p>
           <div class="la-break-actions"><button type="button" class="la-second-wind" {{#unless canSecondWind}}disabled{{/unless}} title="{{#if system.combat.secondWindUsed}}{{localize 'LA.SecondWindUsed'}}{{else}}{{localize 'LA.SecondWindHint'}}{{/if}}"><i class="fas fa-heart" aria-hidden="true"></i> {{localize "LA.SecondWind"}}{{#if system.combat.secondWindUsed}} · {{localize "LA.Used"}}{{/if}}</button><button type="button" class="la-rest" title="{{localize 'LA.RestComfortHint'}}"><i class="fas fa-bed" aria-hidden="true"></i> {{localize "LA.Rest"}}</button><button type="button" class="la-recovery-action" title="{{localize 'LA.RecoveryActionHint'}}" {{#if system.combat.unconscious}}disabled{{/if}}><i class="fas fa-arrow-up" aria-hidden="true"></i> {{localize "LA.RecoveryAction"}} ({{recoveryActions}}/3)</button>{{#if canWakeCheck}}<button type="button" class="la-wake-check"><i class="fas fa-heartbeat" aria-hidden="true"></i> {{localize "LA.RegainConsciousness"}}</button>{{/if}}</div>
           {{#if injuries.length}}<div class="la-injury-list"><h3>{{localize "LA.Injuries"}}</h3>{{#each injuries as |injury|}}<div class="la-injury-row" data-injury-id="{{injury.id}}"><span><b>{{injury.name}}</b><small>{{injury.description}}</small></span>{{#if ../isGM}}<button type="button" class="la-injury-delete" title="{{localize 'LA.ResolveInjury'}}"><i class="fas fa-first-aid" aria-hidden="true"></i></button>{{/if}}</div>{{/each}}</div>{{/if}}
         </section>

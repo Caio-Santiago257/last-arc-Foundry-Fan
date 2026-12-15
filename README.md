@@ -2,7 +2,17 @@
 
 Unofficial Foundry VTT system framework for Last Arc: Tactics Analogue. This release provides structured race, class, Technick, Performance, Magick, and advanced-class talent records with automation for character calculations and supported effects. The repository includes the system's structured rule data and user-provided FFXIV-inspired icon assets in `assets/ffxiv-icons/`.
 
-**Current stable release: 1.1.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+**Current stable release: 1.2.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+
+## Version 1.2.0
+
+- Hero Points are automated: the maximum follows the level (1 at level 1, +1 at 6, 11 and 16, plus Heroic/bonus sources), an 8-hour rest restores them, and level-ups add the difference.
+- Click the Hero Points vital to spend one (add 1d6 to a d20 or defence, reroll a d20, avoid death); once per turn, temporary points are spent first.
+- Item/talent triggers: Caliburn, Carnwenhan and Aegis Armour refunds; Tyrfing kill gain; Lucky Charm natural 20; Magnum Opus Perform 19-20; Eternal Sonata temporary points; Fae Luck d6.
+- Rest now clears the Break Gauge down to the persistent floor (injuries + persistent steps); an 8-hour rest also clears persistent steps.
+- New "persistent steps" field in the Break Gauge panel.
+- Attribute generator (2d6) button in the attribute strip.
+- All system dialogs (rest, damage, defences, hero points...) now use the Crystal Twilight theme; item sheets got matching chrome.
 
 ## Version 1.1.0
 

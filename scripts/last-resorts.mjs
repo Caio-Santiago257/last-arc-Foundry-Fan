@@ -1,3 +1,4 @@
+import { grantTemporaryHeroPoint } from "./hero-points.mjs";
 import { postDamageRoll } from "./damage-chat.mjs";
 import { createRuleStatus } from "./status-effects.mjs";
 import { actionBlockReason } from "./status-effects.mjs";
@@ -131,6 +132,11 @@ export async function useLastResort(actor, item, { bypassThreshold = false } = {
       const mpTemp = level >= 15 ? 75 : level >= 10 ? 50 : 25;
       await target.update({ "system.resources.tempHp": Math.max(number(target.system.resources.tempHp), hpTemp), "system.resources.tempMp": Math.max(number(target.system.resources.tempMp), mpTemp) });
     }
+  }
+  if (item.name === "Eternal Sonata") {
+    // You and allies within 12 squares gain a temporary hero point, lost at the end of your next turn.
+    const recipients = new Set([actor, ...allies.map(token => token.actor)].filter(entry => entry?.type === "character"));
+    for (const recipient of recipients) await grantTemporaryHeroPoint(recipient, { source: item.name, expires: "nextTurnEnd", sourceActor: actor });
   }
   const status = game.i18n.localize("LA.LastResortUseSummary");
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<article class="la-last-resort-card"><h3>${escape(item.name)}</h3><p>${escape(item.system.description)}</p><small>${status} · ${game.i18n.localize("LA.LastResortDailySpent")}</small></article>` });

@@ -3,9 +3,15 @@ import { rollPerformance } from "./performances.mjs";
 import { promptLastResort, studyLastResortRelic, useLastResort } from "./last-resorts.mjs";
 import { DAMAGE_TYPES, postDamageRoll, registerDamageChatControls } from "./damage-chat.mjs";
 import { resolveItemIcon } from "./item-icons.mjs";
+import { heroPointRestUpdate, prepareHeroPoints, promptSpendHeroPoint, registerHeroPoints } from "./hero-points.mjs";
 import { RULE_STATUS_EFFECTS, actionBlockReason, actorHasStatus, breakConfusionOnAllyAttack, createRuleStatus, registerRuleStatusEffects, statusAttackPenalty, statusDefencePenalty, statusHealingCap, statusManaCap, statusRollFormula, statusSkillPenalty, wakeFromDamage } from "./status-effects.mjs";
 
 const ATTRIBUTES = ["str", "vit", "agi", "int", "mnd", "cha"];
+/** Break Gauge steps that a recovery action or a short rest cannot remove. */
+function persistentBreakFloor(actor) {
+  const injuries = (actor.system.combat?.injuries ?? []).filter(injury => injury.type === "injury").length;
+  return Math.min(5, injuries + Math.max(0, Math.floor(safeNumber(actor.system.combat?.persistentSteps))));
+}
 const LEVEL_XP = [0, 0, 1000, 3000, 6000, 10000, 15000, 21000, 28000, 36000, 45000, 55000, 66000, 78000, 91000, 105000, 120000, 136000, 153000, 171000, 190000];
 const WEAPON_GROUPS = ["axes", "bludgeons", "bows", "crossbows", "knives", "polearms", "staves", "swords"];
 const WEAPON_SKILLS = new Set(["one-handed", "two-handed", "light-weapon", "ranged", "unarmed"]);
@@ -446,11 +452,18 @@ function describePerformanceEffect(effect = {}) {
 }
 
 Hooks.once("init", () => {
-  Hooks.on("renderApplicationV1", (application, html, data) => {
-    if (!(application instanceof Dialog) || !(data?.lastArcTheme || application.data?.lastArcTheme)) return;
-    html.addClass("last-arc-dialog-content");
-    html.closest(".window-app").addClass("last-arc-dialog");
-  });
+  // Every Dialog opened in a Last Arc world (rest, damage, protections, choices,
+  // confirmations) uses the system's Crystal Twilight dialog theme. Foundry
+  // fires render hooks per class name, so listen for Dialog and DialogV2.
+  const themeDialog = (_application, html) => {
+    const element = html instanceof HTMLElement ? html : html?.[0];
+    const app = element?.closest?.(".window-app, .application") ?? element;
+    app?.classList.add("last-arc-dialog", "la-jrpg-dialog");
+    element?.classList.add("last-arc-dialog-content");
+  };
+  Hooks.on("renderDialog", themeDialog);
+  Hooks.on("renderDialogV2", themeDialog);
+  registerHeroPoints();
   registerDamageChatControls();
   registerRuleStatusEffects();
   Hooks.on("renderChatMessage", (_message, html) => applyImageFallbacks(html));
@@ -520,6 +533,7 @@ class LastArcActor extends Actor {
     system.combat.recoveryMinorActions = Math.max(0, Math.min(2, Math.floor(safeNumber(system.combat.recoveryMinorActions))));
     system.combat.persistentHpRecovery ??= false;
     system.combat.lastResortUsed ??= false;
+    system.combat.persistentSteps = Math.max(0, Math.min(5, Math.floor(safeNumber(system.combat.persistentSteps))));
     for (const key of ATTRIBUTES) system.attributes[key] ??= { score: 10 };
     const classItems = this.items.filter(item => ["class", "advanced-class"].includes(item.type));
     const raceItem = this.items.find(item => item.type === "race");
@@ -696,6 +710,7 @@ class LastArcActor extends Actor {
     const dieIndex = initiativeSizes.findIndex(size => size <= baseDieSize);
     system.combat.initiativeDie = initiativeSteps ? `1d${initiativeSizes[Math.min(initiativeSizes.length - 1, Math.max(0, dieIndex) + initiativeSteps)]}` : baseDie;
     system.combat.heroPointsPerDayBonus = countTechnickEffect("heroPointsPerDay");
+    prepareHeroPoints(system, { heroic: classItems.some(item => safeNumber(item.system.classLevel) > 0), bonus: system.combat.heroPointsPerDayBonus });
     system.combat.extraSecondWinds = countTechnickEffect("extraSecondWinds");
     system.combat.additionalCounterattacks = effectiveTechnicks.some(item => item.system.effects?.counterattacksPerTurnFromAgi) ? Math.max(0, system.attributes.agi.modifier) : 0;
     system.combat.performanceWeaponSkillBonus = activePerformances.reduce((sum, effect) => sum + safeNumber(effect.weaponSkillBonus), 0);
@@ -828,18 +843,28 @@ class LastArcActor extends Actor {
     };
     if (totalHours >= 8) update["system.combat.secondWindUsed"] = false;
     if (totalHours >= 8) update["system.combat.lastResortUsed"] = false;
+    // Break Gauge: resting removes every step that a recovery action could
+    // remove. Persistent steps from abilities ("until you complete an 8-hour
+    // rest") clear after a full rest; injuries stay until treated.
+    const gaugeBefore = safeNumber(this.system.combat.breakGauge);
+    if (totalHours >= 8) update["system.combat.persistentSteps"] = 0;
+    const injuryFloor = (this.system.combat.injuries ?? []).filter(injury => injury.type === "injury").length;
+    const floor = totalHours >= 8 ? injuryFloor : persistentBreakFloor(this);
+    const gaugeAfter = this.system.combat.dead ? gaugeBefore : Math.min(gaugeBefore, Math.max(floor, safeNumber(update["system.resources.hp.value"]) > 0 ? floor : gaugeBefore));
+    update["system.combat.breakGauge"] = gaugeAfter;
+    if (totalHours >= 8 && this.type === "character") Object.assign(update, heroPointRestUpdate(this), { "system.resources.heroPoints.temporary": [] });
     if (totalHours >= 8 && this.items.some(item => item.type === "advanced-class" && item.name === "Summoner")) {
       update["system.combat.aeonSummons"] = { day: Math.floor(safeNumber(game.time?.worldTime) / 86400), usedAeonIds: [], astralUsesSpent: 0 };
     }
     await this.update(update);
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), content: `<p><strong>${game.i18n.localize("LA.RestAndRecovery")} (${duration} ${game.i18n.localize("LA.Hours")}):</strong> +${hpRecovery} HP, +${mpRecovery} MP${totalHours >= 8 ? `; ${game.i18n.localize("LA.DailyAbilitiesRestored")}` : ""}.</p>` });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), content: `<p><strong>${game.i18n.localize("LA.RestAndRecovery")} (${duration} ${game.i18n.localize("LA.Hours")}):</strong> +${hpRecovery} HP, +${mpRecovery} MP${gaugeAfter < gaugeBefore ? `; ${game.i18n.localize("LA.BreakGauge")} ${gaugeBefore} → ${gaugeAfter}` : ""}${totalHours >= 8 ? `; ${game.i18n.localize("LA.DailyAbilitiesRestored")}` : ""}${totalHours >= 8 && this.type === "character" ? `; ${game.i18n.format("LA.HeroPointsRestored", { value: safeNumber(this.system.resources.heroPoints?.max) })}` : ""}.</p>` });
   }
 
   async takeRecoveryAction() {
     if (actorHasStatus(this, "diseased")) return ui.notifications.warn(game.i18n.localize("LA.StatusDiseaseBlocksRecovery"));
     if (this.system.combat.unconscious || this.system.combat.dead) return ui.notifications.warn(game.i18n.localize("LA.CannotActUnconscious"));
     const gauge = safeNumber(this.system.combat.breakGauge);
-    const persistent = (this.system.combat.injuries ?? []).filter(injury => injury.type === "injury").length;
+    const persistent = persistentBreakFloor(this);
     if (gauge <= persistent) return ui.notifications.info(game.i18n.localize("LA.NoRemovableBreakPenalty"));
     const next = safeNumber(this.system.combat.recoveryMinorActions) + 1;
     if (next < 3) {
@@ -1136,6 +1161,7 @@ class LastArcActorSheet extends ActorSheet {
     html.find(".la-injury-delete").on("click", this._onInjuryDelete.bind(this));
     html.find(".resource-control").on("click", this._onResourceControl.bind(this));
     html.find(".roll-attributes").on("click", this._onRollAttributes.bind(this));
+    html.find(".la-hero-spend").on("click", async event => { event.preventDefault(); await promptSpendHeroPoint(this.actor); });
     html.find(".la-level-up").on("click", this._onLevelUp.bind(this));
     html.find(".active-effect-delete").on("click", this._onActiveEffectDelete.bind(this));
     html.find(".la-apply-status").on("click", async event => {
@@ -2327,7 +2353,7 @@ class LastArcActorSheet extends ActorSheet {
     await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), flavor: `${game.i18n.localize("LA.RegainConsciousness")} — DC 10` });
     if (success) {
       const gauge = safeNumber(this.actor.system.combat.breakGauge);
-      const persistent = (this.actor.system.combat.injuries ?? []).filter(injury => injury.type === "injury").length;
+      const persistent = persistentBreakFloor(this.actor);
       const hp = this.actor.system.resources.hp;
       await this.actor.update({ "system.combat.breakGauge": Math.max(persistent, gauge - 1), "system.resources.hp.value": Math.min(safeNumber(hp.max), safeNumber(this.actor.system.details.level, 1)), "system.combat.prone": true, "system.combat.persistentHpRecovery": false });
       return;
