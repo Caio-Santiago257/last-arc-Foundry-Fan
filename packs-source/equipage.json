@@ -9392,5 +9392,317 @@
       "capacity": 20,
       "specialRules": "An advanced dwarven-made crossbow, able to fire a cluster of bolts in a single shot. You reduce the penalties to use the Volley talent by one step (-5 to -2, or -2 to 0)."
     }
+  },
+  {
+    "name": "Wakizashi",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Swords",
+      "description": "Katana. A short companion blade worn alongside an uchigatana. While wielding a wakizashi alongside a katana, reduce the dual-wielding penalty by 2. Smithing: DC 15.",
+      "cost": 300,
+      "availability": "Uncommon",
+      "bulk": 0.1,
+      "weaponGroup": "swords",
+      "weaponSize": "Small",
+      "weaponSkill": "light-weapon",
+      "attack": {
+        "bonus": 0
+      },
+      "damage": {
+        "formula": "2d6",
+        "type": "Piercing or Slashing"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Katana. A short companion blade worn alongside an uchigatana. While wielding a wakizashi alongside a katana, reduce the dual-wielding penalty by 2. Smithing: DC 15.",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Uchigatana",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Swords",
+      "description": "Katana (1- or 2-handed for medium creatures). The standard battle blade of the Kurogane samurai. Smithing: DC 20.",
+      "cost": 450,
+      "availability": "Uncommon",
+      "bulk": 1,
+      "weaponGroup": "swords",
+      "weaponSize": "Medium",
+      "weaponSkill": "two-handed",
+      "attack": {
+        "bonus": 0
+      },
+      "damage": {
+        "formula": "2d8",
+        "type": "Slashing"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Katana (1- or 2-handed for medium creatures). The standard battle blade of the Kurogane samurai. Smithing: DC 20.",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Kiku-ichimonji",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Swords",
+      "description": "Katana. Iai strikes made with this weapon ignore 5 points of DR. Smithing: DC 25 (Mythril).",
+      "cost": 4600,
+      "availability": "Rare",
+      "bulk": 1,
+      "weaponGroup": "swords",
+      "weaponSize": "Medium",
+      "weaponSkill": "two-handed",
+      "attack": {
+        "bonus": 1
+      },
+      "damage": {
+        "formula": "2d8+2",
+        "type": "Slashing"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Katana. Iai strikes made with this weapon ignore 5 points of DR. Smithing: DC 25 (Mythril).",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Ame-no-Tsuki",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Swords",
+      "description": "Katana. Cuts left by this weapon deal +1 damage per cut when released, and you may release cuts with Nōtō on creatures up to 24 squares away. Smithing: DC 30 (Moondust 2).",
+      "cost": 8500,
+      "availability": "Exotic",
+      "bulk": 1,
+      "weaponGroup": "swords",
+      "weaponSize": "Medium",
+      "weaponSkill": "two-handed",
+      "attack": {
+        "bonus": 2
+      },
+      "damage": {
+        "formula": "2d8+3",
+        "type": "Slashing"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Katana. Cuts left by this weapon deal +1 damage per cut when released, and you may release cuts with Nōtō on creatures up to 24 squares away. Smithing: DC 30 (Moondust 2).",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Murasame",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Swords",
+      "description": "Katana. When you release cuts with Nōtō, heal HP equal to twice the number of cuts released. Immune to drench while wielding it. Smithing: DC 35 (Ice Crystal 2, Orichalcum).",
+      "cost": 13600,
+      "availability": "Epic",
+      "bulk": 1,
+      "weaponGroup": "swords",
+      "weaponSize": "Medium",
+      "weaponSkill": "two-handed",
+      "attack": {
+        "bonus": 3
+      },
+      "damage": {
+        "formula": "2d8+4",
+        "type": "Slashing"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Katana. When you release cuts with Nōtō, heal HP equal to twice the number of cuts released. Immune to drench while wielding it. Smithing: DC 35 (Ice Crystal 2, Orichalcum).",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Muramasa",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Swords",
+      "description": "Katana. Cuts left by this weapon deal 3d6 when released instead of 2d6. Once drawn it cannot be sheathed until it has damaged a creature this encounter; if an encounter ends without it dealing damage, move −1 persistent Break Gauge step until you next deal damage with it. Smithing: N/A.",
+      "cost": 19900,
+      "availability": "Epic",
+      "bulk": 1,
+      "weaponGroup": "swords",
+      "weaponSize": "Medium",
+      "weaponSkill": "two-handed",
+      "attack": {
+        "bonus": 4
+      },
+      "damage": {
+        "formula": "2d8+4",
+        "type": "Slashing"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Katana. Cuts left by this weapon deal 3d6 when released instead of 2d6. Once drawn it cannot be sheathed until it has damaged a creature this encounter; if an encounter ends without it dealing damage, move −1 persistent Break Gauge step until you next deal damage with it. Smithing: N/A.",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Silk Hand Wraps",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Arms of the Jianghu",
+      "description": "Martial weapon worn on both hands; uses your unarmed damage and does not count as holding an item. +1 to Acrobatics checks while worn. Smithing: DC 15.",
+      "cost": 300,
+      "availability": "Uncommon",
+      "bulk": 0.1,
+      "weaponGroup": "",
+      "weaponSize": "—",
+      "weaponSkill": "unarmed",
+      "attack": {
+        "bonus": 0
+      },
+      "damage": {
+        "formula": "",
+        "type": "Blunt"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Martial weapon worn on both hands; uses your unarmed damage and does not count as holding an item. +1 to Acrobatics checks while worn. Smithing: DC 15.",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Iron Fan",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Arms of the Jianghu",
+      "description": "Martial weapon held in one hand. +1 Ref Defence while wielded, and you may make an unarmed attack with your free hand alongside it without penalty. Smithing: DC 15.",
+      "cost": 450,
+      "availability": "Uncommon",
+      "bulk": 0.1,
+      "weaponGroup": "",
+      "weaponSize": "Small",
+      "weaponSkill": "unarmed",
+      "attack": {
+        "bonus": 0
+      },
+      "damage": {
+        "formula": "2d4",
+        "type": "Slashing"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Martial weapon held in one hand. +1 Ref Defence while wielded, and you may make an unarmed attack with your free hand alongside it without penalty. Smithing: DC 15.",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Jade Knuckles",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Arms of the Jianghu",
+      "description": "Martial weapon worn on both hands: unarmed damage +2. +2 when comparing an acupoint strike made with them against Fort Defence. Smithing: DC 25 (Mythril).",
+      "cost": 4600,
+      "availability": "Rare",
+      "bulk": 0.1,
+      "weaponGroup": "",
+      "weaponSize": "—",
+      "weaponSkill": "unarmed",
+      "attack": {
+        "bonus": 1
+      },
+      "damage": {
+        "formula": "",
+        "type": "Blunt"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Martial weapon worn on both hands: unarmed damage +2. +2 when comparing an acupoint strike made with them against Fort Defence. Smithing: DC 25 (Mythril).",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Azure Cloud Jian",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Arms of the Jianghu",
+      "description": "Martial weapon (sword). Wielded in one hand, you may make an unarmed attack with your free hand alongside it without penalty. Your Sword Qi line increases to 12 squares. Smithing: DC 30 (Fae Wood, Mythril).",
+      "cost": 8500,
+      "availability": "Exotic",
+      "bulk": 1,
+      "weaponGroup": "swords",
+      "weaponSize": "Medium",
+      "weaponSkill": "one-handed",
+      "attack": {
+        "bonus": 2
+      },
+      "damage": {
+        "formula": "2d8+3",
+        "type": "Piercing or Slashing"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Martial weapon (sword). Wielded in one hand, you may make an unarmed attack with your free hand alongside it without penalty. Your Sword Qi line increases to 12 squares. Smithing: DC 30 (Fae Wood, Mythril).",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Phoenix Talons",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Arms of the Jianghu",
+      "description": "Martial weapon worn on both hands: unarmed damage +4, slashing. Bonus dice from Bursting Palm deal fire damage. Smithing: DC 35 (Dragon Heart, Orichalcum).",
+      "cost": 13600,
+      "availability": "Epic",
+      "bulk": 0.1,
+      "weaponGroup": "",
+      "weaponSize": "—",
+      "weaponSkill": "unarmed",
+      "attack": {
+        "bonus": 3
+      },
+      "damage": {
+        "formula": "",
+        "type": "Slashing"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Martial weapon worn on both hands: unarmed damage +4, slashing. Bonus dice from Bursting Palm deal fire damage. Smithing: DC 35 (Dragon Heart, Orichalcum).",
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Blood Lotus Claws",
+    "type": "weapon",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "category": "Arms of the Jianghu",
+      "description": "Martial weapon worn on both hands: unarmed damage +4, slashing. Gain 1 Qi whenever you take damage (once per turn). If an encounter ends while you hold Qi, move −1 persistent Break Gauge step until an 8-hour rest. Smithing: N/A.",
+      "cost": 19900,
+      "availability": "Epic",
+      "bulk": 0.1,
+      "weaponGroup": "",
+      "weaponSize": "—",
+      "weaponSkill": "unarmed",
+      "attack": {
+        "bonus": 4
+      },
+      "damage": {
+        "formula": "",
+        "type": "Slashing"
+      },
+      "range": "Melee",
+      "capacity": 0,
+      "specialRules": "Martial weapon worn on both hands: unarmed damage +4, slashing. Gain 1 Qi whenever you take damage (once per turn). If an encounter ends while you hold Qi, move −1 persistent Break Gauge step until an 8-hour rest. Smithing: N/A.",
+      "homebrew": true
+    }
   }
 ]

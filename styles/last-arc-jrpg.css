@@ -1,0 +1,521 @@
+/* ════════════════════════════════════════════════════════════════════════
+   LAST ARC — "Crystal Twilight" character sheet
+   A JRPG status-screen treatment for the player character sheet.
+   Scoped to the character sheet form (.la-jrpg) so NPC, Aeon and item
+   sheets keep their own layouts.
+   Fonts: Cormorant SC, Crimson Pro and Oswald (SIL Open Font License 1.1).
+   ════════════════════════════════════════════════════════════════════════ */
+
+@font-face { font-family: "LA Cormorant SC"; font-style: normal; font-weight: 600; font-display: swap; src: url("../assets/fonts/cormorant-sc-600.woff2") format("woff2"); }
+@font-face { font-family: "LA Cormorant SC"; font-style: normal; font-weight: 700; font-display: swap; src: url("../assets/fonts/cormorant-sc-700.woff2") format("woff2"); }
+@font-face { font-family: "LA Crimson Pro"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("../assets/fonts/crimson-pro.woff2") format("woff2"); }
+@font-face { font-family: "LA Crimson Pro"; font-style: italic; font-weight: 400 600; font-display: swap; src: url("../assets/fonts/crimson-pro-italic.woff2") format("woff2"); }
+@font-face { font-family: "LA Oswald"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../assets/fonts/oswald.woff2") format("woff2"); }
+
+/* ── Window chrome ─────────────────────────────────────────────────────── */
+.last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg) {
+  --jr-ink: #efedf7; --jr-soft: #cfcde3; --jr-dim: #9d9bbd; --jr-faint: #6d6b8f;
+  --jr-night: #090a19; --jr-navy: #121433; --jr-indigo: #1c1f4a;
+  --jr-line: rgba(170, 178, 240, .22); --jr-line-strong: rgba(190, 198, 255, .42);
+  --jr-gold: #e7c97f; --jr-gold-deep: #a98236; --jr-gold-glow: rgba(231, 201, 127, .35);
+  --jr-violet: #6c4fe0; --jr-crimson: #d92a52; --jr-azure: #59c3ff; --jr-teal: #3fe0b5;
+  --jr-hp-a: #22c38a; --jr-hp-b: #a8f06b; --jr-mp-a: #2a6cff; --jr-mp-b: #79e3ff;
+  --jr-display: "LA Cormorant SC", "Cormorant SC", "Modesto Condensed", Georgia, serif;
+  --jr-serif: "LA Crimson Pro", "Crimson Pro", Georgia, serif;
+  --jr-num: "LA Oswald", Oswald, "Roboto Condensed", "Arial Narrow", sans-serif;
+  --jr-ui: Signika, "Segoe UI", sans-serif;
+  --jr-glass: linear-gradient(180deg, rgba(36, 42, 98, .74) 0%, rgba(18, 20, 50, .82) 100%);
+  --jr-glass-hi: linear-gradient(180deg, rgba(52, 60, 132, .8) 0%, rgba(24, 27, 66, .86) 100%);
+  --jr-emblem: linear-gradient(135deg, var(--jr-violet) 0%, #a0316f 55%, var(--jr-crimson) 100%);
+  overflow: visible !important;
+  min-width: 860px; min-height: 640px;
+  border: 1px solid rgba(190, 198, 255, .35);
+  border-radius: 8px;
+  background: var(--jr-night) !important;
+  box-shadow: 0 0 0 1px #000, 0 18px 60px rgba(0, 0, 0, .65), 0 0 40px rgba(108, 79, 224, .18) !important;
+}
+.last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg) > .window-header {
+  position: relative; z-index: 3;
+  border: 0 !important; border-bottom: 1px solid rgba(231, 201, 127, .28) !important;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, rgba(14, 15, 38, .96), rgba(9, 10, 25, .92)) !important;
+  color: var(--jr-soft) !important;
+  font-family: var(--jr-num); letter-spacing: .06em; text-transform: uppercase; font-size: 12px;
+}
+.last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg) > .window-header .window-title { color: var(--jr-gold) !important; font-family: var(--jr-display); font-size: 15px; letter-spacing: .08em; text-transform: none; }
+.last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg) > .window-header a, .last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg) > .window-header button { color: var(--jr-dim) !important; }
+.last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg) > .window-header a:hover, .last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg) > .window-header button:hover { color: var(--jr-ink) !important; text-shadow: 0 0 8px var(--jr-gold-glow); }
+.last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg) > .window-content {
+  position: relative; overflow: visible !important; padding: 0 !important;
+  display: flex !important; flex-direction: column; flex: 1 1 auto; min-height: 0;
+  border-radius: 0 0 8px 8px;
+  background: transparent !important; background-image: none !important;
+}
+.last-arc.sheet.actor.window-app:has(> .window-content > form.la-jrpg) > .window-resizable-handle { z-index: 6; }
+
+/* ── Sheet canvas ─────────────────────────────────────────────────────── */
+.last-arc.window-app form.la-sheet.la-jrpg {
+  position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr);
+  flex: 1 1 auto; height: auto; min-height: 0 !important; overflow: visible;
+  color: var(--jr-ink); font-family: var(--jr-ui); font-size: 13px;
+  background: transparent !important; background-image: none !important;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-backdrop {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: 0 0 8px 8px; pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 85% 0%, rgba(108, 79, 224, .30), transparent 60%),
+    radial-gradient(80% 50% at 0% 100%, rgba(217, 42, 82, .16), transparent 65%),
+    linear-gradient(180deg, #0d0f2a 0%, #0a0b1f 45%, #07081a 100%);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-backdrop-cover {
+  position: absolute; inset: 0 0 auto 0; height: 300px;
+  background: url("../assets/last-arc-background.webp") 70% 28% / cover no-repeat;
+  opacity: .36; filter: saturate(1.15) contrast(1.05);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 100%);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-backdrop-cover::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(9, 10, 25, .92) 0%, rgba(9, 10, 25, .55) 38%, rgba(9, 10, 25, .1) 70%, rgba(9, 10, 25, .45) 100%);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-backdrop-emblem {
+  position: absolute; right: -70px; bottom: -40px; width: 560px; height: 505px;
+  background: url("../assets/ui/emblem.webp") center / contain no-repeat;
+  opacity: .085; filter: saturate(1.3);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-backdrop::after {
+  /* star dust + faint diagonal light rays */
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(1px 1px at 34% 64%, rgba(255, 255, 255, .35), transparent 60%),
+    radial-gradient(1.5px 1.5px at 58% 38%, rgba(190, 210, 255, .45), transparent 60%),
+    radial-gradient(1px 1px at 76% 82%, rgba(255, 255, 255, .35), transparent 60%),
+    radial-gradient(1px 1px at 91% 54%, rgba(255, 255, 255, .4), transparent 60%),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, .018) 0 2px, transparent 2px 90px);
+}
+.last-arc.window-app form.la-sheet.la-jrpg > *:not(.la-backdrop) { position: relative; z-index: 1; }
+
+/* ── Form controls ─────────────────────────────────────────────────────── */
+.last-arc.window-app form.la-sheet.la-jrpg input:not([type=checkbox]):not([type=radio]), .last-arc.window-app form.la-sheet.la-jrpg select, .last-arc.window-app form.la-sheet.la-jrpg textarea {
+  height: 26px; padding: 2px 7px;
+  color: var(--jr-ink); background: rgba(6, 8, 26, .55); background-image: none;
+  border: 1px solid var(--jr-line); border-radius: 3px; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .45);
+  font-family: var(--jr-ui); font-size: 13px; text-shadow: none;
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+.last-arc.window-app form.la-sheet.la-jrpg textarea { height: auto; padding: 8px 10px; font-family: var(--jr-serif); font-size: 15px; line-height: 1.5; }
+.last-arc.window-app form.la-sheet.la-jrpg input:not([type=checkbox]):not([type=radio]):hover, .last-arc.window-app form.la-sheet.la-jrpg select:hover, .last-arc.window-app form.la-sheet.la-jrpg textarea:hover { border-color: var(--jr-line-strong); }
+.last-arc.window-app form.la-sheet.la-jrpg input:not([type=checkbox]):not([type=radio]):focus, .last-arc.window-app form.la-sheet.la-jrpg select:focus, .last-arc.window-app form.la-sheet.la-jrpg textarea:focus {
+  outline: none; border-color: var(--jr-azure); background: rgba(10, 16, 48, .8);
+  box-shadow: 0 0 0 2px rgba(89, 195, 255, .18), inset 0 1px 3px rgba(0, 0, 0, .45);
+}
+.last-arc.window-app form.la-sheet.la-jrpg input:disabled, .last-arc.window-app form.la-sheet.la-jrpg input[readonly] { color: var(--jr-dim); background: rgba(6, 8, 26, .3); border-style: dashed; }
+.last-arc.window-app form.la-sheet.la-jrpg input[type=number] { font-family: var(--jr-num); letter-spacing: .02em; }
+.last-arc.window-app form.la-sheet.la-jrpg input[type=checkbox] { width: 15px; height: 15px; margin: 0; accent-color: var(--jr-crimson); cursor: pointer; }
+.last-arc.window-app form.la-sheet.la-jrpg select option { color: var(--jr-ink); background: var(--jr-navy); }
+.last-arc.window-app form.la-sheet.la-jrpg ::placeholder { color: var(--jr-faint); }
+.last-arc.window-app form.la-sheet.la-jrpg button { font-family: var(--jr-num); }
+.last-arc.window-app form.la-sheet.la-jrpg button:focus-visible, .last-arc.window-app form.la-sheet.la-jrpg a:focus-visible { outline: 2px solid var(--jr-azure); outline-offset: 2px; }
+
+/* ── Hero banner ───────────────────────────────────────────────────────── */
+.last-arc.window-app form.la-sheet.la-jrpg .la-hero {
+  display: grid; grid-template-columns: 254px minmax(0, 1fr) auto; grid-template-rows: auto auto;
+  column-gap: 20px; row-gap: 12px; align-items: end;
+  padding: 18px 26px 14px 22px; margin: 0; border: 0; background: none;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-hero-title { grid-column: 1 / 3; min-width: 0; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-name {
+  display: block; width: 100%; height: auto !important; padding: 0 !important; margin: 0;
+  color: #fff !important; background: transparent !important; border: 0 !important; box-shadow: none !important;
+  font: 700 40px/1.05 var(--jr-display) !important; letter-spacing: .03em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 0 0 22px rgba(108, 79, 224, .55), 0 0 2px rgba(0, 0, 0, .8);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-name:focus { box-shadow: none !important; text-shadow: 0 0 24px var(--jr-gold-glow), 0 2px 0 #000; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-hero-title::after {
+  content: ""; display: block; height: 2px; margin: 6px 0 7px; max-width: 560px;
+  background: linear-gradient(90deg, var(--jr-gold) 0%, rgba(231, 201, 127, .55) 35%, transparent 100%);
+  -webkit-mask: linear-gradient(90deg, #000, #000);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-hero-subtitle { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; min-height: 22px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-hero-subtitle span {
+  display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 11px;
+  color: var(--jr-soft); font: 500 12px/1 var(--jr-num); letter-spacing: .12em; text-transform: uppercase;
+  background: rgba(9, 10, 25, .55); border: 1px solid var(--jr-line);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-hero-subtitle span b { color: var(--jr-gold); font-weight: 600; letter-spacing: .04em; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-hero-subtitle span.la-advanced { color: #fff; background: var(--jr-emblem); border-color: transparent; box-shadow: 0 0 12px rgba(217, 42, 82, .45); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-hero-subtitle span.la-advanced b { color: #ffe9b8; }
+
+.last-arc.window-app form.la-sheet.la-jrpg .la-hero-level { grid-column: 3; grid-row: 1; display: flex; align-items: center; gap: 16px; align-self: start; padding-top: 4px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-level-crest {
+  position: relative; display: grid; place-items: center; width: 70px; height: 70px; flex: 0 0 70px;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-level-crest::before {
+  content: ""; position: absolute; inset: 9px; transform: rotate(45deg);
+  background: var(--jr-emblem); border: 2px solid var(--jr-gold);
+  box-shadow: 0 0 0 3px rgba(9, 10, 25, .9), 0 0 0 4px rgba(231, 201, 127, .55), 0 0 22px rgba(217, 42, 82, .55), inset 0 0 14px rgba(0, 0, 0, .45);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-level-crest small { position: absolute; top: 14px; z-index: 1; color: #ffe9b8; font: 600 9px/1 var(--jr-num); letter-spacing: .25em; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-level-crest input {
+  position: relative; z-index: 1; width: 46px !important; height: 30px !important; margin-top: 8px; padding: 0 !important;
+  color: #fff !important; background: transparent !important; border: 0 !important; box-shadow: none !important;
+  font: 600 27px/1 var(--jr-num) !important; text-align: center; text-shadow: 0 2px 4px rgba(0, 0, 0, .6);
+  -moz-appearance: textfield;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-level-crest input::-webkit-inner-spin-button, .last-arc.window-app form.la-sheet.la-jrpg .la-attr-score::-webkit-inner-spin-button, .last-arc.window-app form.la-sheet.la-jrpg .la-gauge-values input::-webkit-inner-spin-button, .last-arc.window-app form.la-sheet.la-jrpg .la-xp-values input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-xp-block { display: grid; gap: 4px; width: 190px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-xp-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--jr-dim); font: 500 10px/1 var(--jr-num); letter-spacing: .18em; text-transform: uppercase; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-xp-values { display: flex; align-items: baseline; gap: 5px; color: var(--jr-dim); font: 500 13px var(--jr-num); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-xp-values input {
+  width: 76px !important; height: 22px !important; padding: 0 !important; color: var(--jr-ink) !important;
+  background: transparent !important; border: 0 !important; border-bottom: 1px dashed var(--jr-line) !important; box-shadow: none !important;
+  font: 500 17px var(--jr-num) !important; text-align: right; -moz-appearance: textfield;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-xp-next { color: var(--jr-soft); font-size: 14px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-max-level { color: var(--jr-gold); font: 600 11px var(--jr-num); letter-spacing: .1em; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-xp-bar { position: relative; height: 5px; overflow: hidden; border-radius: 3px; background: rgba(6, 8, 26, .75); box-shadow: inset 0 0 0 1px var(--jr-line); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-xp-bar span { position: absolute; inset: 0 auto 0 0; width: var(--la-fill, 0%); background: linear-gradient(90deg, var(--jr-gold-deep), var(--jr-gold) 70%, #fff4cf); box-shadow: 0 0 8px var(--jr-gold-glow); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-level-up {
+  display: inline-flex; align-items: center; gap: 4px; width: auto; height: 20px; padding: 0 9px; margin: 0;
+  color: #1a1206; background: linear-gradient(180deg, #ffe7a6, var(--jr-gold) 60%, var(--jr-gold-deep)); border: 0; border-radius: 10px;
+  font: 600 10px/1 var(--jr-num); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  box-shadow: 0 0 12px var(--jr-gold-glow); animation: la-jr-pulse 1.8s ease-in-out infinite;
+}
+@keyframes la-jr-pulse { 50% { box-shadow: 0 0 20px rgba(231, 201, 127, .7); } }
+
+/* attribute crystals */
+.last-arc.window-app form.la-sheet.la-jrpg .la-attribute-strip { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr {
+  --attr: var(--jr-azure);
+  position: relative; display: grid; grid-template-rows: auto auto auto; justify-items: center; gap: 1px;
+  padding: 7px 4px 8px; min-width: 0;
+  background: linear-gradient(180deg, rgba(42, 48, 112, .78), rgba(14, 16, 42, .9));
+  border: 1px solid var(--jr-line); border-top: 2px solid var(--attr);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%, 0 10px);
+  box-shadow: inset 0 14px 20px -14px var(--attr);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr:hover { transform: translateY(-2px); box-shadow: inset 0 18px 26px -12px var(--attr); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-str { --attr: #ff5a6e; } .last-arc.window-app form.la-sheet.la-jrpg .la-attr-vit { --attr: #ffa24a; } .last-arc.window-app form.la-sheet.la-jrpg .la-attr-agi { --attr: #48e0a0; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-int { --attr: #5aa8ff; } .last-arc.window-app form.la-sheet.la-jrpg .la-attr-mnd { --attr: #b884ff; } .last-arc.window-app form.la-sheet.la-jrpg .la-attr-cha { --attr: #ffd36b; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-label {
+  width: auto; height: auto; padding: 0; margin: 0; border: 0; background: none; cursor: pointer;
+  color: var(--attr); font: 600 11px/1.2 var(--jr-num); letter-spacing: .22em; text-transform: uppercase;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-label:hover { color: #fff; text-shadow: 0 0 10px var(--attr); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-mod { color: #fff; font: 500 27px/1 var(--jr-num); text-shadow: 0 0 14px rgba(0, 0, 0, .6); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-score {
+  width: 44px !important; height: 19px !important; padding: 0 !important; margin-top: 3px;
+  color: var(--jr-soft) !important; background: rgba(6, 8, 26, .7) !important; border: 1px solid var(--jr-line) !important; border-radius: 10px !important;
+  font: 500 12px/1 var(--jr-num) !important; text-align: center; -moz-appearance: textfield;
+}
+
+/* ── Frame: sidebar + content ─────────────────────────────────────────── */
+.last-arc.window-app form.la-sheet.la-jrpg .la-frame { display: grid; grid-template-columns: 254px minmax(0, 1fr); gap: 20px; min-height: 0; padding: 0 26px 18px 22px; }
+
+.last-arc.window-app form.la-sheet.la-jrpg .la-sidebar { display: flex; flex-direction: column; gap: 12px; min-height: 0; margin-top: -84px; padding-bottom: 6px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-portrait-card { position: relative; flex: 0 0 auto; padding: 0 0 26px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-portrait {
+  position: relative; width: 100%; height: 256px; padding: 3px; margin: 0;
+  background: linear-gradient(160deg, var(--jr-gold) 0%, rgba(231, 201, 127, .25) 30%, var(--jr-violet) 70%, var(--jr-crimson) 100%);
+  border: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .55);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-portrait::after {
+  content: ""; position: absolute; inset: 3px; pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, rgba(9, 10, 25, .85) 100%), linear-gradient(135deg, rgba(255, 255, 255, .12), transparent 35%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px));
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-portrait img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%;
+  border: 0; background: #1b1e44; cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px));
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-corner { position: absolute; z-index: 2; width: 18px; height: 18px; border: 2px solid var(--jr-gold); pointer-events: none; filter: drop-shadow(0 0 4px var(--jr-gold-glow)); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-corner.tl { top: -5px; left: -5px; border-right: 0; border-bottom: 0; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-corner.tr { top: -5px; right: -5px; border-left: 0; border-bottom: 0; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-corner.bl { bottom: 21px; left: -5px; border-right: 0; border-top: 0; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-corner.br { bottom: 21px; right: -5px; border-left: 0; border-top: 0; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-threshold-crest {
+  position: absolute; left: 50%; bottom: 0; z-index: 3; transform: translateX(-50%);
+  display: grid; place-items: center; align-content: center; width: 84px; height: 66px; padding-top: 2px;
+  background: linear-gradient(180deg, #2b2f74, #12143a);
+  clip-path: polygon(50% 0, 100% 18%, 100% 70%, 50% 100%, 0 70%, 0 18%);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6));
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-threshold-crest::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, var(--jr-gold), var(--jr-gold-deep));
+  clip-path: polygon(50% 0, 100% 18%, 100% 70%, 50% 100%, 0 70%, 0 18%, 0 18%, 3px 20%, 3px 69%, 50% 96%, calc(100% - 3px) 69%, calc(100% - 3px) 20%, 50% 3px, 3px 20%, 0 18%);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-threshold-crest strong { color: #fff; font: 600 25px/1 var(--jr-num); text-shadow: 0 0 12px rgba(108, 79, 224, .9); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-threshold-crest small { max-width: 64px; margin-top: 1px; color: var(--jr-gold); font: 500 7.5px/1.05 var(--jr-num); letter-spacing: .12em; text-align: center; text-transform: uppercase; }
+
+.last-arc.window-app form.la-sheet.la-jrpg .la-vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-vital {
+  display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; height: 52px; width: 100%; margin: 0; padding: 4px 2px;
+  color: var(--jr-ink); background: var(--jr-glass); border: 1px solid var(--jr-line); border-radius: 0;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 8px 100%, 0 50%);
+  line-height: 1;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-vital strong { display: flex; align-items: baseline; gap: 2px; font: 500 19px/1 var(--jr-num); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-vital strong em { color: var(--jr-gold); font-size: 12px; font-style: normal; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-vital small { color: var(--jr-dim); font: 500 8px/1 var(--jr-num); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.last-arc.window-app form.la-sheet.la-jrpg button.la-vital { cursor: pointer; transition: background .15s, box-shadow .15s; }
+.last-arc.window-app form.la-sheet.la-jrpg button.la-vital:hover { background: var(--jr-glass-hi); box-shadow: inset 0 0 18px rgba(89, 195, 255, .35); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-vital-hero strong { color: var(--jr-gold); }
+
+/* HP / MP gauges */
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauges { display: grid; gap: 9px; padding: 11px 12px 12px; background: var(--jr-glass); border: 1px solid var(--jr-line); border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge { display: grid; gap: 4px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-head { display: flex; align-items: flex-end; justify-content: space-between; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-head > span:first-child { font: italic 600 16px/1 var(--jr-num); letter-spacing: .04em; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge.hp .la-gauge-head > span:first-child { color: var(--jr-hp-b); text-shadow: 0 0 10px rgba(34, 195, 138, .55); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge.mp .la-gauge-head > span:first-child { color: var(--jr-mp-b); text-shadow: 0 0 10px rgba(42, 108, 255, .55); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge.hp.wounded .la-gauge-head > span:first-child { color: #ffd166; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge.hp.critical .la-gauge-head > span:first-child { color: #ff6b81; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-values { display: flex; align-items: baseline; gap: 2px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-values i { color: var(--jr-faint); font-style: normal; font-family: var(--jr-num); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-values input {
+  width: 42px !important; height: 22px !important; padding: 0 !important;
+  color: #fff !important; background: transparent !important; border: 0 !important; box-shadow: none !important;
+  font: 500 20px/1 var(--jr-num) !important; text-align: right; -moz-appearance: textfield;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-values input + i + input { width: 38px !important; color: var(--jr-dim) !important; font-size: 14px !important; text-align: left; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-values input:focus { background: rgba(10, 16, 48, .8) !important; border-radius: 3px !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-bar { display: grid; grid-template-columns: 16px minmax(0, 1fr) 16px; align-items: center; gap: 6px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-bar .resource-control {
+  width: 16px; height: 16px; padding: 0; margin: 0; line-height: 14px;
+  color: var(--jr-dim); background: rgba(6, 8, 26, .7); border: 1px solid var(--jr-line); border-radius: 50%;
+  font: 600 12px/14px var(--jr-num); cursor: pointer;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-bar .resource-control:hover { color: #fff; border-color: var(--jr-azure); box-shadow: 0 0 8px rgba(89, 195, 255, .5); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-track {
+  position: relative; height: 9px; overflow: hidden; border-radius: 1px;
+  background: rgba(3, 4, 14, .9); box-shadow: inset 0 0 0 1px rgba(190, 198, 255, .25), 0 0 0 1px rgba(0, 0, 0, .6);
+  transform: skewX(-18deg);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-track span { position: absolute; inset: 0 auto 0 0; width: var(--la-fill, 0%); transition: width .35s ease; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge-track span::after { content: ""; position: absolute; inset: 0 0 55% 0; background: rgba(255, 255, 255, .35); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge.hp .la-gauge-track span { background: linear-gradient(90deg, var(--jr-hp-a), var(--jr-hp-b)); box-shadow: 0 0 10px rgba(34, 195, 138, .6); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge.hp.wounded .la-gauge-track span { background: linear-gradient(90deg, #e09b2d, #ffe27a); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge.hp.critical .la-gauge-track span { background: linear-gradient(90deg, #b3123a, #ff6b81); box-shadow: 0 0 12px rgba(255, 60, 100, .7); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-gauge.mp .la-gauge-track span { background: linear-gradient(90deg, var(--jr-mp-a), var(--jr-mp-b)); box-shadow: 0 0 10px rgba(42, 108, 255, .6); }
+
+/* side blocks */
+.last-arc.window-app form.la-sheet.la-jrpg .la-side-block { padding: 10px 12px 12px; background: var(--jr-glass); border: 1px solid var(--jr-line); border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-side-block h3 {
+  display: flex; align-items: center; gap: 7px; margin: 0 0 9px; padding: 0; border: 0;
+  color: var(--jr-gold); font: 600 13px/1 var(--jr-display); letter-spacing: .12em;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-side-block h3::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); background: var(--jr-gold); box-shadow: 0 0 6px var(--jr-gold-glow); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-side-block h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(231, 201, 127, .5), transparent); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-side-block h3 em { order: 2; color: var(--jr-ink); font: 500 12px var(--jr-num); font-style: normal; letter-spacing: .04em; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-defence-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-defence-gem {
+  --gem: #5aa8ff;
+  display: grid; justify-items: center; gap: 2px; padding: 7px 2px 6px;
+  background: linear-gradient(180deg, rgba(6, 8, 26, .2), rgba(6, 8, 26, .65)); border: 1px solid var(--jr-line); border-bottom: 2px solid var(--gem); border-radius: 3px;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-def-fort { --gem: #ff8a5c; } .last-arc.window-app form.la-sheet.la-jrpg .la-def-ref { --gem: #48e0a0; } .last-arc.window-app form.la-sheet.la-jrpg .la-def-will { --gem: #b884ff; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-defence-gem strong { color: #fff; font: 500 22px/1 var(--jr-num); text-shadow: 0 0 12px var(--gem); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-defence-gem small { max-width: 100%; overflow: hidden; color: var(--jr-dim); font: 500 8.5px/1 var(--jr-num); letter-spacing: .1em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-pips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 2px 4px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-pips span {
+  justify-self: center; width: 15px; height: 15px; transform: rotate(45deg);
+  background: rgba(6, 8, 26, .8); border: 1px solid var(--jr-line-strong);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-pips span.current { background: linear-gradient(135deg, #fff4cf, var(--jr-gold)); border-color: #fff; box-shadow: 0 0 10px var(--jr-gold-glow), 0 0 0 3px rgba(231, 201, 127, .18); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-pips span.bottom { border-color: rgba(217, 42, 82, .8); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-pips span.bottom.current { background: linear-gradient(135deg, #ff8aa0, var(--jr-crimson)); box-shadow: 0 0 12px rgba(217, 42, 82, .8); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-side-alert { margin: 8px 0 0; color: #ff8aa0; font: 600 11px var(--jr-num); letter-spacing: .14em; text-align: center; text-transform: uppercase; }
+
+/* ── Content panels ───────────────────────────────────────────────────── */
+.last-arc.window-app form.la-sheet.la-jrpg .la-body { min-height: 0; padding: 0 4px 10px 0; margin: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(190, 198, 255, .35) transparent; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-body::-webkit-scrollbar { width: 6px; } .last-arc.window-app form.la-sheet.la-jrpg .la-body::-webkit-scrollbar-thumb { background: rgba(190, 198, 255, .3); border-radius: 3px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-body > .tab { display: none; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-body > .tab.active { display: block; animation: la-jr-fade .22s ease; }
+@keyframes la-jr-fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.last-arc.window-app form.la-sheet.la-jrpg .la-overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-panel {
+  position: relative; margin: 0 0 12px; padding: 13px 15px 14px;
+  color: var(--jr-ink); background: var(--jr-glass) !important; background-color: transparent !important;
+  border: 1px solid var(--jr-line) !important; border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 10px 26px rgba(0, 0, 0, .32);
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-panel::before { content: ""; position: absolute; top: -1px; left: 14px; right: 14px; height: 1px; background: linear-gradient(90deg, transparent, rgba(231, 201, 127, .55), transparent); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-panel h2, .last-arc.window-app form.la-sheet.la-jrpg .la-section-heading h2 {
+  display: flex; align-items: center; gap: 9px; margin: 0 0 10px; padding: 0 0 0 0; border: 0 !important;
+  color: #fff !important; font: 600 17px/1.1 var(--jr-display) !important; letter-spacing: .1em; text-transform: none;
+  text-shadow: 0 0 14px rgba(108, 79, 224, .6);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-panel h2::before { content: ""; flex: 0 0 7px; width: 7px; height: 7px; transform: rotate(45deg); background: var(--jr-emblem); box-shadow: 0 0 0 1px var(--jr-gold), 0 0 8px rgba(217, 42, 82, .6); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-panel > h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(190, 198, 255, .35), transparent); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-section-heading { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-section-heading h2 { flex: 1 1 auto; margin: 0 !important; padding: 0 !important; white-space: nowrap; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-section-heading h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(190, 198, 255, .35), transparent); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-subheading { margin: 14px 0 6px; color: var(--jr-gold) !important; font: 500 11px/1 var(--jr-num); letter-spacing: .2em; text-transform: uppercase; }
+
+.last-arc.window-app form.la-sheet.la-jrpg .la-add, .last-arc.window-app form.la-sheet.la-jrpg .la-primary-button, .last-arc.window-app form.la-sheet.la-jrpg .la-use-last-resort, .last-arc.window-app form.la-sheet.la-jrpg .la-apply-status, .last-arc.window-app form.la-sheet.la-jrpg .la-break-actions button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto !important; min-height: 24px; height: auto; margin: 0; padding: 4px 11px;
+  color: var(--jr-gold) !important; background: linear-gradient(180deg, rgba(231, 201, 127, .14), rgba(231, 201, 127, .04)) !important;
+  border: 1px solid rgba(231, 201, 127, .5) !important; border-radius: 2px;
+  font: 500 10.5px/1.2 var(--jr-num) !important; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+  transition: background .15s, box-shadow .15s, color .15s;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-add:hover, .last-arc.window-app form.la-sheet.la-jrpg .la-primary-button:hover, .last-arc.window-app form.la-sheet.la-jrpg .la-use-last-resort:hover:not(:disabled), .last-arc.window-app form.la-sheet.la-jrpg .la-apply-status:hover, .last-arc.window-app form.la-sheet.la-jrpg .la-break-actions button:hover:not(:disabled) {
+  color: #1a1206 !important; background: linear-gradient(180deg, #ffe7a6, var(--jr-gold)) !important; box-shadow: 0 0 14px var(--jr-gold-glow);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-primary-button { margin-top: 10px; padding: 7px 14px; color: #fff !important; background: var(--jr-emblem) !important; border-color: transparent !important; box-shadow: 0 0 14px rgba(217, 42, 82, .35); }
+.last-arc.window-app form.la-sheet.la-jrpg button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* attributes panel */
+.last-arc.window-app form.la-sheet.la-jrpg .la-attribute-panel { display: block !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-line {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) 34px 44px; align-items: center; gap: 8px; min-height: 34px; padding: 0 4px;
+  border: 0; border-bottom: 1px solid rgba(190, 198, 255, .1); background: none;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-line > span { color: var(--jr-soft); font: 600 15px var(--jr-serif); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attribute-score { color: var(--jr-dim); font: 500 14px var(--jr-num); text-align: center; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attr-line .la-mod { padding: 2px 0; color: #fff !important; background: rgba(6, 8, 26, .6) !important; border: 1px solid var(--attr, var(--jr-line)) !important; border-radius: 3px; font: 500 15px var(--jr-num); text-align: center; box-shadow: inset 0 0 10px -4px var(--attr, transparent); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-die {
+  display: grid; place-items: center; width: 26px; min-width: 26px; height: 26px; padding: 0; margin: 0;
+  color: var(--jr-azure) !important; background: rgba(6, 8, 26, .6) !important; border: 1px solid rgba(89, 195, 255, .35) !important; border-radius: 3px; cursor: pointer;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-die:hover { color: #fff !important; border-color: var(--jr-azure) !important; box-shadow: 0 0 10px rgba(89, 195, 255, .5); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-die .fa-dice-d20 { font-size: 14px; }
+
+.last-arc.window-app form.la-sheet.la-jrpg .la-stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin: 0 0 10px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-stat-tiles label, .last-arc.window-app form.la-sheet.la-jrpg .la-wide-field, .last-arc.window-app form.la-sheet.la-jrpg .la-identity-grid label, .last-arc.window-app form.la-sheet.la-jrpg .la-inventory-meta label {
+  display: grid; gap: 4px; align-content: start; padding: 0; margin: 0;
+  color: var(--jr-dim) !important; background: none !important; border: 0 !important;
+  font: 500 9.5px/1.2 var(--jr-num) !important; letter-spacing: .14em; text-transform: uppercase;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-stat-tiles label small { color: var(--jr-gold); letter-spacing: .04em; text-transform: none; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-stat-tiles input, .last-arc.window-app form.la-sheet.la-jrpg .la-wide-field input, .last-arc.window-app form.la-sheet.la-jrpg .la-identity-grid input, .last-arc.window-app form.la-sheet.la-jrpg .la-inventory-meta input { width: 100%; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-inline-field { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 4px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-inline-roll { display: grid; place-items: center; width: 28px; height: 26px; padding: 0; margin: 0; color: var(--jr-azure); background: rgba(6, 8, 26, .6); border: 1px solid rgba(89, 195, 255, .35); border-radius: 3px; cursor: pointer; font-size: 14px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-inline-roll:hover { color: #fff; box-shadow: 0 0 10px rgba(89, 195, 255, .5); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-identity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding: 12px 0 0; border-top: 1px solid rgba(190, 198, 255, .12); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-identity-grid label:first-child { grid-column: 1 / -1; }
+
+/* item and weapon rows */
+.last-arc.window-app form.la-sheet.la-jrpg .la-item-row, .last-arc.window-app form.la-sheet.la-jrpg .la-weapon-row, .last-arc.window-app form.la-sheet.la-jrpg .la-feature-row, .last-arc.window-app form.la-sheet.la-jrpg .la-talent-row, .last-arc.window-app form.la-sheet.la-jrpg .la-last-resort-row, .last-arc.window-app form.la-sheet.la-jrpg .la-active-effect, .last-arc.window-app form.la-sheet.la-jrpg .la-skill-row, .last-arc.window-app form.la-sheet.la-jrpg .la-defense-edit {
+  position: relative; color: var(--jr-ink) !important; background: none !important;
+  border: 0 !important; border-bottom: 1px solid rgba(190, 198, 255, .1) !important;
+  transition: background .15s;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-item-row:hover, .last-arc.window-app form.la-sheet.la-jrpg .la-weapon-row:hover, .last-arc.window-app form.la-sheet.la-jrpg .la-skill-row:hover, .last-arc.window-app form.la-sheet.la-jrpg .la-active-effect:hover, .last-arc.window-app form.la-sheet.la-jrpg .la-attr-line:hover {
+  background: linear-gradient(90deg, rgba(89, 195, 255, .16), rgba(89, 195, 255, .02) 70%, transparent) !important;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-item-row:hover::before, .last-arc.window-app form.la-sheet.la-jrpg .la-weapon-row:hover::before, .last-arc.window-app form.la-sheet.la-jrpg .la-skill-row:hover::before {
+  content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--jr-azure); box-shadow: 0 0 8px var(--jr-azure);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-weapon-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 80px 74px 24px; align-items: center; gap: 10px; padding: 6px 4px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-item-image-button, .last-arc.window-app form.la-sheet.la-jrpg .la-item-image, .last-arc.window-app form.la-sheet.la-jrpg .la-active-effect img {
+  width: 30px !important; min-width: 30px; max-width: 30px; height: 30px !important; padding: 0 !important;
+  background: rgba(6, 8, 26, .7) !important; border: 1px solid rgba(231, 201, 127, .45) !important; border-radius: 4px !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .5), inset 0 0 8px rgba(0, 0, 0, .6); overflow: hidden;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-item-image-button img, .last-arc.window-app form.la-sheet.la-jrpg .la-item-image { object-fit: cover; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-item-image-button img { width: 100%; height: 100%; border: 0; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-item-image-button:hover { border-color: var(--jr-gold) !important; box-shadow: 0 0 10px var(--jr-gold-glow) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-link { padding: 0; color: var(--jr-ink) !important; background: none !important; border: 0 !important; font: 600 15px/1.25 var(--jr-serif) !important; text-align: left; cursor: pointer; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-link:hover { color: #fff !important; text-shadow: 0 0 10px rgba(89, 195, 255, .7); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-weapon-row > span, .last-arc.window-app form.la-sheet.la-jrpg .la-item-detail { color: var(--jr-dim) !important; font: 500 11px var(--jr-num) !important; letter-spacing: .08em; text-transform: uppercase; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-damage-chip { justify-self: start; padding: 2px 8px; color: #ffb3c1 !important; background: rgba(217, 42, 82, .14); border: 1px solid rgba(217, 42, 82, .45); border-radius: 10px; font-size: 12px !important; letter-spacing: .04em !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-icon-button { width: 24px; height: 24px; padding: 0; margin: 0; color: var(--jr-faint) !important; background: none !important; border: 0 !important; font-size: 13px; cursor: pointer; transition: color .15s; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-icon-button:hover { color: #ff8aa0 !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-feature-description, .last-arc.window-app form.la-sheet.la-jrpg .la-spell-description, .last-arc.window-app form.la-sheet.la-jrpg .la-performance-description, .last-arc.window-app form.la-sheet.la-jrpg .la-item-tech-description, .last-arc.window-app form.la-sheet.la-jrpg .la-class-trees {
+  color: var(--jr-soft) !important; font: 14px/1.45 var(--jr-serif) !important;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-class-trees { color: var(--jr-dim) !important; font-size: 13px !important; font-style: italic !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-feature-row .item-edit, .last-arc.window-app form.la-sheet.la-jrpg .la-class-row .item-edit, .last-arc.window-app form.la-sheet.la-jrpg .la-talent-row .item-edit { font: 600 16px/1.3 var(--jr-serif) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-empty { margin: 6px 0; color: var(--jr-faint) !important; font: italic 14px var(--jr-serif); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-muted { color: var(--jr-dim) !important; }
+
+/* combat tab */
+.last-arc.window-app form.la-sheet.la-jrpg .la-defense-edit { display: grid; grid-template-columns: minmax(0, 1.1fr) 40px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 2px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-defense-edit > b { font: 600 15px var(--jr-serif); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-defense-edit > span { color: #fff !important; font: 500 24px/1 var(--jr-num) !important; text-align: center; text-shadow: 0 0 10px rgba(108, 79, 224, .8); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-defense-edit input { width: 100%; min-width: 0; text-align: center; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-defense-edit label { display: grid; gap: 3px; color: var(--jr-dim); font: 500 9px var(--jr-num); letter-spacing: .12em; text-transform: uppercase; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-panel { background: var(--jr-glass) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-heading > strong { min-width: 62px; padding: 6px 10px; color: #fff !important; background: var(--jr-emblem) !important; border: 1px solid var(--jr-gold) !important; font: 600 24px var(--jr-num) !important; text-align: center; box-shadow: 0 0 14px rgba(217, 42, 82, .35); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-heading p { color: var(--jr-dim) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-step { color: var(--jr-dim) !important; background: rgba(6, 8, 26, .55) !important; border: 1px solid var(--jr-line) !important; border-radius: 3px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-step > span { color: var(--jr-ink); background: rgba(190, 198, 255, .12) !important; font-family: var(--jr-num) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-step.current { color: #fff !important; border-color: var(--jr-gold) !important; background: linear-gradient(180deg, rgba(231, 201, 127, .22), rgba(6, 8, 26, .6)) !important; box-shadow: 0 0 14px var(--jr-gold-glow); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-step.current > span { color: #1a1206 !important; background: var(--jr-gold) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-step.critical { border-color: rgba(217, 42, 82, .55) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-status { color: var(--jr-soft) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-break-actions { gap: 8px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-protection-grid > div { background: rgba(6, 8, 26, .45) !important; border: 1px solid var(--jr-line) !important; border-radius: 3px; color: var(--jr-ink) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-protection-grid b { color: var(--jr-gold) !important; font-family: var(--jr-num) !important; font-weight: 500 !important; letter-spacing: .08em; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-protection-grid span { color: var(--jr-ink) !important; background: rgba(89, 195, 255, .12) !important; border-color: rgba(89, 195, 255, .3) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-toggle-row { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-toggle { color: var(--jr-soft) !important; font: 500 11px var(--jr-num) !important; letter-spacing: .08em; text-transform: uppercase; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-technick-summary { color: var(--jr-dim) !important; }
+
+/* skills */
+.last-arc.window-app form.la-sheet.la-jrpg .la-skill-header { color: var(--jr-gold) !important; font: 500 9px var(--jr-num) !important; letter-spacing: .16em; border-bottom: 1px solid rgba(231, 201, 127, .3); padding-bottom: 6px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-skill-row { min-height: 34px; padding: 0 16px 0 2px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-skill-header { padding-right: 16px !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-skill-icon { width: 18px; margin-right: 4px; text-align: center; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-skill-row > span:nth-child(2) { color: var(--jr-soft); font: 600 15px var(--jr-serif) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-skill-row.trained > span:nth-child(2) { color: #fff; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-skill-row.trained::after { content: ""; position: absolute; right: 0; top: 50%; width: 5px; height: 5px; transform: translateY(-50%) rotate(45deg); background: var(--jr-gold); box-shadow: 0 0 6px var(--jr-gold-glow); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-skill-icon { color: var(--jr-azure) !important; opacity: .8; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-skill-attribute strong { color: var(--jr-gold) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-skill-row > span:nth-child(5) { color: var(--jr-dim); font-family: var(--jr-num); text-align: center; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-passive { color: var(--jr-dim) !important; font: 500 11px var(--jr-num) !important; letter-spacing: .1em; text-transform: uppercase; }
+
+/* features / last resorts */
+.last-arc.window-app form.la-sheet.la-jrpg .la-last-resort-panel { border-color: rgba(217, 42, 82, .45) !important; box-shadow: inset 0 0 40px -10px rgba(217, 42, 82, .4), 0 10px 26px rgba(0, 0, 0, .32); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-last-resort-gate { color: #ffb3c1 !important; font: italic 14px var(--jr-serif); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-use-last-resort:not(:disabled) { color: #fff !important; background: var(--jr-emblem) !important; border-color: transparent !important; }
+
+/* effects, inventory, biography */
+.last-arc.window-app form.la-sheet.la-jrpg .la-status-controls { display: flex; gap: 8px; padding: 0 !important; background: none !important; border: 0 !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-status-controls select { flex: 1; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-active-effect strong { color: #fff !important; font: 600 15px var(--jr-serif) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-active-effect p { color: var(--jr-soft) !important; font: 14px/1.4 var(--jr-serif) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-inventory-meta { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 0 0 6px; padding: 10px 12px !important; background: rgba(6, 8, 26, .45) !important; border: 1px solid var(--jr-line) !important; border-radius: 3px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-inventory-meta label { width: 140px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-inventory-meta label > span { color: var(--jr-gold); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-bulk { color: var(--jr-dim); font: 500 11px var(--jr-num); letter-spacing: .1em; text-transform: uppercase; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-bulk b { color: #fff; font-size: 15px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-item-equipped input { accent-color: var(--jr-teal); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-languages { color: var(--jr-dim) !important; font: 500 10px var(--jr-num) !important; letter-spacing: .14em; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-bio { min-height: 200px; }
+
+/* ── Ribbon tabs (outside the right edge, like bookmarks) ─────────────── */
+.last-arc.window-app form.la-sheet.la-jrpg .la-ribbon {
+  position: absolute !important; top: 150px; right: -40px; z-index: 5;
+  display: flex !important; flex-direction: column; gap: 6px; width: 40px; height: auto; padding: 0 !important; margin: 0;
+  background: none !important; border: 0 !important;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-ribbon .item {
+  position: relative; display: grid; place-items: center; width: 36px; height: 38px; padding: 0 !important; margin: 0;
+  color: var(--jr-dim) !important; background: linear-gradient(90deg, #0b0c22, #171a42) !important;
+  border: 1px solid rgba(190, 198, 255, .3) !important; border-left: 0 !important; border-radius: 0 8px 8px 0;
+  box-shadow: 4px 4px 12px rgba(0, 0, 0, .5); font-size: 15px; text-shadow: none;
+  transition: width .15s ease, color .15s ease, background .15s ease;
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-ribbon .item:hover { width: 40px; color: #fff !important; background: linear-gradient(90deg, #14163a, #262a66) !important; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-ribbon .item.active {
+  width: 42px; color: #fff !important; background: var(--jr-emblem) !important; border-color: var(--jr-gold) !important;
+  box-shadow: 4px 4px 14px rgba(0, 0, 0, .55), 0 0 16px rgba(217, 42, 82, .5);
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-ribbon .item.active::after { content: ""; position: absolute; left: -1px; top: 8px; bottom: 8px; width: 2px; background: var(--jr-gold); box-shadow: 0 0 6px var(--jr-gold-glow); }
+.last-arc.window-app form.la-sheet.la-jrpg .la-ribbon .item span { display: none; }
+
+/* ── Narrow windows ───────────────────────────────────────────────────── */
+@container (max-width: 0px) {}
+@media (max-width: 1100px) {
+  .last-arc.window-app form.la-sheet.la-jrpg .la-attribute-strip { gap: 5px; }
+}
+.last-arc.window-app form.la-sheet.la-jrpg .la-portrait.la-portrait-default img { object-fit: contain; object-position: center; padding: 40px; background: radial-gradient(circle at 50% 40%, #2b2f74, #0d0f2a 75%); opacity: .85; }

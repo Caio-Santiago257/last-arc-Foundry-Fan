@@ -25,7 +25,8 @@ const EQUIPAGE_PACKS = {
   "Consumables": "equipage-consumables", "Poisons": "equipage-poisons", "Ammunition": "equipage-ammunition",
   "Black Magick Scrolls": "equipage-scrolls-black", "Blue Magick Scrolls": "equipage-scrolls-blue", "Green Magick Scrolls": "equipage-scrolls-green",
   "Red Magick Scrolls": "equipage-scrolls-red", "White Magick Scrolls": "equipage-scrolls-white", "Orchestral Scores": "equipage-scores",
-  "Adventuring Gear": "equipage-adventuring-gear", "Prosthetics": "equipage-prosthetics", "Mounts": "equipage-mounts", "Crafting Resources": "equipage-resources"
+  "Adventuring Gear": "equipage-adventuring-gear", "Prosthetics": "equipage-prosthetics", "Mounts": "equipage-mounts", "Crafting Resources": "equipage-resources",
+  "Arms of the Jianghu": "equipage-martial-arms"
 };
 const schoolPacks = new Map([
   ["Black Magick", "magick-black"], ["Blue Magick", "magick-blue"], ["Green Magick", "magick-green"],

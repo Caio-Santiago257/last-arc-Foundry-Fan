@@ -1,111 +1,182 @@
-<form class="la-sheet {{#if isCharacter}}la-character{{else}}la-npc{{/if}}" autocomplete="off">
-  <header class="la-header la-character-header">
-    <div class="la-portrait" title="{{localize 'LA.CharacterSheet'}}"><img src="{{actor.img}}" data-edit="img" alt=""><span class="la-portrait-frame" aria-hidden="true"></span></div>
-    <div class="la-identity">
-      <input class="la-name" name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'LA.Name'}}">
-      <div class="la-identity-grid">
-        <label>{{localize "LA.Race"}}<input name="system.details.race" value="{{system.details.race}}"></label>
-        <label>{{localize "LA.Class"}}<input name="system.details.className" value="{{system.details.className}}"></label>
-        <label>{{localize "LA.Gender"}}<input name="system.details.gender" value="{{system.details.gender}}"></label>
-        <label>{{localize "LA.Alignment"}}<input name="system.details.alignment" value="{{system.details.alignment}}"></label>
-        <label>{{localize "LA.AdvancedClass"}}<input name="system.details.advancedClass" value="{{system.details.advancedClass}}"></label>
+<form class="la-sheet la-jrpg {{#if isCharacter}}la-character{{else}}la-npc{{/if}}" autocomplete="off">
+  <div class="la-backdrop" aria-hidden="true"><span class="la-backdrop-cover"></span><span class="la-backdrop-emblem"></span></div>
+
+  {{!-- ═════════════ HERO BANNER ═════════════ --}}
+  <header class="la-hero">
+    <div class="la-hero-title">
+      <input class="la-name" name="name" type="text" value="{{actor.name}}" placeholder="{{localize 'LA.Name'}}" spellcheck="false">
+      <p class="la-hero-subtitle">
+        {{#if system.details.race}}<span>{{system.details.race}}</span>{{/if}}
+        {{#each classSummary as |entry|}}<span class="{{#if entry.advanced}}la-advanced{{/if}}">{{entry.name}} <b>{{entry.level}}</b></span>{{/each}}
+        {{#unless classSummary.length}}{{#if system.details.className}}<span>{{system.details.className}}</span>{{/if}}{{/unless}}
+      </p>
+    </div>
+
+    <div class="la-hero-level">
+      <div class="la-level-crest" title="{{localize 'LA.Level'}}">
+        <small>LV</small>
+        <input type="number" name="system.details.level" value="{{system.details.level}}" min="1" aria-label="{{localize 'LA.Level'}}">
+      </div>
+      <div class="la-xp-block">
+        <div class="la-xp-label"><span>{{localize "LA.Experience"}}</span>{{#if canLevelUp}}<button type="button" class="la-level-up" title="{{localize 'LA.LevelUp'}}" aria-label="{{localize 'LA.LevelUp'}}"><i class="fas fa-angle-double-up" aria-hidden="true"></i> {{localize "LA.LevelUp"}}</button>{{/if}}</div>
+        <div class="la-xp-values"><input type="number" name="system.details.xp" value="{{system.details.xp}}" min="0" aria-label="{{localize 'LA.Experience'}}"><span>/</span>{{#if atMaxLevel}}<span class="la-max-level">{{localize "LA.MaxLevel"}}</span>{{else}}<span class="la-xp-next">{{system.details.nextLevel}}</span>{{/if}}</div>
+        <div class="la-xp-bar" style="--la-fill:{{xpPercent}}%"><span></span></div>
       </div>
     </div>
-    <div class="la-level-card"><span>{{localize "LA.Level"}}</span><input type="number" name="system.details.level" value="{{system.details.level}}" min="1"><small>{{localize "LA.Experience"}}</small><div class="la-xp"><input type="number" name="system.details.xp" value="{{system.details.xp}}" min="0"><span>/</span>{{#if atMaxLevel}}<span class="la-max-level">{{localize "LA.MaxLevel"}}</span>{{else}}<input type="number" value="{{system.details.nextLevel}}" min="0" readonly>{{/if}}{{#if canLevelUp}}<button type="button" class="la-level-up" title="{{localize 'LA.LevelUp'}}" aria-label="{{localize 'LA.LevelUp'}}"><i class="fas fa-arrow-up" aria-hidden="true"></i></button>{{/if}}</div></div>
+
+    <div class="la-attribute-strip">
+      {{#each attributeList as |attribute|}}
+      <div class="la-attr la-attr-{{attribute.key}}">
+        <button type="button" class="rollable la-attr-label" data-roll="attribute" data-key="{{attribute.key}}" title="{{localize 'LA.RollAttribute'}}: {{localize attribute.label}}">{{localize attribute.abbr}}</button>
+        <strong class="la-attr-mod">{{numberFormat attribute.modifier sign=true}}</strong>
+        <input class="la-attr-score" type="number" name="system.attributes.{{attribute.key}}.score" value="{{attribute.score}}" aria-label="{{localize attribute.label}}">
+      </div>
+      {{/each}}
+    </div>
   </header>
 
-  <nav class="sheet-tabs la-tabs" data-group="primary">
-    <a class="item" data-tab="overview" title="{{localize 'LA.Attributes'}}" aria-label="{{localize 'LA.Attributes'}}"><i class="fas fa-user" aria-hidden="true"></i><span>{{localize "LA.Attributes"}}</span></a>
-    <a class="item" data-tab="combat" title="{{localize 'LA.Combat'}}" aria-label="{{localize 'LA.Combat'}}"><i class="fas fa-shield-alt" aria-hidden="true"></i><span>{{localize "LA.Combat"}}</span></a>
-    <a class="item" data-tab="skills" title="{{localize 'LA.Skills'}}" aria-label="{{localize 'LA.Skills'}}"><i class="fas fa-list-alt" aria-hidden="true"></i><span>{{localize "LA.Skills"}}</span></a>
-    <a class="item" data-tab="features" title="{{localize 'LA.Features'}}" aria-label="{{localize 'LA.Features'}}"><i class="fas fa-book-open" aria-hidden="true"></i><span>{{localize "LA.Features"}}</span></a>
-    <a class="item" data-tab="spells" title="{{localize 'LA.Spells'}} / {{localize 'LA.Technicks'}}" aria-label="{{localize 'LA.Spells'}} / {{localize 'LA.Technicks'}}"><i class="fas fa-magic" aria-hidden="true"></i><span>{{localize "LA.Spells"}} / {{localize "LA.Technicks"}}</span></a>
-    <a class="item" data-tab="effects" title="{{localize 'LA.ActiveEffects'}}" aria-label="{{localize 'LA.ActiveEffects'}}"><i class="fas fa-bolt" aria-hidden="true"></i><span>{{localize "LA.ActiveEffects"}}</span></a>
-    <a class="item" data-tab="inventory" title="{{localize 'LA.Inventory'}}" aria-label="{{localize 'LA.Inventory'}}"><i class="fas fa-suitcase" aria-hidden="true"></i><span>{{localize "LA.Inventory"}}</span></a>
-    <a class="item" data-tab="biography" title="{{localize 'LA.Biography'}}" aria-label="{{localize 'LA.Biography'}}"><i class="fas fa-feather-alt" aria-hidden="true"></i><span>{{localize "LA.Biography"}}</span></a>
-  </nav>
+  <div class="la-frame">
+    {{!-- ═════════════ PORTRAIT SIDEBAR ═════════════ --}}
+    <aside class="la-sidebar">
+      <div class="la-portrait-card">
+        <div class="la-portrait {{#if portraitIsDefault}}la-portrait-default{{/if}}"><img src="{{actor.img}}" data-edit="img" alt="{{actor.name}}" title="{{actor.name}}"></div>
+        <span class="la-corner tl" aria-hidden="true"></span><span class="la-corner tr" aria-hidden="true"></span><span class="la-corner bl" aria-hidden="true"></span><span class="la-corner br" aria-hidden="true"></span>
+        <div class="la-threshold-crest" title="{{localize 'LA.BreakThreshold'}}"><strong>{{system.combat.breakThreshold}}</strong><small>{{localize "LA.BreakThreshold"}}</small></div>
+      </div>
 
-  <section class="sheet-body la-body">
-    <div class="tab" data-group="primary" data-tab="overview">
-      <div class="la-overview-grid">
-        <section class="la-panel">
-          <div class="la-section-heading"><h2>{{localize "LA.Attributes"}}</h2><button type="button" class="roll-attributes la-add">{{localize "LA.RollAttributes"}}</button></div>
-          {{#each attributeList as |attribute|}}
-          <div class="la-attribute-row"><button type="button" class="rollable la-die" data-roll="attribute" data-key="{{attribute.key}}" title="{{localize 'LA.RollAttribute'}}"><i class="fas fa-dice-d20" aria-hidden="true"></i></button><span>{{localize attribute.label}}</span><input type="number" name="system.attributes.{{attribute.key}}.score" value="{{attribute.score}}"><strong class="la-mod">{{numberFormat attribute.modifier sign=true}}</strong></div>
-          {{/each}}
-        </section>
-        <section class="la-panel la-resource-panel">
-          <h2>{{localize "LA.Combat"}}</h2>
-          <div class="la-resource-card hp"><label>{{localize "LA.Health"}}</label><div class="la-resource-bar"><button type="button" class="resource-control" data-resource="resources.hp" data-delta="-1" title="−1">−</button><div class="la-resource-track hp {{hpState}}" style="--la-resource-fill:{{hpPercent}}%"><span class="la-resource-fill"></span><span class="la-resource-values"><input type="number" name="system.resources.hp.value" value="{{system.resources.hp.value}}"><span>/</span><input type="number" name="system.resources.hp.max" value="{{system.resources.hp.max}}"></span></div><button type="button" class="resource-control" data-resource="resources.hp" data-delta="1" title="+1">+</button></div></div>
-          <div class="la-resource-card mp"><label>{{localize "LA.Mana"}}</label><div class="la-resource-bar"><button type="button" class="resource-control" data-resource="resources.mp" data-delta="-1" title="−1">−</button><div class="la-resource-track mp" style="--la-resource-fill:{{mpPercent}}%"><span class="la-resource-fill"></span><span class="la-resource-values"><input type="number" name="system.resources.mp.value" value="{{system.resources.mp.value}}"><span>/</span><input type="number" name="system.resources.mp.max" value="{{system.resources.mp.max}}"></span></div><button type="button" class="resource-control" data-resource="resources.mp" data-delta="1" title="+1">+</button></div></div>
-          <div class="la-stat-tiles"><label>{{localize "LA.Speed"}}<input type="number" name="system.combat.baseSpeed" value="{{system.combat.baseSpeed}}"></label><label>{{localize "LA.Initiative"}}<input class="la-initiative-die" name="system.combat.initiativeDie" value="{{system.combat.initiativeDie}}" placeholder="1d20"><button class="rollable la-inline-roll" type="button" data-roll="initiative" data-bonus="{{system.initiative.total}}">{{localize "LA.Roll"}}</button></label><label>{{localize "LA.HeroPoints"}}{{#if system.combat.heroPointsPerDayBonus}}<small>+{{system.combat.heroPointsPerDayBonus}} / {{localize "LA.Day"}}</small>{{/if}}<input type="number" name="system.resources.heroPoints.value" value="{{system.resources.heroPoints.value}}"></label></div>
-          <label class="la-wide-field">{{localize "LA.SpecialSenses"}}<input name="system.combat.specialSenses" value="{{system.combat.specialSenses}}"></label>
+      <div class="la-vitals">
+        <button type="button" class="rollable la-vital la-vital-init" data-roll="initiative" data-bonus="{{system.initiative.total}}" title="{{localize 'LA.Initiative'}} · {{localize 'LA.Roll'}}"><strong>{{#if system.combat.initiativeDie}}{{system.combat.initiativeDie}}{{else}}1d20{{/if}}<em>{{numberFormat system.initiative.total sign=true}}</em></strong><small>{{localize "LA.Initiative"}}</small></button>
+        <div class="la-vital la-vital-speed" title="{{localize 'LA.Speed'}}"><strong>{{system.combat.speed}}</strong><small>{{localize "LA.Speed"}}</small></div>
+        <div class="la-vital la-vital-hero" title="{{localize 'LA.HeroPoints'}}"><strong>{{system.resources.heroPoints.value}}</strong><small>{{localize "LA.HeroPoints"}}</small></div>
+      </div>
+
+      <div class="la-gauges">
+        <div class="la-gauge hp {{hpState}}">
+          <div class="la-gauge-head"><span>HP</span><span class="la-gauge-values"><input type="number" name="system.resources.hp.value" value="{{system.resources.hp.value}}" aria-label="HP"><i>/</i><input type="number" name="system.resources.hp.max" value="{{system.resources.hp.max}}" aria-label="HP max"></span></div>
+          <div class="la-gauge-bar"><button type="button" class="resource-control" data-resource="resources.hp" data-delta="-1" title="−1" aria-label="HP −1">−</button><div class="la-gauge-track" style="--la-fill:{{hpPercent}}%"><span></span></div><button type="button" class="resource-control" data-resource="resources.hp" data-delta="1" title="+1" aria-label="HP +1">+</button></div>
+        </div>
+        <div class="la-gauge mp">
+          <div class="la-gauge-head"><span>MP</span><span class="la-gauge-values"><input type="number" name="system.resources.mp.value" value="{{system.resources.mp.value}}" aria-label="MP"><i>/</i><input type="number" name="system.resources.mp.max" value="{{system.resources.mp.max}}" aria-label="MP max"></span></div>
+          <div class="la-gauge-bar"><button type="button" class="resource-control" data-resource="resources.mp" data-delta="-1" title="−1" aria-label="MP −1">−</button><div class="la-gauge-track" style="--la-fill:{{mpPercent}}%"><span></span></div><button type="button" class="resource-control" data-resource="resources.mp" data-delta="1" title="+1" aria-label="MP +1">+</button></div>
+        </div>
+      </div>
+
+      <div class="la-side-block la-side-defences">
+        <h3>{{localize "LA.Defenses"}}</h3>
+        <div class="la-defence-trio">{{#each defenceList as |defence|}}<div class="la-defence-gem la-def-{{defence.key}}" title="{{localize defence.label}}"><strong>{{defence.total}}</strong><small>{{localize defence.label}}</small></div>{{/each}}</div>
+      </div>
+
+      <div class="la-side-block la-side-break">
+        <h3>{{localize "LA.BreakGauge"}} <em>{{breakGaugePenaltyLabel}}</em></h3>
+        <div class="la-break-pips" role="list" aria-label="{{localize 'LA.BreakGauge'}}">{{#each gaugeSteps as |step|}}<span role="listitem" class="{{#if step.current}}current{{/if}} {{#if step.bottom}}bottom{{/if}}" title="{{step.label}}"></span>{{/each}}</div>
+        {{#if system.combat.dead}}<p class="la-side-alert">{{localize "LA.Dead"}}</p>{{else if system.combat.unconscious}}<p class="la-side-alert">{{localize "LA.Unconscious"}}</p>{{/if}}
+      </div>
+    </aside>
+
+    {{!-- ═════════════ CONTENT ═════════════ --}}
+    <section class="sheet-body la-body">
+      <div class="tab" data-group="primary" data-tab="overview">
+        <div class="la-overview-grid">
+          <section class="la-panel la-attribute-panel">
+            <div class="la-section-heading"><h2>{{localize "LA.Attributes"}}</h2><button type="button" class="roll-attributes la-add"><i class="fas fa-dice" aria-hidden="true"></i> {{localize "LA.RollAttributes"}}</button></div>
+            {{#each attributeList as |attribute|}}
+            <div class="la-attr-line la-attr-{{attribute.key}}"><button type="button" class="rollable la-die" data-roll="attribute" data-key="{{attribute.key}}" title="{{localize 'LA.RollAttribute'}}"><i class="fas fa-dice-d20" aria-hidden="true"></i></button><span>{{localize attribute.label}}</span><b class="la-attribute-score">{{attribute.score}}</b><strong class="la-mod">{{numberFormat attribute.modifier sign=true}}</strong></div>
+            {{/each}}
+          </section>
+          <section class="la-panel la-resource-panel">
+            <h2>{{localize "LA.Combat"}}</h2>
+            <div class="la-stat-tiles">
+              <label>{{localize "LA.Speed"}}<input type="number" name="system.combat.baseSpeed" value="{{system.combat.baseSpeed}}"></label>
+              <label>{{localize "LA.Initiative"}}<span class="la-inline-field"><input class="la-initiative-die" name="system.combat.initiativeDie" value="{{system.combat.initiativeDie}}" placeholder="1d20"><button class="rollable la-inline-roll" type="button" data-roll="initiative" data-bonus="{{system.initiative.total}}" title="{{localize 'LA.Roll'}}"><i class="fas fa-dice-d20" aria-hidden="true"></i></button></span></label>
+              <label>{{localize "LA.HeroPoints"}}{{#if system.combat.heroPointsPerDayBonus}}<small>+{{system.combat.heroPointsPerDayBonus}} / {{localize "LA.Day"}}</small>{{/if}}<input type="number" name="system.resources.heroPoints.value" value="{{system.resources.heroPoints.value}}"></label>
+            </div>
+            <label class="la-wide-field">{{localize "LA.SpecialSenses"}}<input name="system.combat.specialSenses" value="{{system.combat.specialSenses}}"></label>
+            <div class="la-identity-grid">
+              <label>{{localize "LA.Race"}}<input name="system.details.race" value="{{system.details.race}}"></label>
+              <label>{{localize "LA.Class"}}<input name="system.details.className" value="{{system.details.className}}"></label>
+              <label>{{localize "LA.AdvancedClass"}}<input name="system.details.advancedClass" value="{{system.details.advancedClass}}"></label>
+              <label>{{localize "LA.Gender"}}<input name="system.details.gender" value="{{system.details.gender}}"></label>
+              <label>{{localize "LA.Alignment"}}<input name="system.details.alignment" value="{{system.details.alignment}}"></label>
+            </div>
+          </section>
+        </div>
+        <section class="la-panel la-weapons la-quick-weapons">
+          <div class="la-section-heading"><h2>{{localize "LA.Attack"}}</h2><button type="button" class="item-create la-add" data-type="weapon"><i class="fas fa-plus" aria-hidden="true"></i> {{localize "LA.AddItem"}}</button></div>
+          <div class="la-weapon-list item-list">{{#each itemGroups as |group|}}{{#if (eq group.type "weapon")}}{{#each group.items as |item|}}<div class="item la-weapon-row" data-item-id="{{item.id}}"><button type="button" class="item-roll la-item-image-button" title="{{localize 'LA.Roll'}}" aria-label="{{localize 'LA.Roll'}}"><img src="{{item.displayImg}}" alt=""></button><button type="button" class="item-edit la-link">{{item.name}}</button><span>{{item.system.range}}</span><span class="la-damage-chip">{{item.system.damage.formula}}</span><button type="button" class="item-delete la-icon-button" title="{{localize 'LA.Delete'}}"><i class="fas fa-trash-alt" aria-hidden="true"></i></button></div>{{else}}<p class="la-empty">—</p>{{/each}}{{/if}}{{/each}}</div>
         </section>
       </div>
-    </div>
 
-    <div class="tab" data-group="primary" data-tab="combat">
-      <div class="la-overview-grid">
-        <section class="la-panel"><h2>{{localize "LA.Defenses"}}</h2>{{#each defenceList as |defence|}}<div class="la-defense-edit"><b>{{localize defence.label}}</b><span>{{defence.total}}</span><label>{{localize "LA.ClassBonus"}}<input type="number" value="{{defence.classBonus}}" readonly title="{{localize 'LA.ClassBonus'}}"></label><label>{{localize "LA.Bonus"}}<input type="number" name="system.defences.{{defence.key}}.misc" value="{{defence.misc}}"></label></div>{{/each}}</section>
-        <section class="la-panel"><h2>{{localize "LA.Combat"}}</h2><div class="la-stat-tiles"><label>{{localize "LA.DamageReduction"}}<input type="number" value="{{system.combat.damageReduction}}" disabled></label><label>Base DR<input type="number" name="system.combat.baseDamageReduction" value="{{system.combat.baseDamageReduction}}"></label><label>{{localize "LA.BreakThresholdMisc"}}<input type="number" name="system.combat.damageThreshold" value="{{system.combat.damageThreshold}}"></label><label>{{localize "LA.BreakThreshold"}}<input type="number" value="{{system.combat.breakThreshold}}" disabled></label><label>{{localize "LA.Speed"}}<input type="number" value="{{system.combat.speed}}" disabled></label></div><button type="button" class="apply-damage la-primary-button">{{localize "LA.ApplyDamage"}}</button></section>
-      </div>
-      <section class="la-panel la-break-panel">
-        <div class="la-break-heading"><div><h2>{{localize "LA.BreakGauge"}}</h2><p>{{localize "LA.BreakThresholdFormula"}}: {{localize "LA.Fortitude"}} ({{system.defences.fort.total}}) + {{localize "LA.BreakThresholdBonus"}} ({{system.combat.breakThresholdBonus}}) + {{localize "LA.BreakThresholdMisc"}} ({{system.combat.damageThreshold}}) + {{localize "LA.SizeModifier"}} ({{system.combat.breakThresholdSizeBonus}})</p></div><strong>{{system.combat.breakThreshold}}</strong></div>
-        <div class="la-break-track" role="list" aria-label="{{localize 'LA.BreakGauge'}}">{{#each gaugeSteps as |step|}}<div class="la-break-step {{#if step.current}}current{{/if}} {{#if step.bottom}}critical{{else}}penalty{{/if}}" role="listitem"><span>{{step.step}}</span><small>{{step.label}}</small></div>{{/each}}</div>
-        <p class="la-break-status">{{#if system.combat.dead}}<strong>{{localize "LA.Dead"}}</strong>{{else if system.combat.unconscious}}<strong>{{localize "LA.Unconscious"}}</strong>{{else}}{{localize "LA.CurrentBreakPenalty"}}: <b>{{breakGaugePenaltyLabel}}</b>{{/if}}{{#if system.combat.persistentHpRecovery}}<span>{{localize "LA.PersistentRecoveryBlocked"}}</span>{{/if}}</p>
-        <div class="la-break-actions"><button type="button" class="la-second-wind" {{#unless canSecondWind}}disabled{{/unless}} title="{{#if system.combat.secondWindUsed}}{{localize 'LA.SecondWindUsed'}}{{else}}{{localize 'LA.SecondWindHint'}}{{/if}}"><i class="fas fa-heart" aria-hidden="true"></i> {{localize "LA.SecondWind"}}{{#if system.combat.secondWindUsed}} · {{localize "LA.Used"}}{{/if}}</button><button type="button" class="la-rest" title="{{localize 'LA.RestComfortHint'}}"><i class="fas fa-bed" aria-hidden="true"></i> {{localize "LA.Rest"}}</button><button type="button" class="la-recovery-action" title="{{localize 'LA.RecoveryActionHint'}}" {{#if system.combat.unconscious}}disabled{{/if}}><i class="fas fa-arrow-up" aria-hidden="true"></i> {{localize "LA.RecoveryAction"}} ({{recoveryActions}}/3)</button>{{#if canWakeCheck}}<button type="button" class="la-wake-check"><i class="fas fa-heartbeat" aria-hidden="true"></i> {{localize "LA.RegainConsciousness"}}</button>{{/if}}</div>
-        {{#if injuries.length}}<div class="la-injury-list"><h3>{{localize "LA.Injuries"}}</h3>{{#each injuries as |injury|}}<div class="la-injury-row" data-injury-id="{{injury.id}}"><span><b>{{injury.name}}</b><small>{{injury.description}}</small></span>{{#if ../isGM}}<button type="button" class="la-injury-delete" title="{{localize 'LA.ResolveInjury'}}"><i class="fas fa-first-aid" aria-hidden="true"></i></button>{{/if}}</div>{{/each}}</div>{{/if}}
-      </section>
-      <section class="la-panel la-weapons">
-        <div class="la-section-heading"><h2>{{localize "LA.Attack"}}</h2><button type="button" class="item-create la-add" data-type="weapon">{{localize "LA.AddItem"}}</button></div>
-          <div class="la-weapon-list">{{#each itemGroups as |group|}}{{#if (eq group.type "weapon")}}{{#each group.items as |item|}}<div class="item la-weapon-row" data-item-id="{{item.id}}"><button type="button" class="item-roll la-item-image-button" title="{{localize 'LA.Roll'}}" aria-label="{{localize 'LA.Roll'}}"><img src="{{item.displayImg}}" alt=""></button><button type="button" class="item-edit la-link"><img class="la-item-inline-image" src="{{item.displayImg}}" alt=""> {{item.name}}</button><span>{{item.system.range}}</span><span>{{item.system.damage.formula}}</span><button type="button" class="item-delete la-icon-button" title="{{localize 'LA.Delete'}}"><i class="fas fa-trash-alt" aria-hidden="true"></i></button></div>{{/each}}{{/if}}{{/each}}</div>
-      </section>
+      <div class="tab" data-group="primary" data-tab="combat">
+        <div class="la-overview-grid">
+          <section class="la-panel"><h2>{{localize "LA.Defenses"}}</h2>{{#each defenceList as |defence|}}<div class="la-defense-edit"><b>{{localize defence.label}}</b><span>{{defence.total}}</span><label>{{localize "LA.ClassBonus"}}<input type="number" value="{{defence.classBonus}}" readonly title="{{localize 'LA.ClassBonus'}}"></label><label>{{localize "LA.Bonus"}}<input type="number" name="system.defences.{{defence.key}}.misc" value="{{defence.misc}}"></label></div>{{/each}}</section>
+          <section class="la-panel"><h2>{{localize "LA.Combat"}}</h2><div class="la-stat-tiles"><label>{{localize "LA.DamageReduction"}}<input type="number" value="{{system.combat.damageReduction}}" disabled></label><label>Base DR<input type="number" name="system.combat.baseDamageReduction" value="{{system.combat.baseDamageReduction}}"></label><label>{{localize "LA.BreakThresholdMisc"}}<input type="number" name="system.combat.damageThreshold" value="{{system.combat.damageThreshold}}"></label><label>{{localize "LA.BreakThreshold"}}<input type="number" value="{{system.combat.breakThreshold}}" disabled></label><label>{{localize "LA.Speed"}}<input type="number" value="{{system.combat.speed}}" disabled></label></div><button type="button" class="apply-damage la-primary-button"><i class="fas fa-crosshairs" aria-hidden="true"></i> {{localize "LA.ApplyDamage"}}</button></section>
+        </div>
+        <section class="la-panel la-break-panel">
+          <div class="la-break-heading"><div><h2>{{localize "LA.BreakGauge"}}</h2><p>{{localize "LA.BreakThresholdFormula"}}: {{localize "LA.Fortitude"}} ({{system.defences.fort.total}}) + {{localize "LA.BreakThresholdBonus"}} ({{system.combat.breakThresholdBonus}}) + {{localize "LA.BreakThresholdMisc"}} ({{system.combat.damageThreshold}}) + {{localize "LA.SizeModifier"}} ({{system.combat.breakThresholdSizeBonus}})</p></div><strong>{{system.combat.breakThreshold}}</strong></div>
+          <div class="la-break-track" role="list" aria-label="{{localize 'LA.BreakGauge'}}">{{#each gaugeSteps as |step|}}<div class="la-break-step {{#if step.current}}current{{/if}} {{#if step.bottom}}critical{{else}}penalty{{/if}}" role="listitem"><span>{{step.step}}</span><small>{{step.label}}</small></div>{{/each}}</div>
+          <p class="la-break-status">{{#if system.combat.dead}}<strong>{{localize "LA.Dead"}}</strong>{{else if system.combat.unconscious}}<strong>{{localize "LA.Unconscious"}}</strong>{{else}}{{localize "LA.CurrentBreakPenalty"}}: <b>{{breakGaugePenaltyLabel}}</b>{{/if}}{{#if system.combat.persistentHpRecovery}}<span>{{localize "LA.PersistentRecoveryBlocked"}}</span>{{/if}}</p>
+          <div class="la-break-actions"><button type="button" class="la-second-wind" {{#unless canSecondWind}}disabled{{/unless}} title="{{#if system.combat.secondWindUsed}}{{localize 'LA.SecondWindUsed'}}{{else}}{{localize 'LA.SecondWindHint'}}{{/if}}"><i class="fas fa-heart" aria-hidden="true"></i> {{localize "LA.SecondWind"}}{{#if system.combat.secondWindUsed}} · {{localize "LA.Used"}}{{/if}}</button><button type="button" class="la-rest" title="{{localize 'LA.RestComfortHint'}}"><i class="fas fa-bed" aria-hidden="true"></i> {{localize "LA.Rest"}}</button><button type="button" class="la-recovery-action" title="{{localize 'LA.RecoveryActionHint'}}" {{#if system.combat.unconscious}}disabled{{/if}}><i class="fas fa-arrow-up" aria-hidden="true"></i> {{localize "LA.RecoveryAction"}} ({{recoveryActions}}/3)</button>{{#if canWakeCheck}}<button type="button" class="la-wake-check"><i class="fas fa-heartbeat" aria-hidden="true"></i> {{localize "LA.RegainConsciousness"}}</button>{{/if}}</div>
+          {{#if injuries.length}}<div class="la-injury-list"><h3>{{localize "LA.Injuries"}}</h3>{{#each injuries as |injury|}}<div class="la-injury-row" data-injury-id="{{injury.id}}"><span><b>{{injury.name}}</b><small>{{injury.description}}</small></span>{{#if ../isGM}}<button type="button" class="la-injury-delete" title="{{localize 'LA.ResolveInjury'}}"><i class="fas fa-first-aid" aria-hidden="true"></i></button>{{/if}}</div>{{/each}}</div>{{/if}}
+        </section>
         <section class="la-panel la-protection-panel"><div class="la-section-heading"><h2>{{localize "LA.Combat"}} — {{localize "LA.Details"}}</h2><button type="button" class="la-open-protection-config la-add" title="{{localize 'LA.ConfigureProtections'}}"><i class="fas fa-cog" aria-hidden="true"></i> {{localize "LA.Configure"}}</button></div><div class="la-protection-grid">
-          <div><b><i class="fas fa-shield-alt" aria-hidden="true"></i> {{localize "LA.Resistances"}}</b><p>{{#each protectionSummary.resistances as |entry|}}<span>{{entry}}</span>{{else}}<small>—</small>{{/each}}</p></div>
-          <div><b><i class="fas fa-ban" aria-hidden="true"></i> {{localize "LA.Immunities"}}</b><p>{{#each protectionSummary.immunities as |entry|}}<span>{{entry}}</span>{{else}}<small>—</small>{{/each}}</p></div>
-          <div><b><i class="fas fa-heart-broken" aria-hidden="true"></i> {{localize "LA.Vulnerabilities"}}</b><p>{{#each protectionSummary.vulnerabilities as |entry|}}<span>{{entry}}</span>{{else}}<small>—</small>{{/each}}</p></div>
-          <div><b><i class="fas fa-user-slash" aria-hidden="true"></i> {{localize "LA.ConditionImmunities"}}</b><p>{{#each protectionSummary.conditionImmunities as |entry|}}<span>{{entry}}</span>{{else}}<small>—</small>{{/each}}</p></div>
-        </div>{{#if system.combat.equipmentResistances.length}}<small>{{localize "LA.GearResistances"}}: {{#each system.combat.equipmentResistances as |entry|}}{{entry}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}{{#if system.combat.equipmentImmunities.length}}<small>{{localize "LA.GearImmunities"}}: {{#each system.combat.equipmentImmunities as |entry|}}{{entry}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}<label class="la-toggle"><input type="checkbox" name="system.combat.emptyHands" {{checked system.combat.emptyHands}}>{{localize "LA.EmptyHands"}}</label><label class="la-toggle"><input type="checkbox" name="system.combat.flatFooted" {{checked system.combat.flatFooted}}>{{localize "LA.FlatFooted"}}</label><div class="la-technick-summary">{{#if system.combat.additionalCounterattacks}}<span>{{localize "LA.AdditionalCounterattacks"}}: +{{system.combat.additionalCounterattacks}}</span>{{/if}}{{#if system.combat.extraSecondWinds}}<span>{{localize "LA.ExtraSecondWinds"}}: +{{system.combat.extraSecondWinds}}</span>{{/if}}{{#if system.combat.breakThresholdBonus}}<span>{{localize "LA.BreakThresholdBonus"}}: +{{system.combat.breakThresholdBonus}}</span>{{/if}}{{#if showTripleCrit}}<span>{{localize "LA.RangedCriticalMultiplier"}}: ×{{system.combat.rangedCriticalMultiplier}}</span>{{/if}}{{#if hasWeaponProficiencies}}<span>{{localize "LA.WeaponProficiency"}}: {{#each weaponProficiencyList as |group|}}{{group}}{{#unless @last}}, {{/unless}}{{/each}}</span>{{/if}}</div></section>
-    </div>
+            <div><b><i class="fas fa-shield-alt" aria-hidden="true"></i> {{localize "LA.Resistances"}}</b><p>{{#each protectionSummary.resistances as |entry|}}<span>{{entry}}</span>{{else}}<small>—</small>{{/each}}</p></div>
+            <div><b><i class="fas fa-ban" aria-hidden="true"></i> {{localize "LA.Immunities"}}</b><p>{{#each protectionSummary.immunities as |entry|}}<span>{{entry}}</span>{{else}}<small>—</small>{{/each}}</p></div>
+            <div><b><i class="fas fa-heart-broken" aria-hidden="true"></i> {{localize "LA.Vulnerabilities"}}</b><p>{{#each protectionSummary.vulnerabilities as |entry|}}<span>{{entry}}</span>{{else}}<small>—</small>{{/each}}</p></div>
+            <div><b><i class="fas fa-user-slash" aria-hidden="true"></i> {{localize "LA.ConditionImmunities"}}</b><p>{{#each protectionSummary.conditionImmunities as |entry|}}<span>{{entry}}</span>{{else}}<small>—</small>{{/each}}</p></div>
+          </div>{{#if system.combat.equipmentResistances.length}}<small>{{localize "LA.GearResistances"}}: {{#each system.combat.equipmentResistances as |entry|}}{{entry}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}{{#if system.combat.equipmentImmunities.length}}<small>{{localize "LA.GearImmunities"}}: {{#each system.combat.equipmentImmunities as |entry|}}{{entry}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}<div class="la-toggle-row"><label class="la-toggle"><input type="checkbox" name="system.combat.emptyHands" {{checked system.combat.emptyHands}}>{{localize "LA.EmptyHands"}}</label><label class="la-toggle"><input type="checkbox" name="system.combat.flatFooted" {{checked system.combat.flatFooted}}>{{localize "LA.FlatFooted"}}</label></div><div class="la-technick-summary">{{#if system.combat.additionalCounterattacks}}<span>{{localize "LA.AdditionalCounterattacks"}}: +{{system.combat.additionalCounterattacks}}</span>{{/if}}{{#if system.combat.extraSecondWinds}}<span>{{localize "LA.ExtraSecondWinds"}}: +{{system.combat.extraSecondWinds}}</span>{{/if}}{{#if system.combat.breakThresholdBonus}}<span>{{localize "LA.BreakThresholdBonus"}}: +{{system.combat.breakThresholdBonus}}</span>{{/if}}{{#if showTripleCrit}}<span>{{localize "LA.RangedCriticalMultiplier"}}: ×{{system.combat.rangedCriticalMultiplier}}</span>{{/if}}{{#if hasWeaponProficiencies}}<span>{{localize "LA.WeaponProficiency"}}: {{#each weaponProficiencyList as |group|}}{{group}}{{#unless @last}}, {{/unless}}{{/each}}</span>{{/if}}</div></section>
+      </div>
 
-    <div class="tab" data-group="primary" data-tab="skills">
-      <section class="la-panel"><h2>{{localize "LA.Skills"}}</h2><div class="la-skill-table"><div class="la-skill-header"><span></span><span>{{localize "LA.Skill"}}</span><span>{{localize "LA.Trained"}}</span><span>{{localize "LA.Attribute"}}</span><span>{{localize "LA.HalfLevel"}}</span><span>{{localize "LA.Bonus"}}</span><span>CD</span></div>
-      {{#each skills as |skill|}}<div class="la-skill-row"><button type="button" class="rollable la-die" data-roll="skill" data-key="{{skill.key}}" title="{{localize 'LA.RollSkill'}}"><i class="fas fa-dice-d20" aria-hidden="true"></i></button><span><i class="fas {{skill.icon}} la-skill-icon" aria-hidden="true"></i> {{localize skill.label}}</span><input type="checkbox" name="system.skills.{{skill.key}}.trained" {{checked skill.trained}}><span class="la-muted la-skill-attribute">{{localize skill.attributeLabel}} <strong>{{numberFormat skill.attributeMod sign=true}}</strong></span><span>{{skill.halfLevel}}</span><input type="number" name="system.skills.{{skill.key}}.misc" value="{{skill.misc}}"><input name="dc" type="number" placeholder="—"></div>{{/each}}</div>
-      <label class="la-passive">{{localize "LA.PassivePerception"}} <input type="number" value="{{system.combat.passivePerception}}" disabled></label></section>
-    </div>
+      <div class="tab" data-group="primary" data-tab="skills">
+        <section class="la-panel"><h2>{{localize "LA.Skills"}}</h2><div class="la-skill-table"><div class="la-skill-header"><span></span><span>{{localize "LA.Skill"}}</span><span>{{localize "LA.Trained"}}</span><span>{{localize "LA.Attribute"}}</span><span>{{localize "LA.HalfLevel"}}</span><span>{{localize "LA.Bonus"}}</span><span>CD</span></div>
+        {{#each skills as |skill|}}<div class="la-skill-row {{#if skill.trained}}trained{{/if}}"><button type="button" class="rollable la-die" data-roll="skill" data-key="{{skill.key}}" title="{{localize 'LA.RollSkill'}}"><i class="fas fa-dice-d20" aria-hidden="true"></i></button><span><i class="fas {{skill.icon}} la-skill-icon" aria-hidden="true"></i> {{localize skill.label}}</span><input type="checkbox" name="system.skills.{{skill.key}}.trained" {{checked skill.trained}}><span class="la-muted la-skill-attribute">{{localize skill.attributeLabel}} <strong>{{numberFormat skill.attributeMod sign=true}}</strong></span><span>{{skill.halfLevel}}</span><input type="number" name="system.skills.{{skill.key}}.misc" value="{{skill.misc}}"><input name="dc" type="number" placeholder="—"></div>{{/each}}</div>
+        <label class="la-passive">{{localize "LA.PassivePerception"}} <input type="number" value="{{system.combat.passivePerception}}" disabled></label></section>
+      </div>
 
-    <div class="tab" data-group="primary" data-tab="features">
-      {{#if lastResortItems.length}}<section class="la-panel la-item-section la-last-resort-panel"><div class="la-section-heading"><h2>{{localize "LA.LastResorts"}}</h2><button type="button" class="la-use-last-resort" {{#unless canUseLastResort}}disabled{{/unless}} title="{{lastResortDisabledReason}}"><i class="fas fa-bolt" aria-hidden="true"></i> {{localize "LA.UseLastResort"}}</button></div><p class="la-last-resort-gate"><i class="fas fa-heart" aria-hidden="true"></i> {{localize "LA.LastResortGateHint"}} {{#if system.combat.lastResortUsed}} · {{localize "LA.LastResortAlreadyUsed"}}{{/if}}</p>{{#each lastResortItems as |item|}}<div class="item la-item-row la-last-resort-row" data-item-id="{{item.id}}"><button type="button" class="item-roll la-item-image-button" title="{{localize 'LA.UseLastResort'}}"><img src="{{item.displayImg}}" alt=""></button><button type="button" class="item-edit la-link">{{item.name}} · {{item.system.tree}}</button><button type="button" class="item-delete la-icon-button" title="{{localize 'LA.Delete'}}"><i class="fas fa-trash-alt" aria-hidden="true"></i></button><small class="la-feature-description">{{item.system.description}}{{#if item.damageProgressionLabel}} · {{localize "LA.Damage"}} {{item.damageProgressionLabel}}{{#if item.system.damageType}} ({{item.system.damageType}}){{/if}}{{/if}}</small></div>{{/each}}</section>{{/if}}
-      {{#each itemGroups as |group|}}{{#if (or (eq group.type "race") (eq group.type "class") (eq group.type "advanced-class") (eq group.type "feature") (eq group.type "talent"))}}
-      <section class="la-panel la-item-section"><div class="la-section-heading"><h2>{{group.label}}</h2>{{#unless (eq group.type "performance")}}<button type="button" class="item-create la-add" data-type="{{group.type}}">{{localize "LA.AddItem"}}</button>{{/unless}}</div>{{> "systems/last-arc-analogue/templates/item-list.hbs" items=group.items}}</section>{{/if}}{{/each}}
-    </div>
+      <div class="tab" data-group="primary" data-tab="features">
+        {{#if lastResortItems.length}}<section class="la-panel la-item-section la-last-resort-panel"><div class="la-section-heading"><h2>{{localize "LA.LastResorts"}}</h2><button type="button" class="la-use-last-resort" {{#unless canUseLastResort}}disabled{{/unless}} title="{{lastResortDisabledReason}}"><i class="fas fa-bolt" aria-hidden="true"></i> {{localize "LA.UseLastResort"}}</button></div><p class="la-last-resort-gate"><i class="fas fa-heart" aria-hidden="true"></i> {{localize "LA.LastResortGateHint"}} {{#if system.combat.lastResortUsed}} · {{localize "LA.LastResortAlreadyUsed"}}{{/if}}</p>{{#each lastResortItems as |item|}}<div class="item la-item-row la-last-resort-row" data-item-id="{{item.id}}"><button type="button" class="item-roll la-item-image-button" title="{{localize 'LA.UseLastResort'}}"><img src="{{item.displayImg}}" alt=""></button><button type="button" class="item-edit la-link">{{item.name}} · {{item.system.tree}}</button><button type="button" class="item-delete la-icon-button" title="{{localize 'LA.Delete'}}"><i class="fas fa-trash-alt" aria-hidden="true"></i></button><small class="la-feature-description">{{item.system.description}}{{#if item.damageProgressionLabel}} · {{localize "LA.Damage"}} {{item.damageProgressionLabel}}{{#if item.system.damageType}} ({{item.system.damageType}}){{/if}}{{/if}}</small></div>{{/each}}</section>{{/if}}
+        {{#each itemGroups as |group|}}{{#if (or (eq group.type "race") (eq group.type "class") (eq group.type "advanced-class") (eq group.type "feature") (eq group.type "talent"))}}
+        <section class="la-panel la-item-section"><div class="la-section-heading"><h2>{{group.label}}</h2>{{#unless (eq group.type "performance")}}<button type="button" class="item-create la-add" data-type="{{group.type}}"><i class="fas fa-plus" aria-hidden="true"></i> {{localize "LA.AddItem"}}</button>{{/unless}}</div>{{> "systems/last-arc-analogue/templates/item-list.hbs" items=group.items}}</section>{{/if}}{{/each}}
+      </div>
 
-    <div class="tab" data-group="primary" data-tab="spells">
-      {{#if (or system.details.additionalSpellSlots system.details.additionalPerformanceSlots)}}<section class="la-panel la-technick-summary">{{#if system.details.additionalSpellSlots}}<span>{{localize "LA.AdditionalSpellSlots"}}: +{{system.details.additionalSpellSlots}}</span>{{/if}}{{#if system.details.additionalPerformanceSlots}}<span>{{localize "LA.AdditionalPerformanceSlots"}}: +{{system.details.additionalPerformanceSlots}}</span>{{/if}}</section>{{/if}}
-      {{#each itemGroups as |group|}}{{#if (or (eq group.type "spell") (eq group.type "technick") (eq group.type "performance"))}}
-      <section class="la-panel la-item-section"><div class="la-section-heading"><h2>{{group.label}}</h2><button type="button" class="item-create la-add" data-type="{{group.type}}">{{localize "LA.AddItem"}}</button></div>{{> "systems/last-arc-analogue/templates/item-list.hbs" items=group.items}}</section>{{/if}}{{/each}}
-    </div>
+      <div class="tab" data-group="primary" data-tab="spells">
+        {{#if (or system.details.additionalSpellSlots system.details.additionalPerformanceSlots)}}<section class="la-panel la-technick-summary">{{#if system.details.additionalSpellSlots}}<span>{{localize "LA.AdditionalSpellSlots"}}: +{{system.details.additionalSpellSlots}}</span>{{/if}}{{#if system.details.additionalPerformanceSlots}}<span>{{localize "LA.AdditionalPerformanceSlots"}}: +{{system.details.additionalPerformanceSlots}}</span>{{/if}}</section>{{/if}}
+        {{#each itemGroups as |group|}}{{#if (or (eq group.type "spell") (eq group.type "technick") (eq group.type "performance"))}}
+        <section class="la-panel la-item-section"><div class="la-section-heading"><h2>{{group.label}}</h2><button type="button" class="item-create la-add" data-type="{{group.type}}"><i class="fas fa-plus" aria-hidden="true"></i> {{localize "LA.AddItem"}}</button></div>{{> "systems/last-arc-analogue/templates/item-list.hbs" items=group.items}}</section>{{/if}}{{/each}}
+      </div>
 
-    <div class="tab" data-group="primary" data-tab="effects">
-      <section class="la-panel la-status-panel"><h2>{{localize "LA.StatusEffects"}}</h2><p class="la-muted">{{localize "LA.StatusEffectsHint"}}</p><div class="la-status-controls"><select name="ruleStatus"><option value="">{{localize "LA.ChooseStatus"}}</option>{{#each ruleStatusOptions as |status|}}<option value="{{status.id}}">{{status.label}}</option>{{/each}}</select><button type="button" class="la-apply-status la-add">{{localize "LA.ApplyStatus"}}</button></div></section>
-      <section class="la-panel"><h2>{{localize "LA.ActiveEffects"}}</h2>
-        {{#if activeEffects.length}}
-          {{#each activeEffects as |effect|}}
-            <div class="la-active-effect" data-effect-id="{{effect.id}}"><img src="{{effect.img}}" alt=""><div><strong>{{effect.name}}</strong><small>{{effect.duration}}</small>{{#if effect.description}}<p>{{effect.description}}</p>{{/if}}</div><button type="button" class="active-effect-delete la-icon-button" title="{{localize 'LA.RemoveEffect'}}"><i class="fas fa-trash-alt" aria-hidden="true"></i></button></div>
-          {{/each}}
-        {{else}}<p class="la-empty">{{localize "LA.NoActiveEffects"}}</p>{{/if}}
-      </section>
-    </div>
+      <div class="tab" data-group="primary" data-tab="effects">
+        <section class="la-panel la-status-panel"><h2>{{localize "LA.StatusEffects"}}</h2><p class="la-muted">{{localize "LA.StatusEffectsHint"}}</p><div class="la-status-controls"><select name="ruleStatus"><option value="">{{localize "LA.ChooseStatus"}}</option>{{#each ruleStatusOptions as |status|}}<option value="{{status.id}}">{{status.label}}</option>{{/each}}</select><button type="button" class="la-apply-status la-add">{{localize "LA.ApplyStatus"}}</button></div></section>
+        <section class="la-panel"><h2>{{localize "LA.ActiveEffects"}}</h2>
+          {{#if activeEffects.length}}
+            {{#each activeEffects as |effect|}}
+              <div class="la-active-effect" data-effect-id="{{effect.id}}"><img src="{{effect.img}}" alt=""><div><strong>{{effect.name}}</strong><small>{{effect.duration}}</small>{{#if effect.description}}<p>{{effect.description}}</p>{{/if}}</div><button type="button" class="active-effect-delete la-icon-button" title="{{localize 'LA.RemoveEffect'}}"><i class="fas fa-trash-alt" aria-hidden="true"></i></button></div>
+            {{/each}}
+          {{else}}<p class="la-empty">{{localize "LA.NoActiveEffects"}}</p>{{/if}}
+        </section>
+      </div>
 
-    <div class="tab" data-group="primary" data-tab="inventory">
-      <section class="la-panel"><div class="la-section-heading"><h2>{{localize "LA.Inventory"}}</h2><button type="button" class="item-create la-add" data-type="equipment">{{localize "LA.AddItem"}}</button></div><div class="la-inventory-meta"><label>{{localize "LA.Gold"}}<input type="number" name="system.inventory.gold" value="{{system.inventory.gold}}"></label><span>{{localize "LA.Bulk"}}: <b>{{system.inventoryBulk}}</b> / {{system.inventory.maxBulk}} <small>({{localize "LA.Overencumbered"}} {{system.inventory.overBulk}})</small></span></div>
-      {{#each itemGroups as |group|}}{{#if (or (eq group.type "equipment") (eq group.type "armor") (eq group.type "other") (eq group.type "relic"))}}<h3 class="la-subheading">{{group.label}}</h3>{{> "systems/last-arc-analogue/templates/item-list.hbs" items=group.items}}{{/if}}{{/each}}
-      </section>
-    </div>
+      <div class="tab" data-group="primary" data-tab="inventory">
+        <section class="la-panel"><div class="la-section-heading"><h2>{{localize "LA.Inventory"}}</h2><button type="button" class="item-create la-add" data-type="equipment"><i class="fas fa-plus" aria-hidden="true"></i> {{localize "LA.AddItem"}}</button></div><div class="la-inventory-meta"><label><span><i class="fas fa-coins" aria-hidden="true"></i> {{localize "LA.Gold"}}</span><input type="number" name="system.inventory.gold" value="{{system.inventory.gold}}"></label><span class="la-bulk">{{localize "LA.Bulk"}}: <b>{{system.inventoryBulk}}</b> / {{system.inventory.maxBulk}} <small>({{localize "LA.Overencumbered"}} {{system.inventory.overBulk}})</small></span></div>
+        {{#each itemGroups as |group|}}{{#if (or (eq group.type "equipment") (eq group.type "armor") (eq group.type "other") (eq group.type "relic"))}}<h3 class="la-subheading">{{group.label}}</h3>{{> "systems/last-arc-analogue/templates/item-list.hbs" items=group.items}}{{/if}}{{/each}}
+        </section>
+      </div>
 
-    <div class="tab" data-group="primary" data-tab="biography">
-      <section class="la-panel"><h2>{{localize "LA.Biography"}}</h2><label class="la-languages">{{localize "LA.Languages"}}<textarea name="system.details.languages">{{system.details.languages}}</textarea>{{#if system.details.additionalLanguages}}<small>+{{system.details.additionalLanguages}} {{localize "LA.AdditionalLanguages"}}</small>{{/if}}</label><textarea class="la-bio" name="system.details.biography">{{system.details.biography}}</textarea></section>
-      <section class="la-panel"><h2>{{localize "LA.Journal"}}</h2><textarea class="la-bio" name="system.details.journal">{{system.details.journal}}</textarea></section>
-    </div>
-  </section>
+      <div class="tab" data-group="primary" data-tab="biography">
+        <section class="la-panel"><h2>{{localize "LA.Biography"}}</h2><label class="la-languages">{{localize "LA.Languages"}}<textarea name="system.details.languages">{{system.details.languages}}</textarea>{{#if system.details.additionalLanguages}}<small>+{{system.details.additionalLanguages}} {{localize "LA.AdditionalLanguages"}}</small>{{/if}}</label><textarea class="la-bio" name="system.details.biography">{{system.details.biography}}</textarea></section>
+        <section class="la-panel"><h2>{{localize "LA.Journal"}}</h2><textarea class="la-bio" name="system.details.journal">{{system.details.journal}}</textarea></section>
+      </div>
+    </section>
+  </div>
+
+  {{!-- ═════════════ RIBBON TABS (outside the right edge) ═════════════ --}}
+  <nav class="sheet-tabs la-tabs la-ribbon" data-group="primary">
+    <a class="item" data-tab="overview" data-tooltip="{{localize 'LA.Attributes'}}" aria-label="{{localize 'LA.Attributes'}}"><i class="fas fa-user" aria-hidden="true"></i></a>
+    <a class="item" data-tab="combat" data-tooltip="{{localize 'LA.Combat'}}" aria-label="{{localize 'LA.Combat'}}"><i class="fas fa-shield-alt" aria-hidden="true"></i></a>
+    <a class="item" data-tab="skills" data-tooltip="{{localize 'LA.Skills'}}" aria-label="{{localize 'LA.Skills'}}"><i class="fas fa-list-alt" aria-hidden="true"></i></a>
+    <a class="item" data-tab="features" data-tooltip="{{localize 'LA.Features'}}" aria-label="{{localize 'LA.Features'}}"><i class="fas fa-book-open" aria-hidden="true"></i></a>
+    <a class="item" data-tab="spells" data-tooltip="{{localize 'LA.Spells'}} / {{localize 'LA.Technicks'}}" aria-label="{{localize 'LA.Spells'}} / {{localize 'LA.Technicks'}}"><i class="fas fa-magic" aria-hidden="true"></i></a>
+    <a class="item" data-tab="effects" data-tooltip="{{localize 'LA.ActiveEffects'}}" aria-label="{{localize 'LA.ActiveEffects'}}"><i class="fas fa-bolt" aria-hidden="true"></i></a>
+    <a class="item" data-tab="inventory" data-tooltip="{{localize 'LA.Inventory'}}" aria-label="{{localize 'LA.Inventory'}}"><i class="fas fa-suitcase" aria-hidden="true"></i></a>
+    <a class="item" data-tab="biography" data-tooltip="{{localize 'LA.Biography'}}" aria-label="{{localize 'LA.Biography'}}"><i class="fas fa-feather-alt" aria-hidden="true"></i></a>
+  </nav>
 </form>

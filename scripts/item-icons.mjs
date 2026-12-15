@@ -28,6 +28,21 @@ const SPELL_OVERRIDES = {
   "Protect":"SCH/Adloquium.webp", "Regen":"WHM/Regen.webp", "Revive":"WHM/Raise.webp", "Shell":"SCH/Sacred_Soil.webp", "Smite":"PLD/Spirits_Within.webp", "Ward":"WHM/Divine_Benison.webp"
 };
 
+const HOMEBREW_ICONS = {
+  samurai:"JOB_ICONS/Samurai.webp", wuxia:"JOB_ICONS/Monk.webp",
+  "blade wind":"SAM/Hissatsu_Yaten.webp", "blossoming wound":"SAM/Higanbana.webp", chiburi:"SAM/Hagakure.webp", "first blood":"SAM/Hakaze.webp",
+  "moonlit severance":"SAM/Mangetsu.webp", "return stroke":"SAM/Third_Eye.webp", "swallow reversal":"SAM/Hissatsu_Gyoten.webp", "thousand petals":"SAM/Midare_Setsugekka.webp",
+  "clear mirror":"SAM/Meditate.webp", "duty bound":"SAM/Hissatsu_Guren.webp", "immovable heart":"SAM/Meikyo_Shisui.webp", kamae:"SAM/Jinpu.webp",
+  kiai:"SAM/Hissatsu_Kyuten.webp", "single combat":"SAM/Enpi.webp", "unto death":"SAM/Tenka_Goken.webp", "victorious cut":"SAM/Kasha.webp",
+  "crane descends from the peak":"MNK/Dragon_Kick.webp", "dragonfly touches the water":"MNK/Thunderclap.webp", "falling leaf":"MNK/Form_Shift.webp", "mirage step":"MNK/Perfect_Balance.webp",
+  "snow without trace":"MNK/Mantra.webp", "swallow skims the water":"MNK/Twin_Snakes.webp", "ten steps, one breath":"MNK/Enhanced_Perfect_Balance.webp",
+  "flicked pebble":"MNK/Snap_Punch.webp", "hundred-point map":"MNK/Four-point_Fury.webp", "lingering seal":"MNK/Steel_Peak.webp", "meridian collapse":"MNK/Demolish.webp",
+  "reversed meridians":"MNK/Riddle_of_Earth.webp", "reviving points":"MNK/Meditation.webp", "still point":"MNK/Deep_Meditation.webp",
+  "bursting palm":"MNK/Howling_Fist.webp", "circulating breath":"MNK/Deep_Meditation_II.webp", "golden bell":"MNK/Earth's_Reply.webp", "grand heavenly circuit":"MNK/Brotherhood.webp",
+  "iron shirt":"MNK/Riddle_of_Fire.webp", "mountain-toppling palm":"MNK/The_Forbidden_Chakra.webp", "sword qi":"MNK/Arm_of_the_Destroyer.webp",
+  "thousand petal storm":"SAM/Midare_Setsugekka.webp", "final oath":"SAM/Hissatsu_Shinten.webp", "swallows return to heaven":"MNK/Tornado_Kick.webp",
+  "hundred and eight points":"MNK/Celestial_Revolution.webp", "collapsing heaven palm":"MNK/Masterful_Blitz.webp"
+};
 const CLASS_ICONS = {
   bard:"JOB_ICONS/Bard.webp", initiate:"ROLE-HEALER/Esuna.webp", mage:"JOB_ICONS/BlackMage.webp", ranger:"ROLE-RANGED/Foot_Graze.webp",
   rogue:"JOB_ICONS/Ninja.webp", warrior:"JOB_ICONS/Warrior.webp", archmage:"JOB_ICONS/BlackMage.webp", assassin:"JOB_ICONS/Ninja.webp",
@@ -158,6 +173,7 @@ export function resolveItemIcon(item = {}, packName = "") {
   if (existing && !GENERIC_IMAGES.has(existing) && !existing.startsWith("icons/") && !existing.startsWith("systems/last-arc-analogue/")) return existing;
   const type = typeOf(item, packName);
   const name = String(item.name ?? "").trim();
+  if (["class", "advanced-class", "talent", "last-resort", "feature"].includes(type) && HOMEBREW_ICONS[name.toLowerCase()]) return asset(HOMEBREW_ICONS[name.toLowerCase()]);
   const text = textOf(item, packName);
   if (type === "spell") return asset(SPELL_OVERRIDES[name] ?? SPELL_ICON_MAP[name] ?? "generic/character.webp");
   if (type === "class" || type === "advanced-class") {

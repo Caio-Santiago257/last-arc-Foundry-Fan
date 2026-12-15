@@ -75,6 +75,7 @@
     "NoEligibleTechnicks": "No available Technick meets the prerequisites for this advancement.",
     "NoTechnickChoices": "No valid options remain for this Technick choice.",
     "TechnickChoice": "Technick choice",
+    "Skill": "Skill",
     "SkillChoice": "Skill",
     "WeaponGroupChoice": "Weapon group",
     "AnyPerformanceTrained": "Trained in a Perform skill",

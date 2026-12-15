@@ -75,6 +75,7 @@
     "NoEligibleTechnicks": "Nenhuma Technick disponível atende aos pré-requisitos deste avanço.",
     "NoTechnickChoices": "Não há opções válidas para completar a escolha desta Technick.",
     "TechnickChoice": "Escolha da Technick",
+    "Skill": "Perícia",
     "SkillChoice": "Perícia",
     "WeaponGroupChoice": "Grupo de armas",
     "AnyPerformanceTrained": "Treinado em uma perícia Perform",

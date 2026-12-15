@@ -2,7 +2,14 @@
 
 Unofficial Foundry VTT system framework for Last Arc: Tactics Analogue. This release provides structured race, class, Technick, Performance, Magick, and advanced-class talent records with automation for character calculations and supported effects. The repository includes the system's structured rule data and user-provided FFXIV-inspired icon assets in `assets/ffxiv-icons/`.
 
-**Current stable release: 1.0.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+**Current stable release: 1.1.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+
+## Version 1.1.0
+
+- **New character sheet ("Crystal Twilight").** A JRPG status-screen layout: a large framed portrait with the Break Threshold crest, initiative/speed/Hero Point tiles, FF-style HP/MP gauges, defence gems and the Break Gauge in a left column; name, class badges, level crest, XP bar and six attribute crystals in a banner over the Last Arc cover art; translucent panels over the Last Arc emblem; bookmark tabs on the right edge of the window. NPC, Aeon and item sheets are unchanged.
+- **Default world background.** New worlds created with this system use the Last Arc cover as their background banner.
+- **Homebrew advanced classes: Samurai and Wuxia.** Both classes with prerequisites, HP/MP, defences and feature progression; their talent trees (Iaido, Bushido, Qinggong, Dianxue, Neigong; 37 talents); five Last Resorts with their relics; six katanas in the Swords pack; and a new Equipage pack, *Arms of the Jianghu*.
+- Bundled fonts: Cormorant SC, Crimson Pro and Oswald (SIL Open Font License 1.1).
 
 ## Install
 

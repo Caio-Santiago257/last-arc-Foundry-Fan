@@ -997,6 +997,12 @@ class LastArcItem extends Item {
 }
 
 class LastArcActorSheet extends ActorSheet {
+  constructor(object, options = {}) {
+    // The player-character sheet uses the wide portrait layout with ribbon tabs outside the right edge.
+    if (object?.type === "character" && !object.system?.aeon?.isAeon) options = foundry.utils.mergeObject({ width: 1000, height: 860 }, options);
+    super(object, options);
+  }
+
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       classes: ["last-arc", "sheet", "actor"], template: "systems/last-arc-analogue/templates/actor-sheet.hbs",
@@ -1015,6 +1021,7 @@ class LastArcActorSheet extends ActorSheet {
     context.system = this.actor.system;
     context.isCharacter = this.actor.type === "character";
     context.isAeon = Boolean(this.actor.system.aeon?.isAeon);
+    context.portraitIsDefault = !this.actor.img || /mystery-man|default/i.test(this.actor.img);
     context.isAdversary = this.actor.type === "npc";
     if (context.isAeon) {
       const aeon = this.actor.system.aeon;
@@ -1029,7 +1036,14 @@ class LastArcActorSheet extends ActorSheet {
       }));
       context.aeonSpeedText = [aeon.speed?.land ? `${aeon.speed.land} sq` : "", aeon.speed?.fly ? `${aeon.speed.fly} fly` : "", aeon.speed?.swim ? `${aeon.speed.swim} swim` : ""].filter(Boolean).join(" · ");
     }
-    context.attributeList = ATTRIBUTES.map(key => ({ key, label: ATTRIBUTE_LABELS[key], ...this.actor.system.attributes[key] }));
+    context.attributeList = ATTRIBUTES.map(key => ({ key, label: ATTRIBUTE_LABELS[key], abbr: `LA.${key.charAt(0).toUpperCase()}${key.slice(1)}`, ...this.actor.system.attributes[key] }));
+    const currentXp = safeNumber(this.actor.system.details?.xp);
+    const previousXp = safeNumber(LEVEL_XP[Math.max(0, Math.min(LEVEL_XP.length - 1, safeNumber(this.actor.system.details?.level, 1)))]);
+    const nextXp = safeNumber(this.actor.system.details?.nextLevel);
+    context.xpPercent = nextXp > previousXp ? Math.max(0, Math.min(100, (currentXp - previousXp) / (nextXp - previousXp) * 100)) : 100;
+    context.classSummary = this.actor.items.filter(item => ["class", "advanced-class"].includes(item.type))
+      .sort((a, b) => (a.type === b.type ? 0 : a.type === "class" ? -1 : 1))
+      .map(item => ({ name: item.name, level: safeNumber(item.system.classLevel), advanced: item.type === "advanced-class" }));
     context.skills = Object.entries(SKILLS).map(([key, attribute]) => ({ key, label: SKILL_LABELS[key], icon: SKILL_ICONS[key], attribute, attributeLabel: ATTRIBUTE_LABELS[attribute], ...this.actor.system.skills[key] }));
     context.defenceList = ["fort", "ref", "will"].map(key => ({ key, label: `LA.${key === "fort" ? "Fortitude" : key === "ref" ? "Reflex" : "Will"}`, ...this.actor.system.defences[key] }));
     context.itemGroups = ITEM_TYPES.map(type => ({

@@ -2,7 +2,7 @@
   "id": "last-arc-analogue",
   "title": "Last Arc: Tactics Analogue (Fan System)",
   "description": "Community-built Foundry VTT system framework for Last Arc: Tactics Analogue.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "compatibility": {
     "minimum": 12,
     "verified": 13
@@ -16,7 +16,8 @@
     "scripts/last-arc.mjs"
   ],
   "styles": [
-    "styles/last-arc.css"
+    "styles/last-arc.css",
+    "styles/last-arc-jrpg.css"
   ],
   "languages": [
     {
@@ -408,6 +409,13 @@
       "path": "packs/equipage-resources.db",
       "type": "Item",
       "system": "last-arc-analogue"
+    },
+    {
+      "name": "equipage-martial-arms",
+      "label": "Equipage — Arms of the Jianghu",
+      "path": "packs/equipage-martial-arms.db",
+      "type": "Item",
+      "system": "last-arc-analogue"
     }
   ],
   "packFolders": [
@@ -415,14 +423,19 @@
       "name": "Aeons",
       "sorting": "a",
       "color": "#6f7891",
-      "packs": ["aeons"],
+      "packs": [
+        "aeons"
+      ],
       "folders": []
     },
     {
       "name": "Allies and Adversaries",
       "sorting": "a",
       "color": "#86513b",
-      "packs": ["allies-adversaries", "adversary-guides"],
+      "packs": [
+        "allies-adversaries",
+        "adversary-guides"
+      ],
       "folders": []
     },
     {
@@ -470,7 +483,10 @@
       "name": "Last Resorts",
       "sorting": "a",
       "color": "#8b3b32",
-      "packs": ["last-resorts", "last-resort-relics"],
+      "packs": [
+        "last-resorts",
+        "last-resort-relics"
+      ],
       "folders": []
     },
     {
@@ -504,7 +520,8 @@
         "equipage-adventuring-gear",
         "equipage-prosthetics",
         "equipage-mounts",
-        "equipage-resources"
+        "equipage-resources",
+        "equipage-martial-arms"
       ],
       "folders": []
     }
@@ -547,5 +564,6 @@
   ],
   "url": "https://github.com/Caio-Santiago257/last-arc-Foundry-Fan",
   "manifest": "https://raw.githubusercontent.com/Caio-Santiago257/last-arc-Foundry-Fan/main/system.json",
-  "download": "https://raw.githubusercontent.com/Caio-Santiago257/last-arc-Foundry-Fan/main/releases/last-arc-analogue-v1.0.0.zip"
+  "download": "https://raw.githubusercontent.com/Caio-Santiago257/last-arc-Foundry-Fan/main/releases/last-arc-analogue-v1.1.0.zip",
+  "background": "systems/last-arc-analogue/assets/last-arc-background.webp"
 }

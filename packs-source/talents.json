@@ -4981,5 +4981,745 @@
         "frequency": "see description"
       }
     }
+  },
+  {
+    "name": "Blade Wind",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Iaido",
+      "description": "Your iai strikes may target a creature up to 3 squares away, as if it were within your reach. Iai strikes made this way cannot combo.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Blossoming Wound",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Iaido",
+      "description": "Whenever you release 3 or more cuts on a single creature with Nōtō, it moves −1 step on the Break Gauge, in addition to any steps from beating its Threshold.",
+      "prerequisites": "Thousand Petals",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Chiburi",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Iaido",
+      "description": "Sheathing your sword counts as one of the minor actions of a recovery action, and does not break a recovery action already in progress.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "First Blood",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Iaido",
+      "description": "If your sword is sheathed when initiative is rolled, reroll your initiative die and keep the better result. During the first round of combat, your iai strikes deal +1 damage die against flat-footed creatures.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Moonlit Severance",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Iaido",
+      "description": "Once per encounter, when you release your cuts with Nōtō, each cut deals 3d6 damage instead of 2d6.",
+      "prerequisites": "Blossoming Wound, Thousand Petals",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Return Stroke",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Iaido",
+      "description": "Whenever an enemy misses you with a melee attack while your sword is sheathed, you may make an iai strike against it as a reaction. This counts as your counterattack for the turn.",
+      "prerequisites": "Swallow Reversal",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Swallow Reversal",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Iaido",
+      "description": "Once per encounter, when an iai strike misses, immediately make another melee attack against the same target at no penalty.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Thousand Petals",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Iaido",
+      "description": "Whenever you damage a creature with an iai strike, it gains 2 cuts instead of 1.",
+      "prerequisites": "Chiburi",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Clear Mirror",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Bushido",
+      "description": "Once per encounter, as a free action, ignore all Break Gauge penalties (including persistent steps) until the end of your next turn.",
+      "prerequisites": "Immovable Heart",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Duty Bound",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Bushido",
+      "description": "Whenever an ally within 2 squares is targeted by a melee attack, you may counterattack the attacker before the attack resolves. If your sword is sheathed, this is an iai strike.",
+      "prerequisites": "Kamae",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Immovable Heart",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Bushido",
+      "description": "Gain +2 to Will Defence and immunity to fear effects.",
+      "prerequisites": "Kamae",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Kamae",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Bushido",
+      "description": "As a minor action, assume a stance until you change it or fall unconscious. Jōdan: +2 melee attack, −2 Ref. Chūdan: +1 to all defences. Gedan: +5 Threshold, −2 melee attack.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Kiai",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Bushido",
+      "description": "Once per encounter, as a minor action, make a Persuasion (intimidate) check against the Will of all enemies within 4 squares. On success they take −2 to attack rolls until the start of your next turn; beating Will by 10+ also removes their next minor action. Fear effect.",
+      "prerequisites": "Trained in Persuasion",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Single Combat",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Bushido",
+      "description": "As a minor action, challenge one enemy within 6 squares and line of sight: +2 to attack rolls and Ref Defence against it, and it takes −2 to attack creatures other than you. Ends if you attack another creature or either of you drops to 0 HP or the bottom of the Break Gauge. Mind effect.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Unto Death",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Bushido",
+      "description": "Once per day, when you would drop to 0 HP or the bottom of the Break Gauge, stay at 1 HP with your gauge unchanged. At the end of your next turn, unless healed, you move to the bottom of the Break Gauge.",
+      "prerequisites": "Clear Mirror",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Victorious Cut",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Samurai",
+      "tree": "Bushido",
+      "description": "When your Single Combat target drops to 0 HP or the bottom of the Break Gauge from your attack or cuts, move +1 Break Gauge step, gain temporary HP equal to twice your samurai level, and issue a new challenge as a free action.",
+      "prerequisites": "Single Combat",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Crane Descends from the Peak",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Qinggong",
+      "description": "No Ref Defence penalty when you charge. If a martial strike made as part of a charge beats both Ref and Fort, the target is knocked prone (a stun).",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Dragonfly Touches the Water",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Qinggong",
+      "description": "Once per turn, after hitting with a martial strike, move up to 2 squares as a free action without provoking counterattacks.",
+      "prerequisites": "Swallow Skims the Water",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Falling Leaf",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Qinggong",
+      "description": "When targeted by an area attack, spend 2 Qi as a reaction to move up to your speed before it resolves, without provoking. If you leave the area you are unaffected.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Mirage Step",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Qinggong",
+      "description": "Once per round, when targeted by an attack, spend 2 Qi as a reaction to gain total concealment against that attack.",
+      "prerequisites": "Dragonfly Touches the Water",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Snow Without Trace",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Qinggong",
+      "description": "Immune to slow; your leg meridian cannot be sealed. Creatures tracking you take −10 to Survival checks.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Swallow Skims the Water",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Qinggong",
+      "description": "During a turn in which you swallow leap or successfully juke past an enemy, your first martial strike gains +2 to the attack roll and +1 damage die.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Ten Steps, One Breath",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Qinggong",
+      "description": "Your speed is doubled while performing a swallow leap.",
+      "prerequisites": "Mirage Step, Swallow Skims the Water",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Flicked Pebble",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Dianxue",
+      "description": "As a primary action, make an Unarmed check against the Ref Defence of a creature within 6 squares and line of sight. No damage, but on a hit you may use Acupoint Strike as if you had hit it with a martial strike.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Hundred-Point Map",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Dianxue",
+      "description": "A creature may bear up to 2 of your seals at once, as long as each seals a different meridian.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Lingering Seal",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Dianxue",
+      "description": "Your seals last until the end of the target's second turn after the seal was placed.",
+      "prerequisites": "Hundred-Point Map",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Meridian Collapse",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Dianxue",
+      "description": "Once per turn, when you hit a creature bearing 2 of your seals with a martial strike, spend 2 Qi to move it −1 step on the Break Gauge.",
+      "prerequisites": "Hundred-Point Map",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Reversed Meridians",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Dianxue",
+      "description": "Once per encounter, when you would be affected by a stun or status effect, spend 2 Qi as a reaction to ignore it.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Reviving Points",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Dianxue",
+      "description": "As a primary action, touch an adjacent ally and spend 2 Qi to remove one of confusion, paralysis, silence, sleep or slow, plus any seals. The ally moves +1 Break Gauge step (not persistent steps).",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Still Point",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Dianxue",
+      "description": "When using Acupoint Strike you may spend 3 Qi to seal the heart meridian: the target loses its primary action on its next turn. A creature is then immune to this until the end of the encounter.",
+      "prerequisites": "Hundred-Point Map, Reviving Points",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Bursting Palm",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Neigong",
+      "description": "When you hit with a martial strike, spend up to 4 Qi before rolling damage: +1 damage die and 1 square of push per Qi spent.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Circulating Breath",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Neigong",
+      "description": "Whenever you spend a minor action as part of a recovery action, gain 1 Qi.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Golden Bell",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Neigong",
+      "description": "When hit by an attack, spend any amount of Qi as a reaction to reduce the damage by 5 per Qi spent.",
+      "prerequisites": "Iron Shirt",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Grand Heavenly Circuit",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Neigong",
+      "description": "Once per encounter, as a minor action, gain 3 Qi and heal HP equal to twice your wuxia class level.",
+      "prerequisites": "Circulating Breath",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Iron Shirt",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Neigong",
+      "description": "While wearing light or no armour, gain DR equal to your current Qi.",
+      "prerequisites": "None",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Mountain-Toppling Palm",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Neigong",
+      "description": "When you spend 3+ Qi on Bursting Palm, treat the target's Threshold as 5 lower; if it is pushed into a solid object or creature, it is knocked prone (a stun).",
+      "prerequisites": "Bursting Palm",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
+  },
+  {
+    "name": "Sword Qi",
+    "type": "talent",
+    "img": "icons/svg/item-bag.svg",
+    "system": {
+      "className": "Wuxia",
+      "tree": "Neigong",
+      "description": "As a primary action, spend 2 Qi to make one martial strike as an area attack in a 6-square line. Hits take the strike's damage; misses take half.",
+      "prerequisites": "Bursting Palm",
+      "automation": {
+        "type": "manual",
+        "automated": false
+      },
+      "repeatable": false,
+      "uses": {
+        "frequency": "see description"
+      },
+      "homebrew": true
+    }
   }
 ]
