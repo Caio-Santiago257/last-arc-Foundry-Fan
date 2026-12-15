@@ -1,4 +1,5 @@
 import { rollSpell } from "./spells.mjs";
+import { playWeaponAnimation, registerAnimations } from "./animations.mjs";
 import { rollPerformance } from "./performances.mjs";
 import { promptLastResort, studyLastResortRelic, useLastResort } from "./last-resorts.mjs";
 import { DAMAGE_TYPES, postDamageRoll, registerDamageChatControls } from "./damage-chat.mjs";
@@ -274,6 +275,7 @@ async function rollAeonBasicAttack(item, actor) {
     await attack.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${game.i18n.localize("LA.AttackRoll")}: ${foundry.utils.escapeHTML(aeon.name)} (${index + 1}/${Math.max(1, safeNumber(row.attacks, 1))})` });
     const damage = await (new Roll(row.damage, { ...actor.getRollData(), level: safeNumber(aeon.summonerClassLevel) })).evaluate();
     const hits = targets.filter(token => attack.total > safeNumber(token.actor.system.defences?.ref?.total, 10));
+    playWeaponAnimation(item, actor, { total: attack.total, targets }).catch(() => {});
     if (hits.length) await postDamageRoll(damage, { speaker: ChatMessage.getSpeaker({ actor }), flavor: `${foundry.utils.escapeHTML(aeon.name)} — ${game.i18n.localize("LA.Attack")} ${index + 1}`, type: row.damageType, targetTokens: hits });
     else await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${foundry.utils.escapeHTML(aeon.name)}: ${game.i18n.localize("LA.AeonUltimateMiss")}</p>` });
     lastRoll = damage;
@@ -537,6 +539,7 @@ Hooks.once("init", () => {
   Hooks.on("renderDialog", themeDialog);
   Hooks.on("renderDialogV2", themeDialog);
   registerHeroPoints();
+  registerAnimations();
   // Game paused banner: Last Arc emblem instead of Foundry's spinning clockwork.
   const themePause = (_app, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];
@@ -1048,6 +1051,7 @@ class LastArcItem extends Item {
     await attack.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${game.i18n.localize("LA.AttackRoll")}: ${foundry.utils.escapeHTML(title)} (${game.i18n.localize(SKILL_LABELS[skillKey] ?? skillKey)} ${signed(skillBonus)}; ${game.i18n.localize("LA.WeaponBonus")} ${signed(safeNumber(this.system.attack?.bonus))}${proficiencyPenalty ? `; ${game.i18n.localize("LA.UnproficientPenalty")}` : ""})${blindHint}` });
     for (const token of game.user?.targets ?? []) await breakConfusionOnAllyAttack(actor, token.actor, attack.total);
     const naturalTwenty = attack.dice.some(die => die.results?.some(result => result.result === 20 && result.active !== false));
+    playWeaponAnimation(this, actor, { total: attack.total, critical: naturalTwenty }).catch(error => console.warn("Last Arc | Attack animation failed", error));
     return { roll: attack, naturalTwenty };
   }
 

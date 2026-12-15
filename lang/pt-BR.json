@@ -599,6 +599,16 @@
     "NotEquipped": "Não equipado",
     "Proficient": "Proficiente",
     "NoDamageFormula": "Este item não tem fórmula de dano.",
-    "ItemCardNotOwner": "Você não controla este item."
+    "ItemCardNotOwner": "Você não controla este item.",
+    "SettingCombatAnimations": "Animações de combate",
+    "SettingCombatAnimationsHint": "Mostra animações no mapa ao lançar magias e atacar com armas. Vale só para este navegador.",
+    "SettingAnimationDensity": "Quantidade de partículas",
+    "SettingAnimationDensityHint": "Reduza se o mapa ficar lento durante as animações.",
+    "AnimDensityLow": "Baixa",
+    "AnimDensityNormal": "Normal",
+    "AnimDensityHigh": "Alta",
+    "AnimMiss": "ERROU",
+    "AnimCritical": "CRÍTICO!",
+    "AnimPreviewNeedsToken": "Selecione um token para ver a animação."
   }
 }

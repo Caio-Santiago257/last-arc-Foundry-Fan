@@ -599,6 +599,16 @@
     "NotEquipped": "Not equipped",
     "Proficient": "Proficient",
     "NoDamageFormula": "This item has no damage formula.",
-    "ItemCardNotOwner": "You do not own this item."
+    "ItemCardNotOwner": "You do not own this item.",
+    "SettingCombatAnimations": "Combat animations",
+    "SettingCombatAnimationsHint": "Shows map animations when casting Magicks and attacking with weapons. Applies to this browser only.",
+    "SettingAnimationDensity": "Particle amount",
+    "SettingAnimationDensityHint": "Lower it if the map slows down during animations.",
+    "AnimDensityLow": "Low",
+    "AnimDensityNormal": "Normal",
+    "AnimDensityHigh": "High",
+    "AnimMiss": "MISS",
+    "AnimCritical": "CRITICAL!",
+    "AnimPreviewNeedsToken": "Select a token to preview the animation."
   }
 }

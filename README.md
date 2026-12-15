@@ -2,7 +2,14 @@
 
 Unofficial Foundry VTT system framework for Last Arc: Tactics Analogue. This release provides structured race, class, Technick, Performance, Magick, and advanced-class talent records with automation for character calculations and supported effects. The repository includes the system's structured rule data and user-provided FFXIV-inspired icon assets in `assets/ffxiv-icons/`.
 
-**Current stable release: 1.3.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+**Current stable release: 1.4.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+
+## Version 1.4.0
+
+- Combat animations drawn on the canvas, with no extra module: a separate animation for every one of the 80 Magicks (Black, Blue, Green, Red and White), played when the spell is cast. Area spells follow the placed cone or circle; failed casts fizzle.
+- Weapon attacks animate when the Attack button is rolled: sword, axe, knife, spear, hammer, bow, crossbow and staff styles, plus claw, bite, unarmed and breath attacks for adversaries. Misses swing wide with a "miss" label; natural 20s flash as critical.
+- Animations are shared with every player on the scene. Each player can turn them off or lower the particle amount in the system settings.
+- Macro preview: `game.lastArc.animations.preview("Fireball")` with a token selected (and optionally a target).
 
 ## Version 1.3.0
 

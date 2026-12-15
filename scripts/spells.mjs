@@ -1,3 +1,4 @@
+import { playSpellAnimation } from "./animations.mjs";
 import { postDamageRoll } from "./damage-chat.mjs";
 import { resolveItemIcon } from "./item-icons.mjs";
 import { canonicalRuleStatus, createRuleStatus, statusRollFormula } from "./status-effects.mjs";
@@ -386,8 +387,16 @@ async function placeSpellAreaTemplate(item, actor, spec) {
     return contained ? { actor: token.actor, token, distance: canvas.grid.measureDistance({ x: placeable.x, y: placeable.y }, point) } : null;
   }).filter(Boolean);
   const casterToken = actor.getActiveTokens(false, false)[0] ?? null;
+  const pixelsPerUnit = number(canvas.dimensions?.distancePixels) || number(canvas.grid?.size) || 100;
+  const area = {
+    type: spec.type === "cone" ? "cone" : "circle",
+    x: number(createdDocument.x), y: number(createdDocument.y),
+    direction: (number(createdDocument.direction) * Math.PI) / 180,
+    distance: number(createdDocument.distance || spec.distance) * pixelsPerUnit,
+    angle: (number(createdDocument.angle) || 53) * Math.PI / 180
+  };
   await createdDocument.delete().catch(error => console.warn("Last Arc | Could not remove temporary spell template", error));
-  return { candidates };
+  return { candidates, area };
 }
 
 function spellAreaTargets(candidates, spec, actor, spellcraftTotal = null) {
@@ -657,11 +666,13 @@ async function showSpellCard(item, actor = null) {
   }
   const areaSpec = spellAreaTemplateSpec(item);
   let areaCandidates = [];
+  let areaGeometry = null;
   let targets;
   if (areaSpec) {
     const placedArea = await placeSpellAreaTemplate(item, actor, areaSpec);
     if (!placedArea) return null;
     areaCandidates = placedArea.candidates;
+    areaGeometry = placedArea.area ?? null;
     targets = spellAreaTargets(areaCandidates, areaSpec, actor);
   } else {
     targets = targetActors(item, actor, { allowMultiple: selectedHighArcana === "multiSpell" });
@@ -757,6 +768,12 @@ async function showSpellCard(item, actor = null) {
   const damageApplications = areaSpec || targets.some(target => target.areaSecondary) ? new Map() : null;
 
   await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${game.i18n.localize("LA.SpellcraftCheck")}: ${escapeHTML(item.name)} (${escapeHTML(system.school)})` });
+  if (areaGeometry && areaSpec?.radiusProgression?.length && areaGeometry.type === "circle") {
+    // Growing areas (Blizzard, Quake...) animate at the radius the check reached.
+    const reached = areaSpec.radiusProgression.filter(entry => checkTotal >= entry.dc).at(-1) ?? areaSpec.radiusProgression[0];
+    areaGeometry.distance = reached.distance * (number(canvas.dimensions?.distancePixels) || number(canvas.grid?.size) || 100);
+  }
+  playSpellAnimation(item, actor, { targets, area: areaGeometry, success: castSucceeded }).catch(error => console.warn("Last Arc | Spell animation failed", error));
   if (defenceResults.length) {
     const comparisons = defenceResults.map(result => `<li>${escapeHTML(result)}</li>`).join("");
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p><b>${game.i18n.localize("LA.SpellDefenceResults")}:</b></p><ul>${comparisons}</ul>` });
