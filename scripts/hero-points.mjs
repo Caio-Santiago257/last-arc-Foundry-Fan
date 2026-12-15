@@ -242,31 +242,38 @@ async function expireTemporary(combat, { ended = false } = {}) {
   }
 }
 
-/* ── Daily total changes: first class level and level-ups ─────────────── */
-function onPreUpdateActor(actor, changed) {
-  if (actor.type !== "character") return;
-  const newLevel = foundry.utils.getProperty(changed, "system.details.level");
-  if (newLevel === undefined) return;
-  const oldLevel = num(actor.system.details?.level, 1);
-  if (!actor.items.some(item => ["class", "advanced-class"].includes(item.type))) return;
-  const gained = heroPointsForLevel(newLevel) - heroPointsForLevel(oldLevel);
-  if (gained <= 0) return;
-  const current = foundry.utils.getProperty(changed, "system.resources.heroPoints.value") ?? num(actor.system.resources.heroPoints?.value);
-  foundry.utils.setProperty(changed, "system.resources.heroPoints.value", num(current) + gained);
-}
+/* ── Daily total changes: first class level, level-ups, Heroic ─────────── */
+// Character level is derived from class items, so watch those items (and
+// technicks such as Heroic) and add any increase of the daily maximum to the
+// current pool. The last maximum seen is kept in a flag.
+const MAX_FLAG = "heroPointMaxSeen";
+const HERO_SOURCES = ["class", "advanced-class", "technick", "talent"];
 
-async function onCreateClassItem(item, _options, userId) {
-  if (userId !== game.user.id || !["class", "advanced-class"].includes(item.type)) return;
+async function syncHeroPointMax(item, userId) {
+  if (userId !== game.user.id || !HERO_SOURCES.includes(item.type)) return;
   const actor = item.parent;
-  if (actor?.type !== "character") return;
-  if (actor.items.filter(entry => ["class", "advanced-class"].includes(entry.type)).length !== 1) return;
+  if (actor?.documentName !== "Actor" || actor.type !== "character") return;
   const max = num(actor.system.resources.heroPoints?.max);
-  if (num(actor.system.resources.heroPoints?.value) < max) await actor.update({ "system.resources.heroPoints.value": max });
+  const value = num(actor.system.resources.heroPoints?.value);
+  const seen = actor.getFlag(SYSTEM_ID, MAX_FLAG);
+  const classCount = actor.items.filter(entry => ["class", "advanced-class"].includes(entry.type)).length;
+  if (seen === undefined || seen === null) {
+    // First class: start the day with a full pool.
+    const update = { [`flags.${SYSTEM_ID}.${MAX_FLAG}`]: max };
+    if (classCount === 1 && ["class", "advanced-class"].includes(item.type) && value < max) update["system.resources.heroPoints.value"] = max;
+    return actor.update(update);
+  }
+  if (max === num(seen)) return;
+  const update = { [`flags.${SYSTEM_ID}.${MAX_FLAG}`]: max };
+  if (max > num(seen)) update["system.resources.heroPoints.value"] = Math.min(max, value + (max - num(seen)));
+  else if (value > max) update["system.resources.heroPoints.value"] = max;
+  return actor.update(update);
 }
 
 export function registerHeroPoints() {
-  Hooks.on("preUpdateActor", onPreUpdateActor);
-  Hooks.on("createItem", (...args) => { onCreateClassItem(...args).catch(error => console.error("Last Arc | hero points", error)); });
+  for (const hook of ["createItem", "updateItem", "deleteItem"]) {
+    Hooks.on(hook, (item, ...rest) => { syncHeroPointMax(item, rest.at(-1)).catch(error => console.error("Last Arc | hero points", error)); });
+  }
   Hooks.on("renderChatMessage", bindRefundButtons);
   Hooks.on("renderChatMessageHTML", bindRefundButtons);
   Hooks.on("createChatMessage", message => { onRollMessage(message).catch(error => console.error("Last Arc | hero point roll hook", error)); });

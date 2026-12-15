@@ -460,6 +460,11 @@ Hooks.once("init", () => {
     const app = element?.closest?.(".window-app, .application") ?? element;
     app?.classList.add("last-arc-dialog", "la-jrpg-dialog");
     element?.classList.add("last-arc-dialog-content");
+    // The theme adds padding after Foundry measured the auto height, so
+    // re-measure or the buttons get clipped below the window.
+    if (typeof Dialog !== "undefined" && _application instanceof Dialog && typeof _application.options?.height !== "number") {
+      requestAnimationFrame(() => { if (_application.rendered) _application.setPosition({ height: "auto" }); });
+    }
   };
   Hooks.on("renderDialog", themeDialog);
   Hooks.on("renderDialogV2", themeDialog);
