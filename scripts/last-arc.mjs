@@ -547,7 +547,7 @@ Hooks.once("init", () => {
     if (!pause) return;
     pause.classList.add("la-pause");
     const img = pause.querySelector("img");
-    if (img) { img.src = "systems/last-arc-analogue/assets/ui/pause-emblem.png"; img.classList.remove("fa-spin"); }
+    if (img) { img.src = "systems/last-arc-analogue/assets/ui/pause-emblem.png?v=2"; img.classList.remove("fa-spin"); }
   };
   Hooks.on("renderGamePause", themePause);
   Hooks.on("renderPause", themePause);
