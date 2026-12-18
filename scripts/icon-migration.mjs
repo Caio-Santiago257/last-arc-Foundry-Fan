@@ -1,7 +1,7 @@
 import { findLastArcIcon, isSystemManagedIcon } from "./item-icons.mjs";
 
 const SYSTEM_ID = "last-arc-analogue";
-const ICON_SET_VERSION = 1;
+const ICON_SET_VERSION = 2;
 
 /**
  * Items and Aeons that were imported into a world before the Last Arc icon set
