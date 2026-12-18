@@ -10,6 +10,7 @@
         {{#each classSummary as |entry|}}<span class="{{#if entry.advanced}}la-advanced{{/if}}">{{entry.name}} <b>{{entry.level}}</b></span>{{/each}}
         {{#unless classSummary.length}}{{#if system.details.className}}<span>{{system.details.className}}</span>{{/if}}{{/unless}}
       </p>
+      {{#if mancerAvailable}}<button type="button" class="la-open-mancer" data-tooltip="{{localize 'LA.Mancer.SheetButtonHint'}}"><i class="fas fa-hat-wizard" aria-hidden="true"></i><span>{{localize "LA.Mancer.SheetButton"}}</span></button>{{/if}}
     </div>
 
     <div class="la-hero-level">

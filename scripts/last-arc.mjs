@@ -8,6 +8,7 @@ import { registerIconMigration } from "./icon-migration.mjs";
 import { chooseFromGallery, chooseTalentFromTrees, showLevelUpBanner } from "./level-up-ui.mjs";
 import { registerUISoundSettings } from "./ui-sounds.mjs";
 import { TALENT_TREE_DESCRIPTIONS } from "./talent-tree-catalog.mjs";
+import { canUseMancer, offerCharacterMancer, openCharacterMancer, registerCharacterMancer } from "./character-mancer.mjs";
 import { heroPointRestUpdate, prepareHeroPoints, promptSpendHeroPoint, registerHeroPoints } from "./hero-points.mjs";
 import { RULE_STATUS_EFFECTS, actionBlockReason, actorHasStatus, breakConfusionOnAllyAttack, createRuleStatus, registerRuleStatusEffects, statusAttackPenalty, statusDefencePenalty, statusHealingCap, statusManaCap, statusRollFormula, statusSkillPenalty, wakeFromDamage } from "./status-effects.mjs";
 
@@ -546,6 +547,7 @@ Hooks.once("init", () => {
   registerAnimations();
   registerUISoundSettings();
   registerIconMigration();
+  registerCharacterMancer();
   // Game paused banner: Last Arc emblem instead of Foundry's spinning clockwork.
   const themePause = (_app, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];
@@ -1155,6 +1157,19 @@ class LastArcActorSheet extends ActorSheet {
     });
   }
 
+  _getHeaderButtons() {
+    const buttons = super._getHeaderButtons();
+    if (this.isEditable && canUseMancer(this.actor)) {
+      buttons.unshift({ label: game.i18n.localize("LA.Mancer.HeaderButton"), class: "la-mancer-header", icon: "fas fa-hat-wizard", onclick: () => openCharacterMancer(this.actor) });
+    }
+    return buttons;
+  }
+
+  async close(options) {
+    this._mancerOffered = false;
+    return super.close(options);
+  }
+
   get template() {
     if (this.actor.system.aeon?.isAeon) return "systems/last-arc-analogue/templates/aeon-sheet.hbs";
     if (this.actor.type === "npc") return "systems/last-arc-analogue/templates/npc-sheet.hbs";
@@ -1254,6 +1269,7 @@ class LastArcActorSheet extends ActorSheet {
     context.atMaxLevel = this.actor.system.details.level >= LEVEL_XP.length - 1;
     context.showTripleCrit = this.actor.system.combat.rangedCriticalMultiplier > 2;
     context.hasWeaponProficiencies = Boolean(this.actor.system.combat.weaponProficiencies?.length);
+    context.mancerAvailable = context.isCharacter && !context.isAeon && this.isEditable && canUseMancer(this.actor);
     context.weaponProficiencyList = (this.actor.system.combat.weaponProficiencies ?? []).map(group => game.i18n.localize(`LA.WeaponGroup.${group}`));
     return context;
   }
@@ -1285,6 +1301,12 @@ class LastArcActorSheet extends ActorSheet {
     html.find(".roll-attributes").on("click", this._onRollAttributes.bind(this));
     html.find(".la-hero-spend").on("click", async event => { event.preventDefault(); await promptSpendHeroPoint(this.actor); });
     html.find(".la-level-up").on("click", this._onLevelUp.bind(this));
+    html.find(".la-open-mancer").on("click", event => { event.preventDefault(); openCharacterMancer(this.actor); });
+    // A brand-new character sheet asks once per opening whether to use the Character Mancer.
+    if (!this._mancerOffered && this.isEditable && this.actor.type === "character") {
+      this._mancerOffered = true;
+      setTimeout(() => offerCharacterMancer(this.actor).catch(error => console.error("Last Arc | Character Mancer prompt failed", error)), 200);
+    }
     html.find(".la-view-tree").on("click", event => {
       event.preventDefault();
       const item = this.actor.items.get(event.currentTarget.dataset.itemId);
@@ -1889,16 +1911,16 @@ class LastArcActorSheet extends ActorSheet {
     return created;
   }
 
-  async _applyRaceDrop(itemData) {
+  async _applyRaceDrop(itemData, { preset = null } = {}) {
     const previousIntelligenceModifier = safeNumber(this.actor.system.attributes.int?.modifier);
     const currentRace = this.actor.items.find(item => item.type === "race");
     const oldRaceFeatures = this.actor.items.filter(item => item.type === "feature" && item.flags?.["last-arc-analogue"]?.racialFeature);
     const prior = this.actor.system.details.raceAdjustments ?? {};
-    if (currentRace && !(await Dialog.confirm({ lastArcTheme: true, title: game.i18n.localize("LA.ReplaceRace"), content: game.i18n.localize("LA.ReplaceRacePrompt") }))) return false;
+    if (currentRace && !preset && !(await Dialog.confirm({ lastArcTheme: true, title: game.i18n.localize("LA.ReplaceRace"), content: game.i18n.localize("LA.ReplaceRacePrompt") }))) return false;
     const update = {};
     const oldHP = safeNumber(this.actor.system.resources.hp.max);
     const oldMP = safeNumber(this.actor.system.resources.mp.max);
-    const choices = await this._chooseItemOption(itemData, "race");
+    const choices = preset ?? await this._chooseItemOption(itemData, "race");
     if (choices === null) return false;
     const baseAdjustments = itemData.system.attributeAdjustments ?? {};
     const choiceAdjustments = choices.effects?.attributeAdjustments ?? {};
@@ -1942,7 +1964,12 @@ class LastArcActorSheet extends ActorSheet {
     return created;
   }
 
-  async _applyClassDrop(itemData, { levelUp = false } = {}) {
+  /**
+   * @param {object} [options.preset] answers collected by the Character Mancer:
+   *   { choices, trainedSkills, talent: {tree, talent}, technicks: [itemData] }.
+   *   With a preset no choice dialog opens (only Magick/Performance pickers).
+   */
+  async _applyClassDrop(itemData, { levelUp = false, preset = null } = {}) {
     if (itemData.system.needsRuleData) {
       ui.notifications.warn(`${itemData.name}: add its progression, defence, HP/MP, and skills to the compendium item before applying it.`);
       return false;
@@ -1975,9 +2002,9 @@ class LastArcActorSheet extends ActorSheet {
         return false;
       }
     }
-    const choices = levelUp
+    const choices = preset?.choices ?? (levelUp
       ? { selectedChoices: itemData.system.selectedChoices ?? [], effects: itemData.system.selectedEffects ?? {} }
-      : await this._chooseItemOption(itemData, itemData.type);
+      : await this._chooseItemOption(itemData, itemData.type));
     if (choices === null) return false;
     const selectedSubclass = choices.selectedChoices?.[0]?.value ?? itemData.system.selectedSubclass ?? "";
     itemData.system.talentTrees ??= CLASS_TALENT_TREES[itemData.name] ?? [];
@@ -2041,17 +2068,23 @@ class LastArcActorSheet extends ActorSheet {
     const classes = this.actor.items.filter(item => ["class", "advanced-class"].includes(item.type));
     itemData.system.isStartingClass = classes.length === 0;
     let trainedSkills = [];
-    if (!classes.length && itemData.system.trainedSkillCount && itemData.system.classSkills?.length) {
+    if (preset) {
+      trainedSkills = [...(preset.trainedSkills ?? [])];
+      if (trainedSkills.length) itemData.system.trainedSkills = trainedSkills;
+    } else if (!classes.length && itemData.system.trainedSkillCount && itemData.system.classSkills?.length) {
       const count = Math.max(0, safeNumber(itemData.system.trainedSkillCount) + this.actor.system.attributes.int.modifier + safeNumber(this.actor.system.details.racialEffects?.bonusTrainedSkills));
       trainedSkills = await this._chooseClassSkills(itemData, count);
       if (trainedSkills === null) return false;
       itemData.system.trainedSkills = trainedSkills;
     }
-    const talentSelection = itemData.system.talentTrees.length ? await this._chooseClassTalent(itemData, { classLevel: Math.max(1, safeNumber(itemData.system.classLevel, 1)) }) : null;
-    if (itemData.system.talentTrees.length && !talentSelection) return false;
+    const talentSelection = preset ? preset.talent ?? null : itemData.system.talentTrees.length ? await this._chooseClassTalent(itemData, { classLevel: Math.max(1, safeNumber(itemData.system.classLevel, 1)) }) : null;
+    if (itemData.system.talentTrees.length && !talentSelection && !preset) return false;
     if (talentSelection) itemData.system.selectedTalentTrees = [talentSelection.tree];
     const awardedTechnicks = [];
-    if (!levelUp) {
+    if (preset) {
+      if (!classes.length) awardedTechnicks.push(...await this._startingTechnickData(itemData.system.startingTechnicks ?? [], itemData, trainedSkills));
+      awardedTechnicks.push(...(preset.technicks ?? []));
+    } else if (!levelUp) {
       const newCharacterLevel = safeNumber(this.actor.system.details.level, 1) + (classes.length ? 1 : 0);
       const startingTechnicks = classes.length === 0
         ? await this._startingTechnickData(itemData.system.startingTechnicks ?? [], itemData, trainedSkills)
@@ -2158,11 +2191,18 @@ class LastArcActorSheet extends ActorSheet {
   }
 
   /** Each prerequisite of a talent as {label, met, kind, name}. */
-  _talentRequirements(item) {
+  /**
+   * @param {object} [projection] Character Mancer preview of a sheet that is
+   *   not built yet: { attributes: {key: score}, trained: Set, known: Set }.
+   */
+  _talentRequirements(item, projection = null) {
     const raw = String(item.system?.prerequisites ?? "").trim();
     if (!raw || /^(?:see the rulebook|see page)\b/i.test(raw) || /^none\.?$/i.test(raw)) return [];
     const normalize = value => String(value ?? "").normalize("NFKC").replace(/[’‘]/g, "'").toLowerCase().replace(/&/g, "and").replace(/\s+/g, " ").trim();
     const known = new Set(this.actor.items.filter(entry => ["talent", "technick"].includes(entry.type)).flatMap(entry => [entry.name, ...(entry.system.selectedWeaponGroup ? [`Weapon Proficiency (${entry.system.selectedWeaponGroup})`] : []), ...(entry.system.selectedSkill ? [`Skill Focus (${entry.system.selectedSkill})`] : [])]).map(normalize));
+    for (const name of projection?.known ?? []) known.add(normalize(name));
+    const score = key => projection?.attributes?.[key] ?? safeNumber(this.actor.system.attributes[key]?.score, 10);
+    const isTrained = key => Boolean(projection?.trained?.has(key) || this.actor.system.skills[key]?.trained);
     const skillAliases = { "perform dance": "perform", "perform oratory": "perform", "perform instrument": "perform", "lore arcane": "lore-mystic", "lore mystic": "lore-mystic", "lore occult": "lore-occult", "lore terrestrial": "lore-terrestrial" };
     const attributeKeys = { str: "str", vit: "vit", agi: "agi", int: "int", mnd: "mnd", chr: "cha", cha: "cha" };
     return raw.split(",").map(part => part.trim()).filter(Boolean).map(part => {
@@ -2170,13 +2210,13 @@ class LastArcActorSheet extends ActorSheet {
       if (attribute) {
         const key = attributeKeys[attribute[1].toLowerCase()];
         const minimum = Number(attribute[2]);
-        return { kind: "attribute", label: `${game.i18n.localize(ATTRIBUTE_LABELS[key])} ${minimum}`, met: safeNumber(this.actor.system.attributes[key]?.score, 10) >= minimum };
+        return { kind: "attribute", label: `${game.i18n.localize(ATTRIBUTE_LABELS[key])} ${minimum}`, met: score(key) >= minimum };
       }
       const trained = part.match(/^Trained in\s+(.+)$/i);
       if (trained) {
         const name = normalize(trained[1].replace(/[()]/g, ""));
         const key = skillAliases[name] ?? (SKILLS[name.replace(/\s+/g, "-")] ? name.replace(/\s+/g, "-") : null);
-        return { kind: "skill", label: part, met: Boolean(key && this.actor.system.skills[key]?.trained) };
+        return { kind: "skill", label: part, met: Boolean(key && isTrained(key)) };
       }
       return { kind: "name", name: part, label: part, met: known.has(normalize(part)) };
     });

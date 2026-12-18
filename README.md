@@ -2,7 +2,19 @@
 
 Unofficial Foundry VTT system framework for Last Arc: Tactics Analogue. This release provides structured race, class, Technick, Performance, Magick, and advanced-class talent records with automation for character calculations and supported effects. The repository includes the system's structured rule data and user-provided FFXIV-inspired icon assets in `assets/ffxiv-icons/`.
 
-**Current stable release: 1.5.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+**Current stable release: 1.7.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+
+## Version 1.7.0
+
+- New **Character Mancer**: a step-by-step character creation window for new player characters (Concept, Race, Class, Attributes, Skills, Technicks, Talent, Details, Review).
+- Opening a character sheet with no race and no class asks whether to build it with the Mancer (Open / Build manually / Don't ask again). The sheet also shows a "Create with the Character Mancer" button, a Mancer header button, and the Actors tab context menu has a Character Mancer entry. A client setting turns the prompt off.
+- Hovering a race or class shows a short card with its role, numbers and abilities. Choosing a class shows what it gives at level 1, starting Technicks, talent trees and class skills, explained in plain Portuguese.
+- Attributes by standard array, point buy (35 points) or 2d6 pairs, with racial adjustments, caps, modifiers and a one-click arrangement for the chosen class. Skills needed by a starting Technick (Spellcraft for Arcane Study, Perform for Bardic Study) are pre-selected and flagged.
+- Technick and talent choices check prerequisites against the character being built, Humans get their Versatile bonus Technick, and on Create the sheet is built through the normal race/class automation (traits, class features, HP/MP, skills, Technicks, talent, starting gold). Magick and Performance picks follow in their own windows.
+
+## Version 1.6.0
+
+- JRPG level-up choice windows with talent trees, menu sounds and a level-up banner.
 
 ## Version 1.5.0
 
