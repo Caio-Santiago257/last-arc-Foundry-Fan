@@ -7,7 +7,7 @@
       "className": "Bard",
       "tree": "Academic",
       "description": "Use Lore skills without training; this talent broadens the bard's academic checks. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Int 13",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -27,7 +27,7 @@
       "className": "Bard",
       "tree": "Academic",
       "description": "Once per day, attempt an otherwise untrained skill check, subject to the talent's restrictions. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Educated, Int 13",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -47,7 +47,7 @@
       "className": "Bard",
       "tree": "Academic",
       "description": "Reroll Lore checks; the racial Ageless Mind trait can improve how the result is kept. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Educated, Int 15",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -67,7 +67,7 @@
       "className": "Bard",
       "tree": "Dancer",
       "description": "Use a same-turn dance performance to defend against attacks for a brief window. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Bardic Study",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -87,7 +87,7 @@
       "className": "Bard",
       "tree": "Dancer",
       "description": "Once per encounter, reroll a Perform (Dance) check. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Bardic Study",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -107,7 +107,7 @@
       "className": "Bard",
       "tree": "Dancer",
       "description": "A dance performance can increase melee damage for the turn. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Bardic Study",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -127,7 +127,7 @@
       "className": "Bard",
       "tree": "Dancer",
       "description": "A dance performance can grant a short move during the turn. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Bardic Study",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -147,7 +147,7 @@
       "className": "Bard",
       "tree": "Mediator",
       "description": "Once per encounter, substitute a Persuasion check for Reflex Defence against an attack. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Skilled Negotiator",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -167,7 +167,7 @@
       "className": "Bard",
       "tree": "Mediator",
       "description": "Improve a creature's attitude by an extra step when diplomacy succeeds. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Skilled Negotiator",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -187,7 +187,7 @@
       "className": "Bard",
       "tree": "Mediator",
       "description": "Extend an oratory performance to affect a short cone of creatures. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Bardic Study",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -207,7 +207,7 @@
       "className": "Bard",
       "tree": "Mediator",
       "description": "Reroll Persuasion checks; Socialite may improve the kept result. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -227,7 +227,7 @@
       "className": "Bard",
       "tree": "Minstrel",
       "description": "Extend an instrument performance to reach a distant target. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Bardic Study, Pianissimo, Tenuto",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -247,7 +247,7 @@
       "className": "Bard",
       "tree": "Minstrel",
       "description": "Once per encounter, reroll a Perform (Instrument) check. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Bardic Study",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -267,7 +267,7 @@
       "className": "Bard",
       "tree": "Minstrel",
       "description": "Combine multiple bard performances into one action and stack their benefits. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Bardic Study",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -287,7 +287,7 @@
       "className": "Bard",
       "tree": "Minstrel",
       "description": "Exclude chosen creatures from an instrument performance's targets. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Bardic Study, Tenuto",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -307,7 +307,7 @@
       "className": "Bard",
       "tree": "Minstrel",
       "description": "Extend the duration of the next instrument performance. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Bardic Study",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -327,7 +327,7 @@
       "className": "Initiate",
       "tree": "Animist",
       "description": "Assume the form of a nearby beast after a successful Spellcraft check. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -347,7 +347,7 @@
       "className": "Initiate",
       "tree": "Animist",
       "description": "A wind spell that meets its attack conditions can worsen a target's Break Gauge state. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -367,7 +367,7 @@
       "className": "Initiate",
       "tree": "Animist",
       "description": "An earth spell can coat a target in oil and apply the tree's listed follow-up effect. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -387,7 +387,7 @@
       "className": "Initiate",
       "tree": "Animist",
       "description": "Increase forced movement caused by a green spell. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -407,7 +407,7 @@
       "className": "Initiate",
       "tree": "Animist",
       "description": "Summon a beast ally by spending mana; its level and duration are limited by the rules. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Trained in Spellcraft",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -427,7 +427,7 @@
       "className": "Initiate",
       "tree": "Animist",
       "description": "Make a green spell that stops movement harder to escape from. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -447,7 +447,7 @@
       "className": "Initiate",
       "tree": "Cleric",
       "description": "Improve the reliability of checks associated with the cleric's healing magic. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Lay on Hands, Trained in Spellcraft",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -467,7 +467,7 @@
       "className": "Initiate",
       "tree": "Cleric",
       "description": "Add level-scaled healing when a white spell restores a creature. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -487,7 +487,7 @@
       "className": "Initiate",
       "tree": "Cleric",
       "description": "Increase the healing bonus from Healer's Blessing I. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Healer's Blessing I",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -507,7 +507,7 @@
       "className": "Initiate",
       "tree": "Cleric",
       "description": "Use Spellcraft for eligible Medicine checks, including the talent's treatment of medical supplies. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Trained in Spellcraft",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -527,7 +527,7 @@
       "className": "Initiate",
       "tree": "Devotee",
       "description": "A critical Spellcraft result can restore mana, as specified by the talent. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Trial of Faith",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -547,7 +547,7 @@
       "className": "Initiate",
       "tree": "Devotee",
       "description": "Channeling mana also advances the user's Break Gauge. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Channel",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -567,7 +567,7 @@
       "className": "Initiate",
       "tree": "Devotee",
       "description": "A natural 1 on a qualifying Spellcraft attack can trigger a divine benefit. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -587,7 +587,7 @@
       "className": "Initiate",
       "tree": "Occultist",
       "description": "Once per encounter, recover resources after moving a foe down the Break Gauge. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Enfeeble",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -607,7 +607,7 @@
       "className": "Initiate",
       "tree": "Occultist",
       "description": "A black spell that worsens a foe's Break Gauge can push it an additional step. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -627,7 +627,7 @@
       "className": "Initiate",
       "tree": "Occultist",
       "description": "Reduce the bonus a higher-level target receives against the user's black magick. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -647,7 +647,7 @@
       "className": "Initiate",
       "tree": "Occultist",
       "description": "Summon an undead or infernal creature ally by spending mana. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Trained in Spellcraft",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -667,7 +667,7 @@
       "className": "Mage",
       "tree": "Arcanist",
       "description": "Once per day, add a strong bonus to a Spellcraft check when casting a spell. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -687,7 +687,7 @@
       "className": "Mage",
       "tree": "Arcanist",
       "description": "Channeling restores additional mana based on character level. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Channel",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -707,7 +707,7 @@
       "className": "Mage",
       "tree": "Arcanist",
       "description": "Treat a damaged target's Break Threshold as lower for the spell. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Focused Spell",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -727,7 +727,7 @@
       "className": "Mage",
       "tree": "Arcanist",
       "description": "Once per day, cast a normally primary-action spell as a minor action. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -747,7 +747,7 @@
       "className": "Mage",
       "tree": "Conjurer",
       "description": "Once per day, use Summon Elemental without paying its mana cost. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Summon Elemental, Trained in Spellcraft",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -767,7 +767,7 @@
       "className": "Mage",
       "tree": "Conjurer",
       "description": "A summoned elemental can reroll damage dice against a nearby threat. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Guardian Force, Summon Elemental, Trained in Spellcraft",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -787,7 +787,7 @@
       "className": "Mage",
       "tree": "Conjurer",
       "description": "Gain a Reflex Defence bonus while close to your summoned elemental. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Summon Elemental, Trained in Spellcraft",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -807,7 +807,7 @@
       "className": "Mage",
       "tree": "Conjurer",
       "description": "Summon an elemental ally by spending mana, subject to level and field limits. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Trained in Spellcraft",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -827,7 +827,7 @@
       "className": "Mage",
       "tree": "Elementalist",
       "description": "A successful cold spell can remove a target's secondary action instead of its minor action. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -847,7 +847,7 @@
       "className": "Mage",
       "tree": "Elementalist",
       "description": "Fire magick that worsens a target's Break Gauge can cause a lingering injury. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -867,7 +867,7 @@
       "className": "Mage",
       "tree": "Elementalist",
       "description": "Exclude a limited number of allies from a red spell's area for the turn. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -887,7 +887,7 @@
       "className": "Mage",
       "tree": "Elementalist",
       "description": "A successful electric spell can stun and leave its target flat-footed. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -907,7 +907,7 @@
       "className": "Mage",
       "tree": "Illusionist",
       "description": "A narrowly failed blue spell can impose penalties to attacks and skills. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -927,7 +927,7 @@
       "className": "Mage",
       "tree": "Illusionist",
       "description": "Use Spellcraft instead of Deception and count as trained for prerequisites. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -947,7 +947,7 @@
       "className": "Mage",
       "tree": "Illusionist",
       "description": "React to a mind effect by substituting Spellcraft for Will Defence, with a later penalty. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -967,7 +967,7 @@
       "className": "Mage",
       "tree": "Illusionist",
       "description": "Reduce a higher-level target's defence advantage against the user's mental magick. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -987,7 +987,7 @@
       "className": "Ranger",
       "tree": "Archer",
       "description": "Add Agility to qualifying bow or crossbow attacks against a target's weak point. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1007,7 +1007,7 @@
       "className": "Ranger",
       "tree": "Archer",
       "description": "Trade damage on a successful ranged hit to restrict a target's movement. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1027,7 +1027,7 @@
       "className": "Ranger",
       "tree": "Archer",
       "description": "Avoid provoking counterattacks when making ranged attacks near enemies. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Dodge",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1047,7 +1047,7 @@
       "className": "Ranger",
       "tree": "Archer",
       "description": "Fire at a small area instead of a single target with an all-out action. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1067,7 +1067,7 @@
       "className": "Ranger",
       "tree": "Archer",
       "description": "Reduce the attack penalty when using Volley I. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Volley I",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1087,7 +1087,7 @@
       "className": "Ranger",
       "tree": "Hunter",
       "description": "Ignore concealment on ranged attacks except total concealment. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Wide Scan",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1107,7 +1107,7 @@
       "className": "Ranger",
       "tree": "Hunter",
       "description": "Reroll Survival checks; Survivalist can improve the kept result. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1127,7 +1127,7 @@
       "className": "Ranger",
       "tree": "Hunter",
       "description": "Track at normal speed without the usual movement penalty. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Forester",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1147,7 +1147,7 @@
       "className": "Ranger",
       "tree": "Hunter",
       "description": "Reroll Perception checks. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1167,7 +1167,7 @@
       "className": "Ranger",
       "tree": "Scout",
       "description": "Gain concealment while making a Stealth check, even without cover. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1187,7 +1187,7 @@
       "className": "Ranger",
       "tree": "Scout",
       "description": "React to avoid provoking a counterattack by slipping past an enemy. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Camouflage",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1207,7 +1207,7 @@
       "className": "Ranger",
       "tree": "Scout",
       "description": "Use a ranged attack to distract or redirect an observer's attention. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1227,7 +1227,7 @@
       "className": "Ranger",
       "tree": "Scout",
       "description": "Treat diagonal movement as one square for a brief interval. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1247,7 +1247,7 @@
       "className": "Ranger",
       "tree": "Scout",
       "description": "Move at normal speed through rough terrain, with sprinting still restricted. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1267,7 +1267,7 @@
       "className": "Ranger",
       "tree": "Tamer",
       "description": "Your pet may counterattack an enemy that attacks you within its reach. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Tame",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1287,7 +1287,7 @@
       "className": "Ranger",
       "tree": "Tamer",
       "description": "Share qualifying numerical buffs and penalties with your pet. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Tame",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1307,7 +1307,7 @@
       "className": "Ranger",
       "tree": "Tamer",
       "description": "Use Persuasion to improve the attitude of low-Intelligence beasts without the usual penalty. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1327,7 +1327,7 @@
       "className": "Rogue",
       "tree": "Charlatan",
       "description": "Reroll Deception checks made to deceive; Deceitful may improve the result. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1347,7 +1347,7 @@
       "className": "Rogue",
       "tree": "Charlatan",
       "description": "Use Deception instead of Persuasion for eligible negotiations. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1367,7 +1367,7 @@
       "className": "Rogue",
       "tree": "Charlatan",
       "description": "Use Deception instead of Stealth for eligible pickpocket attempts. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1387,7 +1387,7 @@
       "className": "Rogue",
       "tree": "Cutthroat",
       "description": "Deal extra damage with a qualifying light-weapon attack against a vulnerable target. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1407,7 +1407,7 @@
       "className": "Rogue",
       "tree": "Cutthroat",
       "description": "A successful Backstab can move the target farther down the Break Gauge. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Backstab",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1427,7 +1427,7 @@
       "className": "Rogue",
       "tree": "Cutthroat",
       "description": "A successful Backstab can deal additional delayed damage when its defence checks succeed. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Backstab",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1447,7 +1447,7 @@
       "className": "Rogue",
       "tree": "Footpad",
       "description": "Retain Agility to Reflex Defence while flat-footed, subject to the talent's limits. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Dodge",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1467,7 +1467,7 @@
       "className": "Rogue",
       "tree": "Footpad",
       "description": "Avoid being flanked while Anticipation I applies. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Anticipation I, Dodge",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1487,7 +1487,7 @@
       "className": "Rogue",
       "tree": "Footpad",
       "description": "Reduce area-effect damage while wearing light or no armour. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Dodge",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1507,7 +1507,7 @@
       "className": "Rogue",
       "tree": "Footpad",
       "description": "Reroll Stealth checks made to sneak; Sneaky may improve the result. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1527,7 +1527,7 @@
       "className": "Rogue",
       "tree": "Footpad",
       "description": "Sneak at normal movement speed; Dark Stalker may extend this benefit. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Improved Stealth",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1547,7 +1547,7 @@
       "className": "Rogue",
       "tree": "Saboteur",
       "description": "Combine a melee attack with a Disable attempt against a target's defence. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Sabotage, Trained in Disable",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1567,7 +1567,7 @@
       "className": "Rogue",
       "tree": "Saboteur",
       "description": "Reroll Disable checks and perform eligible sabotage without tools. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Trained in Disable",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1587,7 +1587,7 @@
       "className": "Rogue",
       "tree": "Saboteur",
       "description": "Use a melee attack followed by Disable to impair an opponent's equipment or function. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Expose, Sabotage, Trained in Disable",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1607,7 +1607,7 @@
       "className": "Rogue",
       "tree": "Thief",
       "description": "Climb or traverse narrow ledges at normal speed without provoking counterattacks. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1627,7 +1627,7 @@
       "className": "Rogue",
       "tree": "Thief",
       "description": "Reroll Stealth checks for pickpocketing; Sneaky may improve the result. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1647,7 +1647,7 @@
       "className": "Rogue",
       "tree": "Thief",
       "description": "Combine a light-weapon attack with an eligible pickpocket attempt. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Cutpurse",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1667,7 +1667,7 @@
       "className": "Warrior",
       "tree": "Barbarian",
       "description": "While raging, deal reduced Strength-based damage even when a melee attack misses. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Rage",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1687,7 +1687,7 @@
       "className": "Warrior",
       "tree": "Barbarian",
       "description": "Once per day, double the HP restored when using second wind; this talent can be taken repeatedly. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Toughness, Vit 13",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1707,7 +1707,7 @@
       "className": "Warrior",
       "tree": "Barbarian",
       "description": "While raging, apply a greater Strength damage modifier with one-handed weapons. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Rage",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1727,7 +1727,7 @@
       "className": "Warrior",
       "tree": "Barbarian",
       "description": "Once per encounter, temporarily improve melee attacks and bypass some damage reduction. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1747,7 +1747,7 @@
       "className": "Warrior",
       "tree": "Barbarian",
       "description": "Once per encounter, resist being moved down the Break Gauge. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Vit 13",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1767,7 +1767,7 @@
       "className": "Warrior",
       "tree": "Defender",
       "description": "Use a shield reaction to protect nearby allies from a large area effect. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Shield Ally",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1787,7 +1787,7 @@
       "className": "Warrior",
       "tree": "Defender",
       "description": "Once per day, recover Break Gauge steps; this talent can be taken repeatedly. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1807,7 +1807,7 @@
       "className": "Warrior",
       "tree": "Defender",
       "description": "Taunt nearby enemies with Persuasion to draw their attention. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1827,7 +1827,7 @@
       "className": "Warrior",
       "tree": "Defender",
       "description": "Use a shield reaction to block for an adjacent ally. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1847,7 +1847,7 @@
       "className": "Warrior",
       "tree": "Defender",
       "description": "Reduce the penalty for consecutive shield blocks. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1867,7 +1867,7 @@
       "className": "Warrior",
       "tree": "Fighter",
       "description": "Gain additional Reflex Defence and damage reduction while wearing qualifying armour. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Armour Training",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1887,7 +1887,7 @@
       "className": "Warrior",
       "tree": "Fighter",
       "description": "Improve the Agility limit of light armour and reduce heavy-armour encumbrance. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1907,7 +1907,7 @@
       "className": "Warrior",
       "tree": "Fighter",
       "description": "Once per encounter, counterattack after taking damage from a melee attack. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Weapon Specialization",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1927,7 +1927,7 @@
       "className": "Warrior",
       "tree": "Fighter",
       "description": "Choose a proficient weapon group and reroll one attack per encounter with it. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1947,7 +1947,7 @@
       "className": "Warrior",
       "tree": "Uhlan",
       "description": "Reroll Ride checks; Outrider may improve the result. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1967,7 +1967,7 @@
       "className": "Warrior",
       "tree": "Uhlan",
       "description": "A mounted charge can inflict additional Break Gauge pressure through armour. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "Mounted Charge",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -1987,7 +1987,7 @@
       "className": "Warrior",
       "tree": "Uhlan",
       "description": "Add a damage die to a melee attack made while charging on a mount. Summary only: consult the rulebook for exact wording, usage limits, and prerequisites.",
-      "prerequisites": "See the rulebook for prerequisites.",
+      "prerequisites": "None",
       "automation": {
         "mode": "manual",
         "reason": "Conditional, triggered, or usage-limited effect; adjudicate using the rulebook."
@@ -2007,7 +2007,7 @@
       "className": "Archmage",
       "tree": "Thaumaturge",
       "description": "You wear down your target’s magickal defences, ensuring your next spell connects. Whenever you fail to beat a target’s defence with a spell, their defences are treated as 5 lower against your next spell.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2065,7 +2065,7 @@
       "className": "Archmage",
       "tree": "Thaumaturge",
       "description": "You cast multiple powerful spells at once. Once per encounter, as an all-out action, you may cast two spells with a casting time of a primary action. However, both Spellcraft checks suffer a -5 penalty.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "spellcastingModifier",
         "automated": false,
@@ -2105,7 +2105,7 @@
       "className": "Archmage",
       "tree": "Thaumaturge",
       "description": "Whenever you cast a spell, you may take up to a -1 penalty (max -5) to your Spellcraft check for every 5 MP spent to cast the spell, gaining an equal bonus to your Ref Defence until the start of your next turn.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "spellcastingModifier",
         "automated": false,
@@ -2163,7 +2163,7 @@
       "className": "Assassin",
       "tree": "Blackguard",
       "description": "You strike at your enemy’s throat, robbing them of their ability to speak. When you trigger your Backstab talent, you may silence the target if your attack beats the target’s Ref and Fort Defence. Cannot be used with Hyphema.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2201,7 +2201,7 @@
       "className": "Assassin",
       "tree": "Blackguard",
       "description": "Once per turn, when you reduce a target to 0 hit points or the bottom of the Break Gauge, you gain an additional primary action. You must use this action before the end of your turn or it is lost.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2239,7 +2239,7 @@
       "className": "Assassin",
       "tree": "Blackguard",
       "description": "You slash at your target’s eyes, robbing them of sight. When you trigger your Backstab talent, you may blind the target if your attack beats the target’s Ref and Fort Defence. Cannot be used with Aphonia.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2258,7 +2258,7 @@
       "className": "Assassin",
       "tree": "Blackguard",
       "description": "As a master of stealth, you can seemingly vanish into thin air. Once per encounter, you may make a Stealth check against the Passive Perception of all creatures within line of sight. If you beat a target’s Passive Perception, you gain total concealment against the target until the end of the encounter. Actions other than moving, sneaking, interacting with unattended objects (subject to GM discretion), or your Mark of Death ability immediately end this effect.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2277,7 +2277,7 @@
       "className": "Assassin",
       "tree": "Sniper",
       "description": "You open fire on your targets from the shadows, catching them by surprise. Your ranged attacks gain the benefit of your Backstab talent while you are undetected or have high ground against the target.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2372,7 +2372,7 @@
       "className": "Battlemage",
       "tree": "Spellblade",
       "description": "Whenever you cast a red magick spell, your melee attacks combo on a natural 19-20 until the start of your next turn.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2410,7 +2410,7 @@
       "className": "Battlemage",
       "tree": "Spellblade",
       "description": "You needn't sacrifice mobility to combine spell and steel. You may now cast the Galvanic Strike, Gelid Strike, or Scorching Strike spells as a minor action.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2429,7 +2429,7 @@
       "className": "Battlemage",
       "tree": "Spellblade",
       "description": "You channel your magickal power through your arcane weaponry. You may cast a red magick spell through melee weapons with which you are proficient, applying the item’s attack bonus to the check. Additionally, you may spend two minor actions to add your melee weapon’s damage dice to any spell cast this way, within the same turn, that targets another creature.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2486,7 +2486,7 @@
       "className": "Battlemage",
       "tree": "Spellbreaker",
       "description": "You may choose to take a -5 penalty on an attack roll made with a melee or thrown weapon. If the attack is successful, the target loses an amount of MP equal to half the damage dealt.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2524,7 +2524,7 @@
       "className": "Battlemage",
       "tree": "Spellbreaker",
       "description": "When you cast the Dispel or Cleanse spell, you may target another creature within 6 squares and line of sight. If your check is successful, you instead transfer the effects or statuses from the first target to the second. Should the second target be unwilling, your check must also beat their Will Defence.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2543,7 +2543,7 @@
       "className": "Berserker",
       "tree": "Viking",
       "description": "Your fury sends you into bouts of relentless attacks. While raging, you combo on a natural 19-20.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2581,7 +2581,7 @@
       "className": "Berserker",
       "tree": "Viking",
       "description": "In the carnage, you find your strength. While raging, successful attacks against a target grant you temporary HP equal to the target’s level. While using the Cleave technick, you instead gain temporary HP equal to half the combined levels of all targets you hit. This temporary HP is used first and lasts until the start of your next turn.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2619,7 +2619,7 @@
       "className": "Berserker",
       "tree": "Viking",
       "description": "Once per turn, as a reaction, you may move up to your speed towards a creature that moved out of one of your threatened squares, ending in an adjacent square if possible. While in a berserk rage, you may only move towards the randomly selected target and must do so when they move out of one of your threatened squares.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2638,7 +2638,7 @@
       "className": "Berserker",
       "tree": "Viking",
       "description": "While raging, you ignore Break Gauge penalties, though you still fall unconscious when you are 5 steps down the Break Gauge.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2809,7 +2809,7 @@
       "className": "Bishop",
       "tree": "Priest",
       "description": "The forces of evil find it difficult to overcome your divine power. Whenever you grant allies DR with white magick spells, the DR is only reduced by 3 points when exceeded by damage, rather than 5.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2828,7 +2828,7 @@
       "className": "Bishop",
       "tree": "Priest",
       "description": "Your commitment to the light is rewarded with greater protection. Casting a white magick spell on an ally also grants you an amount of temporary HP equal to your class level. This temporary HP is used first and lasts until the start of your next turn.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2847,7 +2847,7 @@
       "className": "Blade Dancer",
       "tree": "Dervish",
       "description": "Your blades weave together, no strike truly apart from the dance. Your war dance is as a swarm of sharp blades. During the same turn you make a Perform Dance check, you may treat damage from all combos (made with the same weapon) as a single attack for the sake of overcoming DR, threshold, etc.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -2961,7 +2961,7 @@
       "className": "Blade Dancer",
       "tree": "Dervish",
       "description": "Their eyes follow the rhythm, never the edge that bites. Your foes are entranced by the movement of your blades. You may add the attack bonus of a single melee weapon you are wielding to your Perform Dance checks. Additionally, damage from your Savage Szcherzo performance and MP lost from your Scamp’s Nocturn performance is increased by an amount equal to the weapon’s damage bonus.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3113,7 +3113,7 @@
       "className": "Dragoon",
       "tree": "Lancer",
       "description": "Your powerful thrust punches through the opponents’ armour. While using the Leaping Lance ability, you ignore 5 DR for every 10 points your attack roll beat the target’s Ref Defence.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3151,7 +3151,7 @@
       "className": "Dragoon",
       "tree": "Lancer",
       "description": "You leap backwards, giving yourself room to manoeuvre. Once per turn, as a minor action, you may make a DC 15 Athletics check to move up to half your speed without provoking counterattacks.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3170,7 +3170,7 @@
       "className": "Dragoon",
       "tree": "Lancer",
       "description": "You draw upon the power of your enemy. Once per encounter, while wielding a polearm; when you deal damage to a creature, you may choose to heal an amount of HP equal to the target’s Vit score.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3265,7 +3265,7 @@
       "className": "Druid",
       "tree": "Shapeshifter",
       "description": "You have been granted the mystical power of the fae. You may now include fae when using talents such as Summon Wild and Beast Shape. Additionally, you may now cast white magick spells while transformed via the Beast Shape talent.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3284,7 +3284,7 @@
       "className": "Druid",
       "tree": "Shapeshifter",
       "description": "The maiden aids you in the defence of nature, cleansing you for the fight to come. Whenever you use the Beast Shape talent to transform, remove all status effects on yourself (except curses) and move +3 steps on the Break Gauge.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3303,7 +3303,7 @@
       "className": "Druid",
       "tree": "Shapeshifter",
       "description": "The pythoness aids you in the destruction of nature’s enemies, filling you with her fury. While transformed via the Beast Shape talent; at the start of each of your turns, you may take a -5 penalty to your Will Defence to reroll any attack rolls you make, keeping the second result, even if worse. This effect lasts until the start of your next turn.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3322,7 +3322,7 @@
       "className": "Druid",
       "tree": "Shapeshifter",
       "description": "The wild takes hold, your jaws rending with untamed fury. While transformed via the Beast Shape talent, your natural attacks deal +1 die of damage. Prerequisite: Nature’s Wrath",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3380,7 +3380,7 @@
       "className": "Fell Knight",
       "tree": "Reaver",
       "description": "You draw life from your foe like a candle guttering before the void. As a primary action, you may spend 1/4 your max MP to make a Spellcraft check against a single creature within 6 squares and line of sight. Should your check beat the target’s Fort Defence, the target takes 4d6 dark damage and you gain an amount of HP equal to the damage dealt. Otherwise, the target takes half damage.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "rollableResourceOrAttack",
         "automated": false,
@@ -3477,7 +3477,7 @@
       "className": "Fell Knight",
       "tree": "Reaver",
       "description": "Your dark blade feeds off of your malice and blood, spreading greater destruction. As a free action, you may spend 2 HP to deal +1d4 damage on all successful melee attacks until the start of your next turn. You may increase the damage die up to 4 steps (maximum +1d12) by spending 2 additional HP for each die step increase.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "rollableResourceOrAttack",
         "automated": false,
@@ -3516,7 +3516,7 @@
       "className": "Fell Knight",
       "tree": "Reaver",
       "description": "Your presence alone saps your adversaries’ will to fight. While in combat; the first time an enemy comes within 4 squares of you, make a Spellcraft check against the target. Should the check beat the target’s Will Defence, they suffer a -2 penalty to all defences, attack rolls, and skill checks whenever they are within 4 squares of you. This effect lasts until the end of the encounter. This is a fear effect.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "spellcastingModifier",
         "automated": false,
@@ -3536,7 +3536,7 @@
       "className": "Gladiator",
       "tree": "Champion",
       "description": "You live for the thrill of battle and the promise of glory. Once per encounter, you may choose to treat your Break Gauge penalty, instead, as a bonus until the start of your next turn.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3555,7 +3555,7 @@
       "className": "Gladiator",
       "tree": "Champion",
       "description": "You overpower your opponent with your strength and momentum. You may knock a target prone, provided they are no more than 1 size category larger than you, after a successful attack made with a charge.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3593,7 +3593,7 @@
       "className": "Gladiator",
       "tree": "Champion",
       "description": "You can move with surprising speed, closing in on opponents before they are ready. Once per encounter, as a free action, you may move up to your speed.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3612,7 +3612,7 @@
       "className": "Gladiator",
       "tree": "Champion",
       "description": "You are able to maximize the carnage dealt with one-handed weapons. You may use 1-handed and light weapons with the 2-handed skill, gaining x2 Str bonus to damage. (Normally, you cannot get x2 Str toward damage, even when wielding a one-handed weapon with 2 hands)",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3631,7 +3631,7 @@
       "className": "Gladiator",
       "tree": "Champion",
       "description": "You are not above fighting dirty to gain the advantage in a fight. Whenever you roll a natural 1 on a melee attack roll, the target moves –1 step on the Break Gauge.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3707,7 +3707,7 @@
       "className": "Necromancer",
       "tree": "Necromant",
       "description": "The fallen march again, bound to your will alone. Once per encounter, as a minor action, you may move all undead you control up to their speed.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3764,7 +3764,7 @@
       "className": "Necromancer",
       "tree": "Necromant",
       "description": "You have twisted the power of healing magick to your dark will, using it in a way that was never intended. You may target undead creatures with white magick spells that heal, restoring their HP as normal. Additionally, white magick spells you cast may ignore the effects of zombify.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3802,7 +3802,7 @@
       "className": "Necromancer",
       "tree": "Necromant",
       "description": "Your magick carries a vile, infectious power. Whenever you successfully cast a black magick spell that inflicts a status effect on a living creature; the target suffers 1d6 unaspected damage at the start of each of their turns for each status effect currently affecting them. This effect ends when all status effects are removed from the target.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "rollableResourceOrAttack",
         "automated": false,
@@ -3860,7 +3860,7 @@
       "className": "Paladin",
       "tree": "Templar",
       "description": "You use your divine power to pursue justice. As a free action, you may spend 2 MP to deal +1d4 damage on all successful melee attacks until the start of your next turn. You may increase the damage die up to 4 steps (maximum +1d12) by spending 2 additional MP for each die step increase.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "rollableResourceOrAttack",
         "automated": false,
@@ -3880,7 +3880,7 @@
       "className": "Paladin",
       "tree": "Templar",
       "description": "You bring relief and respite to those in need. While within 4 squares of you, allies that take a second wind heal an additional amount of HP equal to your class level and may do so while above 1/2 their max HP .",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3937,7 +3937,7 @@
       "className": "Paladin",
       "tree": "Templar",
       "description": "You raise a bastion of light, and the faithful shelter within its glow. Once per turn, as a reaction, you may spend 1/4 your max MP to grant all allies within 6 squares and line of sight resistance to all physical and elemental damage until the damage is resolved.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3975,7 +3975,7 @@
       "className": "Paladin",
       "tree": "Templar",
       "description": "In giving of yourself, you are made whole. Whenever you attempt to block with the Shield Ally talent, you gain an amount of MP equal to half your class level. Any MP gained above your max MP becomes temporary MP . This temporary MP is used first and lasts until the end of your next turn.",
-      "prerequisites": "Intercession, Shield Ally, Shield Proficiency A Fall from Grace A paladin that turns away from the Goddess, either by betraying the tenets of their knightly order or through slow corruption by sinister forces, may no longer take levels in this class and must repent for their sins or else tread ever further into the clutches of a grim fate. The ex-paladin may choose to undertake a malevolent quest in the search of a newer, greater power, damning their souls in the process (GM’s discretion). If accomplished, the ex-paladin may immediately retrain any number of their cleric talents (minimum 1) to either occultist or devotee talents, as well as convert all their paladin class levels to fell knight class levels.",
+      "prerequisites": "Intercession, Shield Ally, Shield Proficiency",
       "automation": {
         "type": "manual",
         "automated": false
@@ -3994,7 +3994,7 @@
       "className": "Purloiner",
       "tree": "Brigand",
       "description": "Your cohorts afford you an easy opening to escape. Once per turn, when an ally makes a successful attack roll against a target that is threatening you, you may, as a reaction, disengage. The target threatens no squares while you are disengaging with this talent. This may not be used during your turn.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4089,7 +4089,7 @@
       "className": "Purloiner",
       "tree": "Brigand",
       "description": "You’re palm more items from your mark. Attempting to pickpocket a target increases the DC of future pickpocket attempts against the same target by 2 points, rather than 5.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4203,7 +4203,7 @@
       "className": "Sabreur",
       "tree": "Fencer",
       "description": "While wielding a sword or knife with the 1-handed or Light weapon skill, you may choose to deal half damage with a successful attack roll to move your target into your square and vice versa, provided they are no more than 1 size category larger than you. This talent cannot cause you or the target to be in a square they couldn’t normally occupy. Neither you nor the target provoke counterattacks while moving this way.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4222,7 +4222,7 @@
       "className": "Sabreur",
       "tree": "Fencer",
       "description": "Whenever you successfully avoid an attack with the Dodge technick, you may make a counterattack against the opponent, treating them as flat-footed. This counterattack must be made with a sword or knife using the 1-handed or Light weapon skill.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4279,7 +4279,7 @@
       "className": "Sabreur",
       "tree": "Fencer",
       "description": "Whenever you successfully parry a melee attack, you may make a counterattack against the opponent. This counterattack must be made with a sword or knife using the 1-handed or Light weapon skill.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4374,7 +4374,7 @@
       "className": "Shikari",
       "tree": "Marksman",
       "description": "You can shoot other projectiles mid-air. Once per turn, as a reaction; while wielding a bow or crossbow, you may negate a successful ranged attack roll made against you or an ally within point-blank range and line of sight by making an opposed attack roll. Should your attack roll beat the opposing attack roll, the damage and any secondary effects are negated. This talent may not be used against area effects.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4412,7 +4412,7 @@
       "className": "Shikari",
       "tree": "Marksman",
       "description": "You can nock and loose an arrow with incredible speed. Once per encounter, while wielding a bow or crossbow, you may make a single ranged attack as a minor action.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4450,7 +4450,7 @@
       "className": "Shikari",
       "tree": "Skirmisher",
       "description": "You surround your target, bombarding them with ranged fire. While wielding a bow or crossbow, if you are within point-blank range of a target, you are treated as occupying the nearest space adjacent to the target for the purposes of flanking, allowing you to both provide and gain bonuses for flanking with your bow or crossbow.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4469,7 +4469,7 @@
       "className": "Shikari",
       "tree": "Skirmisher",
       "description": "You can make a tactical retreat when in a tight spot. Once per turn, as a reaction; when you take damage, you may disengage. The target threatens no squares while you are disengaging with this talent.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4526,7 +4526,7 @@
       "className": "Summoner",
       "tree": "Evoker",
       "description": "Your elementals fervently heed your commands. You may use a secondary action, rather than a primary action, to grant your summoned elemental its entire turn of actions.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4564,7 +4564,7 @@
       "className": "Summoner",
       "tree": "Evoker",
       "description": "You draw upon the power of the elements, granting your elemental a surge of stamina. Once per encounter, as a primary action, you may move your elemental to the top the Break Gauge.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4642,7 +4642,7 @@
       "className": "Summoner",
       "tree": "Evoker",
       "description": "Your connection with your summons is deeper than blood. While you have at least 1 HP , your summoned elemental cannot be reduced to 0 HP by damage. Any damage that would reduce your summoned elemental to 0 HP instead reduces your HP by the same amount. This talent has no effect if the damage would exceed your current HP . This talent has no effect if you and your elemental are damaged by the same source.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4661,7 +4661,7 @@
       "className": "Summoner",
       "tree": "Evoker",
       "description": "You allow your Aeon to draw from your own power. Whenever your Aeon would cast a spell with an MP cost that exceeds its current MP , it may also spend any amount of your MP to cast the spell. Additionally, it may use one of your high arcana to augment a spell it casts, increasing the MP cost appropriately.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4680,7 +4680,7 @@
       "className": "Troubador",
       "tree": "Balladeer",
       "description": "Your many adventures have taught you how to maintain your composure in the heat of battle. Once per encounter, you may choose to have no penalties apply to your Perform Instrument check. This talent may be taken more than once, each time granting you an additional use per encounter.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4794,7 +4794,7 @@
       "className": "Troubador",
       "tree": "Balladeer",
       "description": "Maybe once in a lifetime, if an artist is lucky, they create a true masterpiece to be lauded for ages to come. Whenever you roll a natural 19-20 on a Perform Instrument check, you gain a temporary hero point. This temporary hero point is used first and lasts until the end of the encounter.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false
@@ -4852,7 +4852,7 @@
       "className": "Warlock",
       "tree": "Diabolist",
       "description": "You tap into the profane power of blood sacrifice to empower your dark magick. Whenever you cast a black magick spell, you may reroll your Spellcraft check, keeping the second result, even if worse. You then lose 2d6 HP .",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "rollableResourceOrAttack",
         "automated": false,
@@ -4892,7 +4892,7 @@
       "className": "Warlock",
       "tree": "Diabolist",
       "description": "The dark powers you serve grant you greater protection, but at an even greater cost to your soul. As a secondary action, you may move yourself -1 persistent step on the Break Gauge to remove all status effects affecting you. Additionally, you gain immunity to all status effects until the start of your next turn. This persistent step lasts until the end of the encounter or when you use the Dark Renewal talent, whichever comes first.",
-      "prerequisites": "",
+      "prerequisites": "None",
       "automation": {
         "type": "manual",
         "automated": false

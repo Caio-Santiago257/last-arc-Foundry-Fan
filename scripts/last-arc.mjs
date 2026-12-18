@@ -5,6 +5,9 @@ import { promptLastResort, studyLastResortRelic, useLastResort } from "./last-re
 import { DAMAGE_TYPES, postDamageRoll, registerDamageChatControls } from "./damage-chat.mjs";
 import { resolveItemIcon } from "./item-icons.mjs";
 import { registerIconMigration } from "./icon-migration.mjs";
+import { chooseFromGallery, chooseTalentFromTrees, showLevelUpBanner } from "./level-up-ui.mjs";
+import { registerUISoundSettings } from "./ui-sounds.mjs";
+import { TALENT_TREE_DESCRIPTIONS } from "./talent-tree-catalog.mjs";
 import { heroPointRestUpdate, prepareHeroPoints, promptSpendHeroPoint, registerHeroPoints } from "./hero-points.mjs";
 import { RULE_STATUS_EFFECTS, actionBlockReason, actorHasStatus, breakConfusionOnAllyAttack, createRuleStatus, registerRuleStatusEffects, statusAttackPenalty, statusDefencePenalty, statusHealingCap, statusManaCap, statusRollFormula, statusSkillPenalty, wakeFromDamage } from "./status-effects.mjs";
 
@@ -541,6 +544,7 @@ Hooks.once("init", () => {
   Hooks.on("renderDialogV2", themeDialog);
   registerHeroPoints();
   registerAnimations();
+  registerUISoundSettings();
   registerIconMigration();
   // Game paused banner: Last Arc emblem instead of Foundry's spinning clockwork.
   const themePause = (_app, html) => {
@@ -1184,6 +1188,9 @@ class LastArcActorSheet extends ActorSheet {
     context.classSummary = this.actor.items.filter(item => ["class", "advanced-class"].includes(item.type))
       .sort((a, b) => (a.type === b.type ? 0 : a.type === "class" ? -1 : 1))
       .map(item => ({ name: item.name, level: safeNumber(item.system.classLevel), advanced: item.type === "advanced-class" }));
+    context.talentTreeClasses = this.actor.items.filter(item => ["class", "advanced-class"].includes(item.type) && (item.system.talentTrees?.length || CLASS_TALENT_TREES[item.name]))
+      .sort((a, b) => (a.type === b.type ? 0 : a.type === "class" ? -1 : 1))
+      .map(item => ({ id: item.id, name: item.name, img: item.img, level: safeNumber(item.system.classLevel), advanced: item.type === "advanced-class" }));
     context.skills = Object.entries(SKILLS).map(([key, attribute]) => ({ key, label: SKILL_LABELS[key], icon: SKILL_ICONS[key], attribute, attributeLabel: ATTRIBUTE_LABELS[attribute], ...this.actor.system.skills[key] }));
     context.defenceList = ["fort", "ref", "will"].map(key => ({ key, label: `LA.${key === "fort" ? "Fortitude" : key === "ref" ? "Reflex" : "Will"}`, ...this.actor.system.defences[key] }));
     context.itemGroups = ITEM_TYPES.map(type => ({
@@ -1278,6 +1285,11 @@ class LastArcActorSheet extends ActorSheet {
     html.find(".roll-attributes").on("click", this._onRollAttributes.bind(this));
     html.find(".la-hero-spend").on("click", async event => { event.preventDefault(); await promptSpendHeroPoint(this.actor); });
     html.find(".la-level-up").on("click", this._onLevelUp.bind(this));
+    html.find(".la-view-tree").on("click", event => {
+      event.preventDefault();
+      const item = this.actor.items.get(event.currentTarget.dataset.itemId);
+      if (item) this._viewTalentTrees(item);
+    });
     html.find(".active-effect-delete").on("click", this._onActiveEffectDelete.bind(this));
     html.find(".la-apply-status").on("click", async event => {
       event.preventDefault();
@@ -1357,6 +1369,7 @@ class LastArcActorSheet extends ActorSheet {
     for (const technick of newTechnicks) await this._grantTechnick(technick);
     if (attributeIncreases?.includes("int")) await this._learnOpenPerformanceSlots();
     ui.notifications.info(game.i18n.format("LA.LevelUpComplete", { level: nextLevel }));
+    showLevelUpBanner({ level: nextLevel, name: this.actor.name, img: this.actor.img });
   }
 
   _meetsAdvancedClassPrerequisites(item, characterLevel = safeNumber(this.actor.system.details.level, 1)) {
@@ -1379,40 +1392,61 @@ class LastArcActorSheet extends ActorSheet {
     return true;
   }
 
-  async _chooseLevelClass(classes, availableClasses) {
-    const options = [
-      ...classes.map((item, index) => `<option value="owned-${index}">${game.i18n.format("LA.AdvanceClassOption", { name: foundry.utils.escapeHTML(item.name), level: safeNumber(item.system.classLevel) })}</option>`),
-      ...availableClasses.map((item, index) => `<option value="new-${index}">${game.i18n.format("LA.StartClassOption", { name: foundry.utils.escapeHTML(item.name) })}</option>`)
-    ].join("");
-    return new Promise(resolve => new Dialog({
-      lastArcTheme: true,
+    async _chooseLevelClass(classes, availableClasses) {
+    const plain = value => String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    const blurb = item => {
+      const text = plain(item.system.description);
+      return text.length > 190 ? `${text.slice(0, 187).trim()}…` : text;
+    };
+    const stats = item => [
+      safeNumber(item.system.hpPerLevel) ? `HP +${safeNumber(item.system.hpPerLevel)}` : "",
+      safeNumber(item.system.mpPerLevel) ? `MP +${safeNumber(item.system.mpPerLevel)}` : "",
+      item.system.initiativeDie ? `${game.i18n.localize("LA.Initiative")} ${item.system.initiativeDie}` : ""
+    ].filter(Boolean);
+    const entries = [
+      ...classes.map((item, index) => ({
+        id: `owned-${index}`, name: item.name, img: item.img,
+        subtitle: game.i18n.format("LA.ClassLevelArrow", { from: safeNumber(item.system.classLevel), to: safeNumber(item.system.classLevel) + 1 }),
+        badge: game.i18n.localize(item.type === "advanced-class" ? "LA.AdvancedClassBadge" : "LA.ContinueClassBadge"),
+        group: "owned", stats: stats(item), blurb: blurb(item), description: plain(item.system.description),
+        accent: item.type === "advanced-class" ? "#e7c97f" : "#59c3ff"
+      })),
+      ...availableClasses.map((item, index) => ({
+        id: `new-${index}`, name: item.name, img: item.img,
+        subtitle: game.i18n.localize("LA.NewClassLevelOne"),
+        badge: game.i18n.localize(item.type === "advanced-class" ? "LA.AdvancedClassBadge" : "LA.NewClassBadge"),
+        group: item.type === "advanced-class" ? "advanced" : "new", stats: stats(item), blurb: blurb(item), description: plain(item.system.description),
+        meta: item.type === "advanced-class" && item.system.prerequisiteSummary ? [item.system.prerequisiteSummary] : [],
+        accent: item.type === "advanced-class" ? "#e7c97f" : "#3fe0b5"
+      }))
+    ];
+    const groups = [{ key: "owned", label: game.i18n.localize("LA.ClassGroupOwned") }, { key: "new", label: game.i18n.localize("LA.ClassGroupNew") }, { key: "advanced", label: game.i18n.localize("LA.ClassGroupAdvanced") }]
+      .filter(group => entries.some(entry => entry.group === group.key));
+    const nextLevel = safeNumber(this.actor.system.details.level, 1) + 1;
+    const picked = await chooseFromGallery({
       title: game.i18n.localize("LA.SelectLevelClass"),
-      content: `<form><p>${game.i18n.localize("LA.SelectLevelClassHint")}</p><select name="class">${options}</select></form>`,
-      buttons: {
-        choose: { label: game.i18n.localize("LA.Choose"), callback: html => {
-          const [kind, rawIndex] = String(html.find("[name=class]").val() ?? "").split("-");
-          const index = Number(rawIndex);
-          resolve(kind === "owned" ? { item: classes[index], isNew: false } : kind === "new" ? { item: availableClasses[index], isNew: true } : null);
-        } },
-        cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) }
-      },
-      default: "choose", close: () => resolve(null)
-    }).render(true));
+      kicker: game.i18n.format("LA.LevelUpKicker", { level: nextLevel }),
+      hint: game.i18n.localize("LA.SelectLevelClassHint"),
+      entries, groups, layout: "cards", search: false,
+      confirmLabel: game.i18n.localize("LA.AdvanceConfirm")
+    });
+    const [kind, rawIndex] = String(picked?.[0] ?? "").split("-");
+    const index = Number(rawIndex);
+    return kind === "owned" ? { item: classes[index], isNew: false } : kind === "new" ? { item: availableClasses[index], isNew: true } : null;
   }
 
-  async _chooseAeonName(excluded = []) {
+    async _chooseAeonName(excluded = []) {
     const pack = game.packs.get("last-arc-analogue.aeons");
     if (!pack) { ui.notifications.error(game.i18n.localize("LA.AeonPackUnavailable")); return null; }
     const documents = (await pack.getDocuments()).filter(entry => !excluded.includes(entry.system.aeon?.aeonId));
     if (!documents.length) { ui.notifications.warn(game.i18n.localize("LA.NoMoreAeons")); return null; }
-    const options = documents.map(entry => `<option value="${foundry.utils.escapeHTML(entry.system.aeon.aeonId)}">${foundry.utils.escapeHTML(entry.system.aeon.name)} — ${foundry.utils.escapeHTML(entry.system.aeon.epithet)}</option>`).join("");
-    return new Promise(resolve => new Dialog({
-      lastArcTheme: true,
+    const picked = await chooseFromGallery({
       title: game.i18n.localize("LA.SelectAeon"),
-      content: `<form><p>${game.i18n.localize("LA.SelectAeonHint")}</p><label>${game.i18n.localize("LA.Aeon")}<select name="aeon">${options}</select></label></form>`,
-      buttons: { choose: { label: game.i18n.localize("LA.Choose"), callback: html => resolve(String(html.find('[name="aeon"]').val() ?? "")) }, cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) } },
-      default: "choose", close: () => resolve(null)
-    }).render(true));
+      hint: game.i18n.localize("LA.SelectAeonHint"),
+      layout: "cards", search: false,
+      entries: documents.map(entry => ({ id: entry.system.aeon.aeonId, name: entry.system.aeon.name, img: entry.img, subtitle: entry.system.aeon.epithet, description: String(entry.system.details?.biography ?? entry.system.description ?? "").replace(/<[^>]*>/g, " ").trim() }))
+    });
+    return picked?.[0] ? String(picked[0]) : null;
   }
 
   async _createSummonerAeon(aeonId, classItem) {
@@ -1527,21 +1561,24 @@ class LastArcActorSheet extends ActorSheet {
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), content: `<p><strong>${game.i18n.localize("LA.SummonAeon")}:</strong> ${foundry.utils.escapeHTML(aeonActor.system.aeon.name)} (${game.i18n.format("LA.AeonCostTurns", { cost: mpCost, turns })}).</p>` });
   }
 
-  async _chooseAttributeIncreases() {
-    const options = ATTRIBUTES.map(key => `<option value="${key}">${game.i18n.localize(ATTRIBUTE_LABELS[key])}</option>`).join("");
-    return new Promise(resolve => new Dialog({
-      lastArcTheme: true,
+    async _chooseAttributeIncreases() {
+    const icons = { str: "fas fa-fist-raised", vit: "fas fa-heart", agi: "fas fa-wind", int: "fas fa-book", mnd: "fas fa-eye", cha: "fas fa-crown" };
+    const colors = { str: "#ff7a59", vit: "#22c38a", agi: "#59c3ff", int: "#8f7bff", mnd: "#3fe0b5", cha: "#e7c97f" };
+    const picked = await chooseFromGallery({
       title: game.i18n.localize("LA.SelectAttributeIncrease"),
-      content: `<form><p>${game.i18n.localize("LA.AttributeIncreaseHint")}</p><label>${game.i18n.localize("LA.AttributeIncreaseOne")}<select name="first">${options}</select></label><label>${game.i18n.localize("LA.AttributeIncreaseTwo")}<select name="second">${options}</select></label></form>`,
-      buttons: {
-        choose: { label: game.i18n.localize("LA.Choose"), callback: html => resolve([html.find('[name="first"]').val(), html.find('[name="second"]').val()]) },
-        cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) }
-      },
-      default: "choose", close: () => resolve(null)
-    }).render(true));
+      kicker: game.i18n.format("LA.LevelUpKicker", { level: safeNumber(this.actor.system.details.level, 1) + 1 }),
+      hint: game.i18n.localize("LA.AttributeIncreasePickerHint"),
+      count: 2, repeat: true, search: false, width: 860, height: 560,
+      entries: ATTRIBUTES.map(key => ({
+        id: key, name: game.i18n.localize(ATTRIBUTE_LABELS[key]), icon: icons[key], accent: colors[key],
+        subtitle: `${safeNumber(this.actor.system.attributes[key]?.score, 10)}`,
+        description: game.i18n.localize("LA.AttributeIncreaseHint")
+      }))
+    });
+    return picked?.length === 2 ? picked : null;
   }
 
-  async _chooseTechnick({ bonusTechnicks = null, classItem = null, characterLevel, projectedAttributes = {}, projectedTrainedSkills = [], priorSelections = [] } = {}) {
+    async _chooseTechnick({ bonusTechnicks = null, classItem = null, characterLevel, projectedAttributes = {}, projectedTrainedSkills = [], priorSelections = [] } = {}) {
     const pack = game.packs.get("last-arc-analogue.technicks");
     if (!pack) {
       ui.notifications.error(game.i18n.localize("LA.TechnickPackUnavailable"));
@@ -1551,46 +1588,41 @@ class LastArcActorSheet extends ActorSheet {
     const normalize = name => String(name ?? "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
     const bonusNames = bonusTechnicks?.map(normalize) ?? null;
     const bonusWeaponGroups = (bonusTechnicks ?? []).map(name => String(name).match(/^Weapon Proficiency \((.+)\)$/i)?.[1]?.toLowerCase()).filter(Boolean);
-    const docs = all.filter(item => {
+    const owned = new Set([...this.actor.items.filter(entry => entry.type === "technick").map(entry => normalize(entry.name)), ...priorSelections.map(entry => normalize(entry.name))]);
+    const candidates = all.filter(item => {
       const isWeaponChoice = item.name === "Weapon Proficiency" && bonusWeaponGroups.length > 0;
-      if (bonusNames && !bonusNames.includes(normalize(item.name)) && !isWeaponChoice) return false;
-      return this._meetsTechnickPrerequisites(item, { characterLevel, projectedAttributes, projectedTrainedSkills, priorSelections, classItem, allowedWeaponGroups: bonusNames ? bonusWeaponGroups : WEAPON_GROUPS });
+      return !bonusNames || bonusNames.includes(normalize(item.name)) || isWeaponChoice;
     });
+    const docs = candidates.filter(item => this._meetsTechnickPrerequisites(item, { characterLevel, projectedAttributes, projectedTrainedSkills, priorSelections, classItem, allowedWeaponGroups: bonusNames ? bonusWeaponGroups : WEAPON_GROUPS }));
     if (!docs.length) {
       ui.notifications.error(game.i18n.localize("LA.NoEligibleTechnicks"));
       return null;
     }
-    const rows = docs.map((item, index) => {
+    const locked = candidates.filter(item => !docs.includes(item) && (item.system.repeatable || !owned.has(normalize(item.name))));
+    const entry = (item, isLocked) => {
       const requirements = this._technickPrerequisiteText(item);
-      return `<label class="la-technick-choice"><input type="checkbox" name="technick" value="${index}"><span><strong>${foundry.utils.escapeHTML(item.name)}</strong><small>${foundry.utils.escapeHTML(item.system.description ?? "")}</small>${requirements ? `<small class="la-technick-requirement">${game.i18n.localize("LA.Requirements")}: ${foundry.utils.escapeHTML(requirements)}</small>` : ""}</span></label>`;
-    }).join("");
-    const selection = await new Promise(resolve => new Dialog({
-      lastArcTheme: true,
+      return {
+        id: item.id, name: item.name, img: item.img, locked: isLocked,
+        subtitle: requirements ? `${game.i18n.localize("LA.Requirements")}: ${requirements}` : game.i18n.localize("LA.NoRequirements"),
+        description: item.system.description ?? "",
+        meta: [item.system.repeatable ? game.i18n.localize("LA.Repeatable") : "", owned.has(normalize(item.name)) ? game.i18n.localize("LA.AlreadyKnown") : ""],
+        lockReason: isLocked ? `${game.i18n.localize("LA.Requirements")}: ${requirements || "—"}` : ""
+      };
+    };
+    const entries = [...docs.map(item => entry(item, false)), ...locked.map(item => entry(item, true))];
+    const picked = await chooseFromGallery({
       title: game.i18n.localize("LA.SelectTechnick"),
-      content: `<form class="la-technick-choice-form"><p>${game.i18n.localize(bonusNames ? "LA.SelectClassBonusTechnickHint" : "LA.SelectTechnickHint")}</p><fieldset>${rows}</fieldset></form>`,
-      buttons: {
-        choose: { label: game.i18n.localize("LA.Choose"), callback: html => {
-          const checked = html.find('input[name="technick"]:checked');
-          if (checked.length !== 1) {
-            ui.notifications.warn(game.i18n.localize("LA.ChooseOneTechnick"));
-            resolve(null);
-            return;
-          }
-          resolve(docs[Number(checked.val())] ?? null);
-        } },
-        cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) }
-      },
-      default: "choose", close: () => resolve(null),
-      render: html => html.find('input[name="technick"]').on("change", event => {
-        if (event.currentTarget.checked) html.find('input[name="technick"]').not(event.currentTarget).prop("checked", false);
-      })
-    }).render(true));
+      kicker: characterLevel ? game.i18n.format("LA.LevelUpKicker", { level: characterLevel }) : "",
+      hint: game.i18n.localize(bonusNames ? "LA.SelectClassBonusTechnickHint" : "LA.SelectTechnickHint"),
+      entries, showLockedToggle: true
+    });
+    const selection = picked?.[0] ? all.find(item => item.id === picked[0]) : null;
     if (!selection) return null;
 
     return this._configureTechnick(selection.toObject(), { classItem, projectedAttributes, projectedTrainedSkills, priorSelections, weaponGroups: bonusNames ? bonusWeaponGroups : null });
   }
 
-  async _choosePerformances(count) {
+    async _choosePerformances(count) {
     const required = Math.max(0, Math.floor(safeNumber(count)));
     if (!required) return [];
     const pack = game.packs.get("last-arc-analogue.performances");
@@ -1604,29 +1636,13 @@ class LastArcActorSheet extends ActorSheet {
       ui.notifications.error(game.i18n.format("LA.NotEnoughUnlearnedPerformances", { required, available: choices.length }));
       return null;
     }
-    const rows = choices.map((item, index) => `<label class="la-choice-row"><input type="checkbox" name="performance" value="${index}"><span><strong>${foundry.utils.escapeHTML(item.name)}</strong><small>${foundry.utils.escapeHTML(item.system.description ?? "")}</small></span></label>`).join("");
-    const selected = await new Promise(resolve => new Dialog({
-      lastArcTheme: true,
+    const picked = await chooseFromGallery({
       title: game.i18n.localize("LA.LearnPerformances"),
-      content: `<form class="la-performance-choice-form"><p>${game.i18n.format("LA.SelectPerformancesHint", { count: required })}</p><p class="la-performance-choice-count">${game.i18n.format("LA.SelectedPerformancesCount", { selected: 0, count: required })}</p><fieldset>${rows}</fieldset></form>`,
-      buttons: {
-        choose: { label: game.i18n.localize("LA.Choose"), callback: html => {
-          const checked = html.find('input[name="performance"]:checked').map((_, input) => Number(input.value)).get();
-          if (checked.length !== required) {
-            ui.notifications.warn(game.i18n.format("LA.SelectPerformancesError", { required, selected: checked.length }));
-            resolve(null);
-          } else resolve(checked.map(index => choices[index]).filter(Boolean));
-        } },
-        cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) }
-      },
-      default: "choose", close: () => resolve(null),
-      render: html => html.find('input[name="performance"]').on("change", event => {
-        if (html.find('input[name="performance"]:checked').length > required) event.currentTarget.checked = false;
-        const current = html.find('input[name="performance"]:checked').length;
-        html.find(".la-performance-choice-count").text(game.i18n.format("LA.SelectedPerformancesCount", { selected: current, count: required }));
-      })
-    }).render(true));
-    return selected;
+      hint: game.i18n.format("LA.SelectPerformancesHint", { count: required }),
+      count: required,
+      entries: choices.map(item => ({ id: item.id, name: item.name, img: item.img, subtitle: item.system.skill ? game.i18n.localize(SKILL_LABELS[item.system.skill] ?? item.system.skill) : "", description: item.system.description ?? "" }))
+    });
+    return picked ? picked.map(id => choices.find(item => item.id === id)).filter(Boolean) : null;
   }
 
   async _learnOpenPerformanceSlots() {
@@ -1656,17 +1672,20 @@ class LastArcActorSheet extends ActorSheet {
         ui.notifications.error(game.i18n.localize("LA.NoTechnickChoices"));
         return null;
       }
-      const options = choices.map((key, index) => `<option value="${index}">${game.i18n.localize(SKILL_LABELS[key] ?? `LA.WeaponGroup.${key}`)}</option>`).join("");
-      const chosen = await new Promise(resolve => new Dialog({
-      lastArcTheme: true,
-        title: game.i18n.localize("LA.TechnickChoice"),
-        content: `<form><label>${game.i18n.localize(choiceType === "weaponGroup" ? "LA.WeaponGroupChoice" : "LA.SkillChoice")}<select name="choice">${options}</select></label></form>`,
-        buttons: {
-          choose: { label: game.i18n.localize("LA.Choose"), callback: html => resolve(choices[Number(html.find("[name=choice]").val())] ?? null) },
-          cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) }
-        },
-        default: "choose", close: () => resolve(null)
-      }).render(true));
+      const weaponIcons = { axes: "fas fa-gavel", bludgeons: "fas fa-hammer", bows: "fas fa-bullseye", crossbows: "fas fa-crosshairs", knives: "fas fa-utensils", polearms: "fas fa-grip-lines-vertical", staves: "fas fa-magic", swords: "fas fa-khanda" };
+      const picked = await chooseFromGallery({
+        title: game.i18n.format("LA.TechnickChoiceOf", { name: itemData.name }),
+        hint: game.i18n.localize(choiceType === "weaponGroup" ? "LA.WeaponGroupChoice" : "LA.SkillChoice"),
+        search: false, width: 860, height: 600,
+        entries: choices.map(key => ({
+          id: key,
+          name: game.i18n.localize(SKILL_LABELS[key] ?? `LA.WeaponGroup.${key}`),
+          icon: choiceType === "weaponGroup" ? weaponIcons[key] ?? "fas fa-khanda" : `fas ${SKILL_ICONS[key] ?? "fa-star"}`,
+          subtitle: SKILLS[key] ? game.i18n.localize(ATTRIBUTE_LABELS[SKILLS[key]]) : "",
+          description: itemData.system.description ?? ""
+        }))
+      });
+      const chosen = picked?.[0] ?? null;
       if (!chosen) return null;
       if (choiceType === "weaponGroup") {
         itemData.system.selectedWeaponGroup = chosen;
@@ -1773,49 +1792,38 @@ class LastArcActorSheet extends ActorSheet {
     return true;
   }
 
-  async _chooseSpells(count) {
+    async _chooseSpells(count) {
     const required = Math.max(1, Math.floor(safeNumber(count, 1)));
-    const packNames = ["magick-black", "magick-blue", "magick-green", "magick-red", "magick-white"];
-    const packs = packNames.map(name => game.packs.get(`last-arc-analogue.${name}`)).filter(Boolean);
+    const packColors = { "magick-black": ["LA.MagickBlack", "#8f7bff"], "magick-blue": ["LA.MagickBlue", "#59c3ff"], "magick-green": ["LA.MagickGreen", "#3fe0b5"], "magick-red": ["LA.MagickRed", "#ff6a6a"], "magick-white": ["LA.MagickWhite", "#f4f1ff"] };
+    const packs = Object.keys(packColors).map(name => [name, game.packs.get(`last-arc-analogue.${name}`)]).filter(([, pack]) => pack);
     if (!packs.length) {
       ui.notifications.error(game.i18n.localize("LA.MagickPacksUnavailable"));
       return null;
     }
-    const documents = (await Promise.all(packs.map(pack => pack.getDocuments()))).flat();
+    const documents = (await Promise.all(packs.map(async ([name, pack]) => (await pack.getDocuments()).map(item => ({ item, packName: name }))))).flat();
     const known = new Set(this.actor.items.filter(item => item.type === "spell").map(item => item.name.toLowerCase()));
-    const choices = documents.filter(item => !known.has(item.name.toLowerCase()) && this._meetsSpellLearningPrerequisites(item));
+    const choices = documents.filter(({ item }) => !known.has(item.name.toLowerCase()) && this._meetsSpellLearningPrerequisites(item));
     if (choices.length < required) {
       ui.notifications.error(game.i18n.format("LA.NotEnoughLearnableSpells", { required, available: choices.length }));
       return null;
     }
-    const rows = choices.map((item, index) => {
-      const description = foundry.utils.escapeHTML(item.system.description ?? "");
-      const detail = `${foundry.utils.escapeHTML(item.system.school ?? "")} · ${safeNumber(item.system.mpCost)} MP`;
-      const requirements = item.system.prerequisites?.summary ?? "";
-      return `<label class="la-choice-row"><input type="checkbox" name="spell" value="${index}"><span><strong>${foundry.utils.escapeHTML(item.name)}</strong><small>${detail}${requirements ? ` · ${game.i18n.localize("LA.Requirements")}: ${foundry.utils.escapeHTML(requirements)}` : ""}</small><small>${description}</small></span></label>`;
-    }).join("");
-    const selected = await new Promise(resolve => new Dialog({
-      lastArcTheme: true,
+    const lockedSpells = documents.filter(({ item }) => !known.has(item.name.toLowerCase()) && !this._meetsSpellLearningPrerequisites(item));
+    const entry = ({ item, packName }, locked) => ({
+      id: item.uuid, name: item.name, img: item.img, group: packName, accent: packColors[packName][1], locked,
+      subtitle: `${item.system.school ?? ""} · ${safeNumber(item.system.mpCost)} MP`,
+      meta: [item.system.school, `${safeNumber(item.system.mpCost)} MP`, item.system.damageType ?? ""],
+      description: item.system.description ?? "",
+      lockReason: locked ? `${game.i18n.localize("LA.Requirements")}: ${item.system.prerequisites?.summary ?? "—"}` : "",
+      requirements: item.system.prerequisites?.summary ? [{ label: item.system.prerequisites.summary, met: !locked }] : []
+    });
+    const groups = packs.map(([name]) => ({ key: name, label: game.i18n.localize(packColors[name][0]), color: packColors[name][1] }));
+    const picked = await chooseFromGallery({
       title: game.i18n.localize("LA.LearnMagicks"),
-      content: `<form class="la-spell-choice-form"><p>${game.i18n.format("LA.SelectMagicksHint", { count: required })}</p><p class="la-spell-choice-count">${game.i18n.format("LA.SelectedMagicksCount", { selected: 0, count: required })}</p><fieldset>${rows}</fieldset></form>`,
-      buttons: {
-        choose: { label: game.i18n.localize("LA.Choose"), callback: html => {
-          const checked = html.find('input[name="spell"]:checked').map((_, input) => Number(input.value)).get();
-          if (checked.length !== required) {
-            ui.notifications.warn(game.i18n.format("LA.SelectMagicksError", { required, selected: checked.length }));
-            resolve(null);
-          } else resolve(checked.map(index => choices[index]).filter(Boolean));
-        } },
-        cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) }
-      },
-      default: "choose", close: () => resolve(null),
-      render: html => html.find('input[name="spell"]').on("change", event => {
-        if (html.find('input[name="spell"]:checked').length > required) event.currentTarget.checked = false;
-        const current = html.find('input[name="spell"]:checked').length;
-        html.find(".la-spell-choice-count").text(game.i18n.format("LA.SelectedMagicksCount", { selected: current, count: required }));
-      })
-    }).render(true));
-    return selected;
+      hint: game.i18n.format("LA.SelectMagicksHint", { count: required }),
+      count: required, groups, showLockedToggle: true,
+      entries: [...choices.map(choice => entry(choice, false)), ...lockedSpells.map(choice => entry(choice, true))]
+    });
+    return picked ? picked.map(id => choices.find(({ item }) => item.uuid === id)?.item).filter(Boolean) : null;
   }
 
   async _startingTechnickData(names = [], classItem, projectedTrainedSkills = []) {
@@ -1991,7 +1999,7 @@ class LastArcActorSheet extends ActorSheet {
         && entry.flags?.["last-arc-analogue"]?.classItemId === existing.id
         && !classTrees.includes(entry.system.sourceTree ?? entry.system.tree)) : [];
       let talentSelection = null;
-      if (talentLevels.includes(nextLevel) || legacyTreeMismatch) talentSelection = await this._chooseClassTalent({ name: existing.name, system: { ...existing.system, talentTrees: classTrees } });
+      if (talentLevels.includes(nextLevel) || legacyTreeMismatch) talentSelection = await this._chooseClassTalent({ name: existing.name, type: existing.type, img: existing.img, system: { ...existing.system, talentTrees: classTrees } }, { classLevel: nextLevel });
       if ((talentLevels.includes(nextLevel) || legacyTreeMismatch) && classTrees.length && !talentSelection) return false;
       const highArcanaSelections = [];
       if (existing.type === "advanced-class" && ["Archmage", "Summoner"].includes(existing.name)) {
@@ -2039,7 +2047,7 @@ class LastArcActorSheet extends ActorSheet {
       if (trainedSkills === null) return false;
       itemData.system.trainedSkills = trainedSkills;
     }
-    const talentSelection = itemData.system.talentTrees.length ? await this._chooseClassTalent(itemData) : null;
+    const talentSelection = itemData.system.talentTrees.length ? await this._chooseClassTalent(itemData, { classLevel: Math.max(1, safeNumber(itemData.system.classLevel, 1)) }) : null;
     if (itemData.system.talentTrees.length && !talentSelection) return false;
     if (talentSelection) itemData.system.selectedTalentTrees = [talentSelection.tree];
     const awardedTechnicks = [];
@@ -2070,86 +2078,70 @@ class LastArcActorSheet extends ActorSheet {
     return created;
   }
 
-  async _chooseClassTalent(classItem) {
+    /**
+   * Build the talent trees of a class for the tree picker: one panel per tree,
+   * nodes linked by in-tree prerequisites, state derived live from the actor.
+   */
+  async _talentTreeData(classItem) {
     const pack = game.packs.get("last-arc-analogue.talents");
     if (!pack) {
       ui.notifications.error(game.i18n.localize("LA.TalentPackUnavailable"));
       return null;
     }
     const documents = await pack.getDocuments();
-    const ownedNames = new Set(this.actor.items.filter(item => item.type === "talent" && !item.system.repeatable).map(item => item.name));
+    const normalize = value => String(value ?? "").normalize("NFKC").replace(/[’‘]/g, "'").toLowerCase().replace(/&/g, "and").replace(/\s+/g, " ").trim();
+    const ownedNames = new Set(this.actor.items.filter(item => item.type === "talent").map(item => normalize(item.name)));
     const classTalents = item => classItem.type !== "advanced-class" || item.system.className === classItem.name;
     const allTrees = classItem.system.talentTrees?.length ? classItem.system.talentTrees : CLASS_TALENT_TREES[classItem.name] ?? [];
-    const trees = allTrees.filter(tree => documents.some(item => classTalents(item) && item.system.tree === tree
-      && (item.system.repeatable || !ownedNames.has(item.name))
-      && this._meetsTalentPrerequisites(item)));
-    if (!trees.length) {
+    const trees = allTrees.map(tree => {
+      const docs = documents.filter(item => classTalents(item) && item.system.tree === tree);
+      const ids = new Map(docs.map(doc => [normalize(doc.name), doc.id]));
+      const nodes = docs.map(doc => {
+        const requirements = this._talentRequirements(doc);
+        const parents = requirements.filter(req => req.kind === "name" && ids.has(normalize(req.name))).map(req => ids.get(normalize(req.name)));
+        const owned = ownedNames.has(normalize(doc.name));
+        const met = requirements.every(req => req.met);
+        const state = owned && !doc.system.repeatable ? "owned" : met ? "available" : "locked";
+        return {
+          id: doc.id, name: doc.name, img: doc.img, description: doc.system.description ?? "", requirements, parents, state, document: doc,
+          meta: [doc.system.repeatable ? game.i18n.localize("LA.Repeatable") : "", owned && doc.system.repeatable ? game.i18n.localize("LA.AlreadyKnown") : ""]
+        };
+      });
+      return { name: tree, description: TALENT_TREE_DESCRIPTIONS[tree] ?? "", nodes };
+    }).filter(tree => tree.nodes.length);
+    return trees;
+  }
+
+  async _chooseClassTalent(classItem, { classLevel = null } = {}) {
+    const trees = await this._talentTreeData(classItem);
+    if (!trees) return null;
+    if (!trees.some(tree => tree.nodes.some(node => node.state === "available"))) {
       ui.notifications.warn(game.i18n.localize("LA.NoEligibleClassTalents"));
       return null;
     }
-    const tree = await new Promise(resolve => new Dialog({
-      lastArcTheme: true,
-      title: game.i18n.localize("LA.SelectTalentTree"),
-      content: `<form><p>${game.i18n.format("LA.SelectTalentTreeHint", { className: foundry.utils.escapeHTML(classItem.name) })}</p><select name="tree">${trees.map((name, index) => `<option value="${index}">${foundry.utils.escapeHTML(name)}</option>`).join("")}</select></form>`,
-      buttons: {
-        choose: { label: game.i18n.localize("LA.Choose"), callback: html => resolve(trees[Number(html.find("[name=tree]").val())] ?? null) },
-        cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) }
-      },
-      default: "choose", close: () => resolve(null)
-    }).render(true));
-    if (!tree) return null;
-    const talents = documents.filter(item => classTalents(item) && item.system.tree === tree
-      && (item.system.repeatable || !ownedNames.has(item.name))
-      && this._meetsTalentPrerequisites(item));
-    if (!talents.length) {
-      ui.notifications.error(game.i18n.format("LA.NoTalentsForTree", { tree: foundry.utils.escapeHTML(tree) }));
-      return null;
-    }
-    const descriptions = talents.map(item => foundry.utils.escapeHTML(item.system.description ?? ""));
-    const options = talents.map((item, index) => `<option value="${index}" data-description="${descriptions[index]}">${foundry.utils.escapeHTML(item.name)}</option>`).join("");
-    const talent = await new Promise(resolve => new Dialog({
-      lastArcTheme: true,
-      title: game.i18n.format("LA.SelectTalent", { tree: foundry.utils.escapeHTML(tree) }),
-      content: `<form class="la-talent-choice-form"><label>${game.i18n.localize("LA.Talent")}<select name="talent">${options}</select></label><p class="la-talent-preview">${descriptions[0]}</p><p class="la-hint">${game.i18n.localize("LA.TalentPrerequisiteHint")}</p></form>`,
-      buttons: {
-        choose: { label: game.i18n.localize("LA.Choose"), callback: html => resolve(talents[Number(html.find("[name=talent]").val())]?.toObject() ?? null) },
-        cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) }
-      },
-      default: "choose", close: () => resolve(null),
-      render: html => html.find("[name=talent]").on("change", event => html.find(".la-talent-preview").text(event.currentTarget.selectedOptions[0]?.dataset.description ?? ""))
-    }).render(true));
-    return talent ? { tree, talent } : null;
+    const picked = await chooseTalentFromTrees({
+      title: game.i18n.localize("LA.ChooseTalentTitle"),
+      kicker: game.i18n.format("LA.TalentPickKicker", { className: classItem.name }),
+      hint: game.i18n.localize("LA.ChooseTalentHint"),
+      className: classItem.name, classImg: classItem.img, classLevel,
+      trees
+    });
+    if (!picked) return null;
+    const node = trees.flatMap(tree => tree.nodes).find(entry => entry.id === picked.id);
+    return node ? { tree: picked.tree, talent: node.document.toObject() } : null;
   }
 
-  async _chooseHighArcana(priorSelections = []) {
-    const pack = game.packs.get("last-arc-analogue.high-arcana");
-    if (!pack) {
-      ui.notifications.error(game.i18n.localize("LA.HighArcanaPackUnavailable"));
-      return null;
-    }
-    const learned = new Set([
-      ...this.actor.items.filter(item => item.type === "feature" && item.system.category === "High Arcana").map(item => item.name),
-      ...priorSelections
-    ].map(name => String(name).toLowerCase()));
-    const options = (await pack.getDocuments()).filter(item => !learned.has(item.name.toLowerCase()));
-    if (!options.length) {
-      ui.notifications.error(game.i18n.localize("LA.NoHighArcanaChoices"));
-      return null;
-    }
-    const choices = options.map((item, index) => `<option value="${index}">${foundry.utils.escapeHTML(item.name)}</option>`).join("");
-    const descriptions = options.map(item => foundry.utils.escapeHTML(item.system.description ?? ""));
-    const selected = await new Promise(resolve => new Dialog({
-      lastArcTheme: true,
-      title: game.i18n.localize("LA.SelectHighArcana"),
-      content: `<form class="la-talent-choice-form"><p>${game.i18n.localize("LA.SelectHighArcanaHint")}</p><label>${game.i18n.localize("LA.HighArcana")}<select name="highArcana">${choices}</select></label><p class="la-talent-preview">${descriptions[0]}</p></form>`,
-      buttons: {
-        choose: { label: game.i18n.localize("LA.Choose"), callback: html => resolve(options[Number(html.find('[name="highArcana"]').val())] ?? null) },
-        cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) }
-      },
-      default: "choose", close: () => resolve(null),
-      render: html => html.find('[name="highArcana"]').on("change", event => html.find(".la-talent-preview").text(descriptions[Number(event.currentTarget.value)] ?? ""))
-    }).render(true));
-    return selected;
+  /** Read-only view of a class's talent trees, opened from the character sheet. */
+  async _viewTalentTrees(classItem) {
+    const trees = await this._talentTreeData(classItem);
+    if (!trees?.length) return ui.notifications.info(game.i18n.localize("LA.NoTalentTrees"));
+    return chooseTalentFromTrees({
+      title: game.i18n.format("LA.TalentTreesOf", { className: classItem.name }),
+      kicker: game.i18n.localize("LA.TalentTrees"),
+      hint: game.i18n.localize("LA.ViewTalentTreesHint"),
+      className: classItem.name, classImg: classItem.img, classLevel: safeNumber(classItem.system.classLevel) || null,
+      trees, mode: "view"
+    });
   }
 
   async _createHighArcanaItem(source, classItem, classLevel) {
@@ -2165,18 +2157,33 @@ class LastArcActorSheet extends ActorSheet {
     return this.actor.createEmbeddedDocuments("Item", [data]);
   }
 
-  _meetsTalentPrerequisites(item) {
-    const raw = String(item.system.prerequisites ?? "").trim();
-    if (!raw || /^(?:see the rulebook|see page)\b/i.test(raw) || /^none$/i.test(raw)) return true;
-    const normalize = value => value.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+  /** Each prerequisite of a talent as {label, met, kind, name}. */
+  _talentRequirements(item) {
+    const raw = String(item.system?.prerequisites ?? "").trim();
+    if (!raw || /^(?:see the rulebook|see page)\b/i.test(raw) || /^none\.?$/i.test(raw)) return [];
+    const normalize = value => String(value ?? "").normalize("NFKC").replace(/[’‘]/g, "'").toLowerCase().replace(/&/g, "and").replace(/\s+/g, " ").trim();
     const known = new Set(this.actor.items.filter(entry => ["talent", "technick"].includes(entry.type)).flatMap(entry => [entry.name, ...(entry.system.selectedWeaponGroup ? [`Weapon Proficiency (${entry.system.selectedWeaponGroup})`] : []), ...(entry.system.selectedSkill ? [`Skill Focus (${entry.system.selectedSkill})`] : [])]).map(normalize));
-    const trainedSkillNames = { "perform dance": "perform", "perform instrument": "perform", "perform oratory": "perform", "lore arcane": "lore-terrestrial", "lore mystic": "lore-mystic", "lore occult": "lore-occult", "lore terrestrial": "lore-terrestrial" };
-    const parts = raw.replace(/\bTrained in\s+/gi, "trained:").split(/,|\band\b/i).map(value => value.trim()).filter(Boolean);
-    return parts.every(part => {
-      const trained = part.match(/^trained:\s*(.*)$/i);
-      if (trained) return Boolean(this.actor.system.skills[trainedSkillNames[normalize(trained[1].replace(/[()]/g, ""))]]?.trained);
-      return known.has(normalize(part));
+    const skillAliases = { "perform dance": "perform", "perform oratory": "perform", "perform instrument": "perform", "lore arcane": "lore-mystic", "lore mystic": "lore-mystic", "lore occult": "lore-occult", "lore terrestrial": "lore-terrestrial" };
+    const attributeKeys = { str: "str", vit: "vit", agi: "agi", int: "int", mnd: "mnd", chr: "cha", cha: "cha" };
+    return raw.split(",").map(part => part.trim()).filter(Boolean).map(part => {
+      const attribute = part.match(/^(Str|Vit|Agi|Int|Mnd|Chr|Cha)\s+(\d+)\+?$/i);
+      if (attribute) {
+        const key = attributeKeys[attribute[1].toLowerCase()];
+        const minimum = Number(attribute[2]);
+        return { kind: "attribute", label: `${game.i18n.localize(ATTRIBUTE_LABELS[key])} ${minimum}`, met: safeNumber(this.actor.system.attributes[key]?.score, 10) >= minimum };
+      }
+      const trained = part.match(/^Trained in\s+(.+)$/i);
+      if (trained) {
+        const name = normalize(trained[1].replace(/[()]/g, ""));
+        const key = skillAliases[name] ?? (SKILLS[name.replace(/\s+/g, "-")] ? name.replace(/\s+/g, "-") : null);
+        return { kind: "skill", label: part, met: Boolean(key && this.actor.system.skills[key]?.trained) };
+      }
+      return { kind: "name", name: part, label: part, met: known.has(normalize(part)) };
     });
+  }
+
+  _meetsTalentPrerequisites(item) {
+    return this._talentRequirements(item).every(requirement => requirement.met);
   }
 
   async _createTalentItem(itemData, classItem) {
@@ -2257,7 +2264,7 @@ class LastArcActorSheet extends ActorSheet {
     });
   }
 
-  async _chooseClassSkills(itemData, count) {
+    async _chooseClassSkills(itemData, count) {
     const available = [...new Set([...(itemData.system.classSkills ?? []), ...WEAPON_SKILLS])].filter(key => SKILLS[key]);
     const required = Math.min(count, available.length);
     if (!required) return [];
@@ -2265,27 +2272,12 @@ class LastArcActorSheet extends ActorSheet {
       ui.notifications.error(game.i18n.format("LA.NotEnoughClassSkills", { required: count, available: available.length }));
       return null;
     }
-    const options = available.map(key => `<label class="la-skill-choice"><input type="checkbox" name="skills" value="${foundry.utils.escapeHTML(key)}"><span>${game.i18n.localize(SKILL_LABELS[key])}</span></label>`).join("");
-    return new Promise(resolve => new Dialog({
-      lastArcTheme: true,
+    return chooseFromGallery({
       title: game.i18n.localize("LA.SelectTrainedSkills"),
-      content: `<form class="la-skill-choice-form"><p>${game.i18n.format("LA.SelectTrainedSkillsHint", { count: required })}</p><p class="la-skill-choice-count">${game.i18n.format("LA.SelectedSkillsCount", { selected: 0, count: required })}</p><fieldset>${options}</fieldset></form>`,
-      buttons: {
-        choose: { label: game.i18n.localize("LA.Choose"), callback: html => {
-          const values = html.find("input[name=skills]:checked").map((_, input) => input.value).get();
-          if (values.length !== required) {
-            ui.notifications.warn(game.i18n.format("LA.SelectTrainedSkillsError", { required, selected: values.length }));
-            resolve(null);
-          } else resolve(values);
-        } },
-        cancel: { label: game.i18n.localize("LA.Cancel"), callback: () => resolve(null) }
-      },
-      default: "choose", close: () => resolve(null),
-      render: html => html.find("input[name=skills]").on("change", () => {
-        const selected = html.find("input[name=skills]:checked").length;
-        html.find(".la-skill-choice-count").text(game.i18n.format("LA.SelectedSkillsCount", { selected, count: required }));
-      })
-    }).render(true));
+      hint: game.i18n.format("LA.SelectTrainedSkillsHint", { count: required }),
+      count: required, search: false, width: 900, height: 640,
+      entries: available.map(key => ({ id: key, name: game.i18n.localize(SKILL_LABELS[key]), icon: `fas ${SKILL_ICONS[key] ?? "fa-star"}`, subtitle: game.i18n.localize(ATTRIBUTE_LABELS[SKILLS[key]]) }))
+    });
   }
 
   async _chooseItemOption(itemData, kind) {
