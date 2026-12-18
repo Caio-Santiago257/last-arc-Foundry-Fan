@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveItemIcon } from "./item-icons.mjs";
+import { findLastArcIcon, resolveItemIcon } from "./item-icons.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const sourceDir = join(root, "packs-source");
@@ -78,10 +78,10 @@ console.log(`aeons: ${aeonRows.length} actor documents`);
 
 function makeAeonActor(aeon, spells, technicks) {
   const first = aeon.levels[0];
-  const image = "systems/last-arc-analogue/assets/ffxiv-icons/generic/character.webp";
+  const image = findLastArcIcon({ name: aeon.name, system: { aeon: { aeonId: aeon.id } } }, "npc") ?? "systems/last-arc-analogue/assets/ffxiv-icons/generic/character.webp";
   const makeEmbedded = (key, source) => ({
     _id: createHash("sha256").update(`aeons:${aeon.id}:${key}`).digest("hex").slice(0, 16),
-    name: source.name, type: source.type, img: source.img ?? image, system: source.system ?? {}, effects: source.effects ?? [], folder: null, sort: 0, ownership: { default: 0 }, flags: source.flags ?? {}
+    name: source.name, type: source.type, img: resolveItemIcon({ ...source, img: source.img ?? undefined }) ?? image, system: source.system ?? {}, effects: source.effects ?? [], folder: null, sort: 0, ownership: { default: 0 }, flags: source.flags ?? {}
   });
   const items = [makeEmbedded("attack", {
     name: `${aeon.name} Natural Attack`, type: "weapon",

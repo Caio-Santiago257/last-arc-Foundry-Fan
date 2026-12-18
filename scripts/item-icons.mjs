@@ -1,7 +1,98 @@
 import { ASSET_ICON_FILES } from "./asset-icon-index.mjs";
 import { SPELL_ICON_MAP } from "./spell-icon-map.mjs";
+import { LAST_ARC_ICONS } from "./icon-catalog.mjs";
 
 const ROOT = "systems/last-arc-analogue/assets/ffxiv-icons/";
+const ICON_ROOT = "systems/last-arc-analogue/assets/icons/";
+const LEGACY_ROOT = ROOT;
+
+// Last Arc icon set (v1.5.0): one original icon per rule element, stored as
+// assets/icons/<category>/<slug>.webp. Lookup is by the item's name, first in
+// the category that matches its type and then in every other category, so
+// adversary attacks, aeon traits and embedded technicks find their art too.
+const TYPE_CATEGORIES = {
+  class: ["classes", "advanced-classes"], "advanced-class": ["advanced-classes", "classes"], race: ["races"],
+  talent: ["talents", "technicks", "features"], technick: ["technicks", "talents", "features"], spell: ["magick"],
+  performance: ["performances"], "last-resort": ["last-resorts"], relic: ["relics"], weapon: ["weapons"],
+  armor: ["armor"], feature: ["features", "talents", "technicks", "last-resorts"], npc: ["aeons"]
+};
+const ICON_ALIASES = {
+  cursebearer: "curse-bearer", troubadour: "troubador", "scamp-s-nocturne": "scamp-nocturne",
+  "dual-casting-i": "dual-cast-i", "dual-casting-ii": "dual-cast-ii"
+};
+const ROMAN = { 1: "i", 2: "ii", 3: "iii", 4: "iv", 5: "v" };
+// Loose key: spelling (specialisation/specialization), hyphens and 1/I differences.
+const looseKey = slug => slug.replace(/-([1-5])$/, (_m, digit) => `-${ROMAN[digit]}`).replace(/isation/g, "ization").replace(/-/g, "");
+const iconSets = Object.fromEntries(Object.entries(LAST_ARC_ICONS).map(([category, slugs]) => [category, new Set(slugs)]));
+const looseSets = Object.fromEntries(Object.entries(LAST_ARC_ICONS).map(([category, slugs]) => [category, new Map(slugs.map(slug => [looseKey(slug), slug]))]));
+const AEON_BY_NAME = Object.fromEntries((LAST_ARC_ICONS.aeons ?? []).map(slug => [slug.split("-")[0], slug]));
+export function iconSlug(value) {
+  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/['’]/g, "-").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function slugCandidates(name, level) {
+  const raw = String(name ?? "").trim();
+  const parts = [raw];
+  // "Mage: Arcane Acumen", "Alioth: Cyclone" and "Aegis · Aeon" style names.
+  const split = raw.split(/\s*[:·]\s*/);
+  if (split.length > 1) parts.push(split.slice(1).join(" "));
+  // "Weapon Proficiency (Axes)" also falls back to the base Technick.
+  const base = raw.replace(/\s*\(.*\)\s*$/, "");
+  if (base !== raw) parts.push(base, ...(split.length > 1 ? [base.split(/\s*[:·]\s*/).slice(1).join(" ")] : []));
+  const out = [];
+  for (const part of parts) {
+    const slug = iconSlug(part);
+    if (!slug) continue;
+    const variants = [slug, slug.replace(/-s-/g, "s-").replace(/-s$/, "s"), ICON_ALIASES[slug]].filter(Boolean);
+    for (const variant of variants) {
+      if (level) out.push(`${variant}-${level}`);
+      out.push(variant);
+    }
+  }
+  return [...new Set(out)];
+}
+function findInCategory(category, candidates) {
+  const set = iconSets[category];
+  if (!set) return null;
+  for (const slug of candidates) {
+    if (set.has(slug)) return `${ICON_ROOT}${category}/${slug}.webp`;
+    const loose = looseSets[category].get(looseKey(slug));
+    if (loose) return `${ICON_ROOT}${category}/${loose}.webp`;
+    // Level-tagged feature art ("advolution-1") when the item has no level.
+    if (category === "features") {
+      const tagged = [...set].find(entry => entry.replace(/-\d+$/, "") === slug);
+      if (tagged) return `${ICON_ROOT}${category}/${tagged}.webp`;
+    }
+  }
+  return null;
+}
+/** Returns the Last Arc icon for an item, or null when the set has none. */
+export function findLastArcIcon(item = {}, type = item.type) {
+  const name = String(item.name ?? "").trim();
+  if (!name) return null;
+  const aeonId = item.system?.aeon?.aeonId ?? item.system?.automation?.aeonId;
+  if (aeonId && AEON_BY_NAME[aeonId] && (type === "npc" || item.system?.automation?.kind === "aeonRoster")) return `${ICON_ROOT}aeons/${AEON_BY_NAME[aeonId]}.webp`;
+  const candidates = slugCandidates(name, item.system?.classLevel);
+  const preferred = TYPE_CATEGORIES[type] ?? [];
+  for (const category of preferred) {
+    const hit = findInCategory(category, candidates);
+    if (hit) return hit;
+  }
+  if (type === "npc") return null;
+  const others = Object.keys(iconSets).filter(category => !preferred.includes(category) && !["classes", "advanced-classes", "races", "aeons"].includes(category));
+  for (const category of others) {
+    const hit = findInCategory(category, [iconSlug(name)]);
+    if (hit) return hit;
+  }
+  // Aeon traits ("Sirius: Pyroclasm") without their own art use the Aeon's icon.
+  const owner = iconSlug(name.split(/\s*[:·]\s*/)[0]);
+  if (name.includes(":") && AEON_BY_NAME[owner]) return `${ICON_ROOT}aeons/${AEON_BY_NAME[owner]}.webp`;
+  return null;
+}
+/** True when an image path is one the system chose (not art a user set by hand). */
+export function isSystemManagedIcon(path) {
+  return !path || GENERIC_IMAGES.has(path) || path.startsWith("icons/") || path.startsWith(LEGACY_ROOT) || path.startsWith(ICON_ROOT);
+}
 const GENERIC_IMAGES = new Set([
   "icons/svg/item-bag.svg", "icons/svg/mystery-man.svg", "icons/svg/d20-grey.svg",
   "icons/svg/aura.svg", "icons/svg/book.svg", "icons/svg/target.svg", "icons/svg/sword.svg"
@@ -169,9 +260,12 @@ function nearestAsset(text, preferredFolders = []) {
 /** Map rule items to locally bundled, authored artwork; invalid legacy paths fall back safely. */
 export function resolveItemIcon(item = {}, packName = "") {
   const existing = item.img;
-  if (existing?.startsWith("icons/weapons/") || existing?.startsWith("icons/equipment/")) return existing;
-  if (existing && !GENERIC_IMAGES.has(existing) && !existing.startsWith("icons/") && !existing.startsWith("systems/last-arc-analogue/")) return existing;
+  // Art a user picked by hand (uploads, other modules) always wins.
+  if (existing && !isSystemManagedIcon(existing) && !existing.startsWith("systems/last-arc-analogue/")) return existing;
   const type = typeOf(item, packName);
+  const lastArcIcon = findLastArcIcon(item, type);
+  if (lastArcIcon) return lastArcIcon;
+  if (existing?.startsWith("icons/weapons/") || existing?.startsWith("icons/equipment/")) return existing;
   const name = String(item.name ?? "").trim();
   if (["class", "advanced-class", "talent", "last-resort", "feature"].includes(type) && HOMEBREW_ICONS[name.toLowerCase()]) return asset(HOMEBREW_ICONS[name.toLowerCase()]);
   const text = textOf(item, packName);

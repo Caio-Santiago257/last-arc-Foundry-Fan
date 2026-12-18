@@ -4,6 +4,7 @@ import { rollPerformance } from "./performances.mjs";
 import { promptLastResort, studyLastResortRelic, useLastResort } from "./last-resorts.mjs";
 import { DAMAGE_TYPES, postDamageRoll, registerDamageChatControls } from "./damage-chat.mjs";
 import { resolveItemIcon } from "./item-icons.mjs";
+import { registerIconMigration } from "./icon-migration.mjs";
 import { heroPointRestUpdate, prepareHeroPoints, promptSpendHeroPoint, registerHeroPoints } from "./hero-points.mjs";
 import { RULE_STATUS_EFFECTS, actionBlockReason, actorHasStatus, breakConfusionOnAllyAttack, createRuleStatus, registerRuleStatusEffects, statusAttackPenalty, statusDefencePenalty, statusHealingCap, statusManaCap, statusRollFormula, statusSkillPenalty, wakeFromDamage } from "./status-effects.mjs";
 
@@ -540,6 +541,7 @@ Hooks.once("init", () => {
   Hooks.on("renderDialogV2", themeDialog);
   registerHeroPoints();
   registerAnimations();
+  registerIconMigration();
   // Game paused banner: Last Arc emblem instead of Foundry's spinning clockwork.
   const themePause = (_app, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];
@@ -2214,7 +2216,7 @@ class LastArcActorSheet extends ActorSheet {
       rows.push({
         name: `${classItem.name}: ${feature.name}`,
         type: "feature",
-        img: resolveItemIcon({ name: feature.name, type: "feature", system: { sourceClass: classItem.name, className: classItem.name, description } }),
+        img: resolveItemIcon({ name: feature.name, type: "feature", system: { sourceClass: classItem.name, className: classItem.name, classLevel: feature.level, description } }),
         system: { category: "Class Feature", sourceClass: classItem.name, classLevel: feature.level, description, automation: feature.automation ?? {} },
         flags: { "last-arc-analogue": { classItemId: classItem.id, featureKey: key, advancedClassFeature: true } }
       });

@@ -534,6 +534,7 @@
     "SummonAeon": "Invocar Aeon",
     "AeonRosterDescription": "Companheiro vinculado. Nível atual da classe Summoner: {level}. A invocação custa {cost} MP e dura 5 + modificador de Mind turnos.",
     "AeonAdded": "{name} foi adicionado à lista de Aeons do Summoner.",
+    "IconsMigrated": "Ícones de Last Arc atualizados em {count} itens e Aeons.",
     "AeonCreateFailed": "Não foi possível criar o ator do Aeon. Verifique as permissões de criação de Atores e o console do navegador.",
     "AeonActorMissing": "Não foi possível encontrar este ator Aeon. Adicione-o novamente pela feature Summon Aeon.",
     "SummonerClassRequired": "Este personagem precisa da classe avançada Summoner para invocar um Aeon.",

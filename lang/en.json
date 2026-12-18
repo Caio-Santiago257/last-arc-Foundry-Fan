@@ -534,6 +534,7 @@
     "SummonAeon": "Summon Aeon",
     "AeonRosterDescription": "Linked companion. Current Summoner class level: {level}. Summoning costs {cost} MP and lasts 5 + Mind modifier turns.",
     "AeonAdded": "{name} has been added to the Summoner's Aeon roster.",
+    "IconsMigrated": "Last Arc icons updated on {count} items and Aeons.",
     "AeonCreateFailed": "Could not create the Aeon actor. Check Actor creation permissions and the browser console.",
     "AeonActorMissing": "This Aeon actor could not be found. Add it to the roster again from the Summon Aeon feature.",
     "SummonerClassRequired": "This character must have the Summoner advanced class to summon an Aeon.",
