@@ -191,6 +191,7 @@
 
 /* attribute crystals */
 .last-arc.window-app form.la-sheet.la-jrpg .la-attribute-strip { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) 34px; gap: 8px; }
+.last-arc.window-app form.la-sheet.la-jrpg .la-attribute-strip:not(:has(.la-attr-roll)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .last-arc.window-app form.la-sheet.la-jrpg .la-attr-roll {
   display: grid; place-items: center; align-content: center; gap: 4px; width: 34px; height: 100%; padding: 0; margin: 0;
   color: var(--jr-gold); background: linear-gradient(180deg, rgba(231, 201, 127, .16), rgba(14, 16, 42, .9)); border: 1px solid rgba(231, 201, 127, .45); border-radius: 0;

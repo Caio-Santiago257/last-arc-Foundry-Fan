@@ -33,7 +33,7 @@
         <input class="la-attr-score" type="number" name="system.attributes.{{attribute.key}}.score" value="{{attribute.score}}" aria-label="{{localize attribute.label}}">
       </div>
       {{/each}}
-      <button type="button" class="roll-attributes la-attr-roll" data-tooltip="{{localize 'LA.RollAttributes'}}" aria-label="{{localize 'LA.RollAttributes'}}"><i class="fas fa-dice" aria-hidden="true"></i><span>2d6</span></button>
+      {{#if canRollAttributes}}<button type="button" class="roll-attributes la-attr-roll" data-tooltip="{{localize 'LA.RollAttributes'}}" aria-label="{{localize 'LA.RollAttributes'}}"><i class="fas fa-dice" aria-hidden="true"></i><span>2d6</span></button>{{/if}}
     </div>
   </header>
 
@@ -80,7 +80,7 @@
       <div class="tab" data-group="primary" data-tab="overview">
         <div class="la-overview-grid">
           <section class="la-panel la-attribute-panel">
-            <div class="la-section-heading"><h2>{{localize "LA.Attributes"}}</h2><button type="button" class="roll-attributes la-add"><i class="fas fa-dice" aria-hidden="true"></i> {{localize "LA.RollAttributes"}}</button></div>
+            <div class="la-section-heading"><h2>{{localize "LA.Attributes"}}</h2>{{#if canRollAttributes}}<button type="button" class="roll-attributes la-add"><i class="fas fa-dice" aria-hidden="true"></i> {{localize "LA.RollAttributes"}}</button>{{/if}}</div>
             {{#each attributeList as |attribute|}}
             <div class="la-attr-line la-attr-{{attribute.key}}"><button type="button" class="rollable la-die" data-roll="attribute" data-key="{{attribute.key}}" title="{{localize 'LA.RollAttribute'}}"><i class="fas fa-dice-d20" aria-hidden="true"></i></button><span>{{localize attribute.label}}</span><b class="la-attribute-score">{{attribute.score}}</b><strong class="la-mod">{{numberFormat attribute.modifier sign=true}}</strong></div>
             {{/each}}

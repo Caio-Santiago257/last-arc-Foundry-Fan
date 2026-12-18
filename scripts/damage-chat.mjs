@@ -13,7 +13,12 @@ export const DAMAGE_TYPES = [
   { value: "unaspected", label: "LA.DamageUnaspected" }
 ];
 
-export async function postDamageRoll(roll, {
+/**
+ * Builds the chat flag that drives the "Apply damage" button. Shared by
+ * standalone damage messages and by the spell card, which writes it onto the
+ * same message once its damage is rolled.
+ */
+export function buildDamageApplication(roll, {
   speaker,
   flavor = "",
   amount = roll.total,
@@ -47,31 +52,36 @@ export async function postDamageRoll(roll, {
       aeonEntity: document.getFlag?.(SYSTEM_ID, "aeonEntity") ?? ""
     }];
   })).values()];
-  return roll.toMessage({
-    speaker,
+  return {
     flavor: toadPenalty ? `${flavor}<br><small>${game.i18n.localize("LA.StatusToadDamagePenalty")}</small>` : flavor,
-    flags: {
-      [SYSTEM_ID]: {
-        damageApplication: {
-          amount: Math.max(0, Math.floor(Number(amount) || 0) - toadPenalty),
-          type: String(type || "unaspected").toLowerCase(),
-          bypassDR: Boolean(bypassDR),
-          damageFormula: String(roll.formula ?? ""),
-          flavor: String(flavor ?? "").replace(/<[^>]*>/g, " ").slice(0, 200),
-          baseRollTotal: Math.max(0, Number(roll.total) || 0),
-          resource: resource === "mp" ? "mp" : "hp",
-          source,
-          targets,
-          targetAmounts: targetAmounts.map(entry => ({
-            tokenUuid: String(entry.tokenUuid ?? ""),
-            actorUuid: String(entry.actorUuid ?? ""),
-            amount: Math.max(0, Math.floor(Number(entry.amount) || 0) - toadPenalty)
-          })),
-          onApply,
-          applied: false
-        }
-      }
+    toadPenalty,
+    payload: {
+      amount: Math.max(0, Math.floor(Number(amount) || 0) - toadPenalty),
+      type: String(type || "unaspected").toLowerCase(),
+      bypassDR: Boolean(bypassDR),
+      damageFormula: String(roll.formula ?? ""),
+      flavor: String(flavor ?? "").replace(/<[^>]*>/g, " ").slice(0, 200),
+      baseRollTotal: Math.max(0, Number(roll.total) || 0),
+      resource: resource === "mp" ? "mp" : "hp",
+      source,
+      targets,
+      targetAmounts: targetAmounts.map(entry => ({
+        tokenUuid: String(entry.tokenUuid ?? ""),
+        actorUuid: String(entry.actorUuid ?? ""),
+        amount: Math.max(0, Math.floor(Number(entry.amount) || 0) - toadPenalty)
+      })),
+      onApply,
+      applied: false
     }
+  };
+}
+
+export async function postDamageRoll(roll, options = {}) {
+  const { flavor, payload } = buildDamageApplication(roll, options);
+  return roll.toMessage({
+    speaker: options.speaker,
+    flavor,
+    flags: { [SYSTEM_ID]: { damageApplication: payload } }
   });
 }
 
@@ -232,11 +242,14 @@ export function registerDamageChatControls() {
     const root = html instanceof HTMLElement ? $(html) : html;
     const content = root.find(".message-content");
     if (!content.length || content.find(".la-damage-chat-controls").length) return;
+    // A spell card hosts the controls right under its damage roll and already
+    // shows the caster, so it skips the author strip.
+    const spellSlot = content.find(".la-spell-damage-slot");
     const source = payload.source ?? { name: message.speaker?.alias ?? "", img: message.speaker?.avatar ?? "icons/svg/mystery-man.svg" };
     const author = $(`<div class="la-chat-roll-author"><img alt=""><strong></strong></div>`);
     author.find("img").attr("src", source.img || "icons/svg/mystery-man.svg").attr("alt", source.name || "");
     author.find("strong").text(source.name || "");
-    content.prepend(author);
+    if (!spellSlot.length) content.prepend(author);
 
     const controls = $(`<section class="la-damage-chat-controls"><div class="la-chat-target-heading"></div><div class="la-chat-target-list"></div><button type="button" class="la-chat-apply-damage"><i class="fas fa-heartbeat" aria-hidden="true"></i><span></span></button></section>`);
     const targetList = controls.find(".la-chat-target-list");
@@ -259,7 +272,7 @@ export function registerDamageChatControls() {
     button.attr("title", `${game.i18n.localize("LA.ApplyDamage")} (${payload.amount}${payload.resource === "mp" ? " MP" : " HP"})`);
     button.find("span").text(`${game.i18n.localize("LA.ApplyDamage")} · ${payload.amount}${payload.resource === "mp" ? " MP" : " HP"}`);
     button.on("click", event => { event.preventDefault(); onChatApply(message, button).catch(async error => { console.error("Last Arc | Chat damage application failed", error); ui.notifications.error(game.i18n.localize("LA.ChatDamageApplyFailed")); const pending = message.getFlag(SYSTEM_ID, "damageApplication"); if (pending?.processing) await message.setFlag(SYSTEM_ID, "damageApplication", { ...pending, processing: false }); button.prop("disabled", false); }); });
-    content.append(controls);
+    (spellSlot.length ? spellSlot : content).append(controls);
   });
 
   Hooks.once("ready", () => {

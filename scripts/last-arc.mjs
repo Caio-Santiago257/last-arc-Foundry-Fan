@@ -1,4 +1,4 @@
-import { rollSpell } from "./spells.mjs";
+import { registerSpellChatControls, rollSpell } from "./spells.mjs";
 import { playWeaponAnimation, registerAnimations } from "./animations.mjs";
 import { rollPerformance } from "./performances.mjs";
 import { promptLastResort, studyLastResortRelic, useLastResort } from "./last-resorts.mjs";
@@ -562,6 +562,7 @@ Hooks.once("init", () => {
   Hooks.on("renderChatMessage", bindItemCard);
   Hooks.on("renderChatMessageHTML", bindItemCard);
   registerDamageChatControls();
+  registerSpellChatControls();
   registerRuleStatusEffects();
   Hooks.on("renderChatMessage", (_message, html) => applyImageFallbacks(html));
   Hooks.on("renderChatMessage", (message, html) => applyRollAuthor(message, html));
@@ -1270,6 +1271,12 @@ class LastArcActorSheet extends ActorSheet {
     context.showTripleCrit = this.actor.system.combat.rangedCriticalMultiplier > 2;
     context.hasWeaponProficiencies = Boolean(this.actor.system.combat.weaponProficiencies?.length);
     context.mancerAvailable = context.isCharacter && !context.isAeon && this.isEditable && canUseMancer(this.actor);
+    // The 2d6 attribute generator only belongs to a sheet that is still being
+    // created: once the character has a class (or already rolled its
+    // attributes) the button is hidden so it cannot be clicked by accident.
+    context.canRollAttributes = this.isEditable && !context.isAeon
+      && !this.actor.items.some(item => ["class", "advanced-class"].includes(item.type))
+      && !this.actor.getFlag("last-arc-analogue", "attributesRolled");
     context.weaponProficiencyList = (this.actor.system.combat.weaponProficiencies ?? []).map(group => game.i18n.localize(`LA.WeaponGroup.${group}`));
     return context;
   }
@@ -1336,13 +1343,18 @@ class LastArcActorSheet extends ActorSheet {
     const ownedClassNames = new Set(classes.filter(item => item.type === "class").map(item => item.name));
     const advancedPack = game.packs.get("last-arc-analogue.advanced-classes");
     const baseAvailable = classPack ? (await classPack.getDocuments()).filter(item => !ownedClassNames.has(item.name)) : [];
-    const advancedAvailable = nextLevel >= 8 && advancedPack ? (await advancedPack.getDocuments()).filter(item =>
+    // From the first level an advanced class can be taken, every advanced class
+    // is shown: the ones whose requirements are not met yet appear locked, with
+    // the list of what is still missing.
+    const advancedCandidates = nextLevel >= 8 && advancedPack ? (await advancedPack.getDocuments()).filter(item =>
       !this.actor.items.some(owned => owned.type === "advanced-class" && owned.name === item.name)
-      && this._meetsAdvancedClassPrerequisites(item, nextLevel)
+      && nextLevel >= safeNumber(item.system.minimumCharacterLevel, 7) + 1
     ) : [];
+    const advancedAvailable = advancedCandidates.filter(item => this._meetsAdvancedClassPrerequisites(item, nextLevel));
+    const advancedLocked = advancedCandidates.filter(item => !advancedAvailable.includes(item));
     const availableClasses = [...baseAvailable, ...advancedAvailable];
     const classChoices = [...classes.map(item => ({ item, isNew: false })), ...availableClasses.map(item => ({ item, isNew: true }))];
-    const selectedClass = classChoices.length === 1 ? classChoices[0] : await this._chooseLevelClass(classes, availableClasses);
+    const selectedClass = classChoices.length === 1 && !advancedLocked.length ? classChoices[0] : await this._chooseLevelClass(classes, availableClasses, advancedLocked, nextLevel);
     if (!selectedClass) return;
 
     let attributeIncreases = null;
@@ -1395,26 +1407,46 @@ class LastArcActorSheet extends ActorSheet {
   }
 
   _meetsAdvancedClassPrerequisites(item, characterLevel = safeNumber(this.actor.system.details.level, 1)) {
+    return this._advancedClassRequirements(item, characterLevel).every(requirement => requirement.met);
+  }
+
+  /**
+   * Itemised advanced-class requirements, each {label, met}, so the level-up
+   * window can show a locked class together with what is still missing.
+   */
+  _advancedClassRequirements(item, characterLevel = safeNumber(this.actor.system.details.level, 1)) {
     const requirements = item.system ?? {};
-    if (characterLevel < safeNumber(requirements.minimumCharacterLevel, 7) + 1) return false;
-    if ((requirements.trainedSkills ?? []).some(key => !this.actor.system.skills[key]?.trained)) return false;
+    const L = key => game.i18n.localize(key);
+    const F = (key, data) => game.i18n.format(key, data);
+    const list = [];
+    const minimumLevel = safeNumber(requirements.minimumCharacterLevel, 7) + 1;
+    list.push({ label: F("LA.AdvReqLevel", { level: minimumLevel, current: characterLevel }), met: characterLevel >= minimumLevel });
+    for (const key of requirements.trainedSkills ?? []) {
+      list.push({ label: F("LA.AdvReqTrained", { skill: L(SKILL_LABELS[key] ?? key) }), met: Boolean(this.actor.system.skills[key]?.trained) });
+    }
     const known = values => new Set(values.map(value => String(value).normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim()));
     const techItems = this.actor.items.filter(entry => entry.type === "technick");
     const technicks = known(techItems.flatMap(entry => [entry.name, ...(entry.system.selectedWeaponGroup ? [`Weapon Proficiency (${entry.system.selectedWeaponGroup})`] : []), ...(entry.system.selectedSkill ? [`Skill Focus (${entry.system.selectedSkill})`] : [])]));
-    if ((requirements.requiredTechnickGroups ?? []).some(group => !group.some(name => technicks.has(name.toLowerCase())))) return false;
+    for (const group of requirements.requiredTechnickGroups ?? []) {
+      list.push({ label: F("LA.AdvReqTechnick", { names: group.join(L("LA.AdvReqOr")) }), met: group.some(name => technicks.has(name.toLowerCase())) });
+    }
     const talents = this.actor.items.filter(entry => entry.type === "talent");
     const talentNames = known(talents.map(entry => entry.name));
     const usedTalents = new Set();
     for (const rule of requirements.requiredTalentGroups ?? []) {
       const candidates = talents.filter(talent => !usedTalents.has(talent.id) && (rule.trees?.includes(talent.system.tree) || rule.names?.some(name => talentNames.has(name.toLowerCase()) && name.toLowerCase() === talent.name.toLowerCase())));
       const needed = safeNumber(rule.count, 1);
-      if (candidates.length < needed) return false;
+      const met = candidates.length >= needed;
       for (const talent of candidates.slice(0, needed)) usedTalents.add(talent.id);
+      const label = rule.trees?.length
+        ? F("LA.AdvReqTalentTrees", { count: needed, trees: rule.trees.join(L("LA.AdvReqOr")), have: Math.min(candidates.length, needed) })
+        : F("LA.AdvReqTalentNames", { names: (rule.names ?? []).join(L("LA.AdvReqOr")) });
+      list.push({ label, met });
     }
-    return true;
+    return list;
   }
 
-    async _chooseLevelClass(classes, availableClasses) {
+    async _chooseLevelClass(classes, availableClasses, lockedClasses = [], characterLevel = safeNumber(this.actor.system.details.level, 1) + 1) {
     const plain = value => String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     const blurb = item => {
       const text = plain(item.system.description);
@@ -1438,9 +1470,20 @@ class LastArcActorSheet extends ActorSheet {
         subtitle: game.i18n.localize("LA.NewClassLevelOne"),
         badge: game.i18n.localize(item.type === "advanced-class" ? "LA.AdvancedClassBadge" : "LA.NewClassBadge"),
         group: item.type === "advanced-class" ? "advanced" : "new", stats: stats(item), blurb: blurb(item), description: plain(item.system.description),
-        meta: item.type === "advanced-class" && item.system.prerequisiteSummary ? [item.system.prerequisiteSummary] : [],
+        requirements: item.type === "advanced-class" ? this._advancedClassRequirements(item, characterLevel) : [],
         accent: item.type === "advanced-class" ? "#e7c97f" : "#3fe0b5"
-      }))
+      })),
+      ...lockedClasses.map((item, index) => {
+        const requirements = this._advancedClassRequirements(item, characterLevel);
+        const missing = requirements.filter(requirement => !requirement.met).length;
+        return {
+          id: `locked-${index}`, name: item.name, img: item.img,
+          subtitle: game.i18n.format("LA.AdvReqMissing", { count: missing }),
+          badge: game.i18n.localize("LA.AdvancedClassBadge"),
+          group: "advanced", stats: stats(item), blurb: blurb(item), description: plain(item.system.description),
+          locked: true, requirements, accent: "#8a7f9e"
+        };
+      })
     ];
     const groups = [{ key: "owned", label: game.i18n.localize("LA.ClassGroupOwned") }, { key: "new", label: game.i18n.localize("LA.ClassGroupNew") }, { key: "advanced", label: game.i18n.localize("LA.ClassGroupAdvanced") }]
       .filter(group => entries.some(entry => entry.group === group.key));
@@ -2574,6 +2617,7 @@ class LastArcActorSheet extends ActorSheet {
     if (!assignment) return;
     const update = {};
     ATTRIBUTES.forEach((key, index) => { update[`system.attributes.${key}.score`] = values[assignment[index]]; });
+    update["flags.last-arc-analogue.attributesRolled"] = true;
     await this.actor.update(update);
     const summary = ATTRIBUTES.map((key, index) => `<li>${foundry.utils.escapeHTML(game.i18n.localize(ATTRIBUTE_LABELS[key]))}: <strong>${values[assignment[index]]}</strong></li>`).join("");
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), content: `<p><strong>${game.i18n.localize("LA.AttributeAssignments")}</strong></p><ul>${summary}</ul>` });

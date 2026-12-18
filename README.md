@@ -2,7 +2,13 @@
 
 Unofficial Foundry VTT system framework for Last Arc: Tactics Analogue. This release provides structured race, class, Technick, Performance, Magick, and advanced-class talent records with automation for character calculations and supported effects. The repository includes the system's structured rule data and user-provided FFXIV-inspired icon assets in `assets/ffxiv-icons/`.
 
-**Current stable release: 1.7.1** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+**Current stable release: 1.8.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+
+## Version 1.8.0
+
+- Spells now post **one chat card**: a short description, a single Spellcraft roll shown green (success, deeper green the further it beats the DC) or red (failure), the DC reached with the full DC ladder, and a **Roll damage** button that rolls the damage of the tier reached. The damage roll appears on the same card with the **Apply damage** button. The animation still plays on the Spellcraft roll.
+- The 2d6 attribute roll button disappears once the character has a class or has rolled attributes.
+- Level up: from the first level an advanced class can be taken, every advanced class is listed; the ones not yet unlocked show which requirements are met and which are still missing.
 
 ## Version 1.7.1
 

@@ -1,5 +1,5 @@
 import { playSpellAnimation } from "./animations.mjs";
-import { postDamageRoll } from "./damage-chat.mjs";
+import { buildDamageApplication, postDamageRoll } from "./damage-chat.mjs";
 import { resolveItemIcon } from "./item-icons.mjs";
 import { canonicalRuleStatus, createRuleStatus, statusRollFormula } from "./status-effects.mjs";
 
@@ -27,6 +27,14 @@ function spellDamageFormula(formula, caster, intensified = false, damageType = "
   const improved = affinityBoosted ? base.replace(/d6\b/gi, "d8") : base;
   if (!intensified) return improved;
   return improved.replace(/(\d*)d(\d+)/gi, (_match, count, faces) => `${Math.max(1, number(count, 1)) * 2}d${faces}`);
+}
+
+function damageTypeLabel(type) {
+  const parts = String(type || "unaspected").split(/\s*,\s*|\s+or\s+/i).filter(Boolean);
+  return parts.map(part => {
+    const key = `LA.Damage${part.trim().toLowerCase().replace(/^./, c => c.toUpperCase())}`;
+    return game.i18n.has?.(key) ? game.i18n.localize(key) : part;
+  }).join(" / ");
 }
 
 function hasDamage(spell) {
@@ -554,43 +562,22 @@ async function applySpellEffect(effect, target, caster, spell, checkTotal, resul
     if (hasFailure && !effect.halfOnFailure) return;
     const baseFormula = spellDamageFormula(effect.formula, caster, highArcana === "intensifiedSpell", effect.damageType, spell.system.school);
     const formula = damageBonus ? `(${baseFormula}) + ${damageBonus}` : baseFormula;
-    let damageRoll = damageRollCache?.get(effect);
-    if (!damageRoll) {
-      damageRoll = await (new Roll(formula, { ...caster.getRollData(), level: caster.system.details.level })).evaluate();
-      damageRollCache?.set(effect, damageRoll);
-    }
+    // Damage is no longer rolled here: the spell card offers a "Roll damage"
+    // button. Each target keeps the fraction of the roll it will take.
     const areaSpell = Boolean(spell.system.automation?.areaEffect) || Boolean(spellAreaTemplateSpec(spell));
     const fomalhautAreaHit = target.system.aeon?.aeonId === "fomalhaut" && areaSpell;
     const adjacentDamageMultiplier = areaSecondary && /adjacent creatures/i.test(String(spell.system.specialRules ?? "")) ? 0.5 : 1;
     const areaRiderMultiplier = adjacentRider ? 0.5 : adjacentDamageMultiplier;
-    const amount = Math.max(0, Math.floor((fomalhautAreaHit ? (hasFailure ? 0 : damageRoll.total / 2) : hasFailure && effect.halfOnFailure ? damageRoll.total / 2 : damageRoll.total) * areaRiderMultiplier));
-    if (damageApplications) {
-      let application = damageApplications.get(effect);
-      if (!application) {
-        application = {
-          roll: damageRoll,
-          formula,
-          type: effect.damageType ?? "unaspected",
-          bypassDR: Boolean(effect.bypassDR),
-          onApply: damageRider?.(effect) ?? null,
-          targets: []
-        };
-        damageApplications.set(effect, application);
-      }
-      application.targets.push({ token: targetToken, actor: target, amount });
-    } else {
-      await postDamageRoll(damageRoll, {
-        speaker: ChatMessage.getSpeaker({ actor: caster }),
-        flavor: `${escapeHTML(spell.name)} — ${escapeHTML(target.name)} (${escapeHTML(formula)})`,
-        amount,
-        type: effect.damageType ?? "unaspected",
-        bypassDR: Boolean(effect.bypassDR),
-        targetTokens: [targetToken].filter(Boolean),
-        targetAmounts: [{ tokenUuid: targetToken?.document?.uuid ?? "", actorUuid: target.uuid, amount }],
-        onApply: damageRider?.(effect) ?? null
-      });
+    const baseMultiplier = fomalhautAreaHit ? (hasFailure ? 0 : 0.5) : hasFailure && effect.halfOnFailure ? 0.5 : 1;
+    const multiplier = baseMultiplier * areaRiderMultiplier;
+    let application = damageApplications?.get(effect);
+    if (damageApplications && !application) {
+      application = { effect, formula, type: effect.damageType ?? "unaspected", bypassDR: Boolean(effect.bypassDR), onApply: damageRider?.(effect) ?? null, targets: [] };
+      damageApplications.set(effect, application);
     }
-    results.push(`${target.name}: ${amount} ${effect.damageType ?? "damage"} (${game.i18n.localize("LA.DamageAwaitingApplication")})${hasFailure ? ` (${game.i18n.localize("LA.SpellDefenceMiss")})` : ""}`);
+    application?.targets.push({ token: targetToken, actor: target, multiplier });
+    const share = multiplier === 1 ? "" : multiplier === 0 ? " ×0" : multiplier === 0.25 ? " ×¼" : " ×½";
+    results.push(`${target.name}: ${game.i18n.format("LA.SpellDamagePending", { type: damageTypeLabel(effect.damageType) })}${share}${hasFailure ? ` (${game.i18n.localize("LA.SpellDefenceMiss")})` : ""}`);
   } else if (effect.type === "heal") {
     const formula = String(effect.formula).replaceAll("@level", String(number(caster.system.details.level)));
     const healingRoll = await (new Roll(formula, caster.getRollData())).evaluate();
@@ -717,17 +704,16 @@ async function showSpellCard(item, actor = null) {
     }
   }
 
-  await spellDescriptionCard(item, actor, mpCost, targetText, description, special);
   await actor.update({ "system.resources.mp.value": number(actor.system.resources.mp.value) - mpCost });
-  if (actor.system.aeon?.aeonId === "fomalhaut") {
-    const nextResistance = effects.find(effect => effect.type === "damage" && ["cold", "dark", "electric", "fire", "holy"].includes(String(effect.damageType).toLowerCase()))?.damageType ?? "";
-    await actor.update({ "system.aeon.dragonphaseResistance": nextResistance });
-  }
   const bonus = number(actor.system.skills?.spellcraft?.total);
   const roll = await (new Roll(statusRollFormula(actor, `1d20 + (${bonus + defensivePenalty - amplificationPenalty})`), actor.getRollData())).evaluate();
   const checkTotal = roll.total;
   if (areaSpec) targets = spellAreaTargets(areaCandidates, areaSpec, actor, checkTotal);
   const { tier, effects } = effectsForTier(system.automation, roll.total);
+  if (actor.system.aeon?.aeonId === "fomalhaut") {
+    const nextResistance = effects.find(effect => effect.type === "damage" && ["cold", "dark", "electric", "fire", "holy"].includes(String(effect.damageType).toLowerCase()))?.damageType ?? "";
+    await actor.update({ "system.aeon.dragonphaseResistance": nextResistance });
+  }
   const minimumDC = number(system.automation.minimumDC);
   const castSucceeded = roll.total >= minimumDC;
   const results = [];
@@ -764,68 +750,72 @@ async function showSpellCard(item, actor = null) {
       ...(mpPerDamage ? { restoreMPActorUuid: actor.uuid, mpPerDamage } : {})
     };
   };
-  const damageRollCache = new Map();
-  const damageApplications = areaSpec || targets.some(target => target.areaSecondary) ? new Map() : null;
+  const damageApplications = new Map();
 
-  await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${game.i18n.localize("LA.SpellcraftCheck")}: ${escapeHTML(item.name)} (${escapeHTML(system.school)})` });
   if (areaGeometry && areaSpec?.radiusProgression?.length && areaGeometry.type === "circle") {
     // Growing areas (Blizzard, Quake...) animate at the radius the check reached.
     const reached = areaSpec.radiusProgression.filter(entry => checkTotal >= entry.dc).at(-1) ?? areaSpec.radiusProgression[0];
     areaGeometry.distance = reached.distance * (number(canvas.dimensions?.distancePixels) || number(canvas.grid?.size) || 100);
   }
-  playSpellAnimation(item, actor, { targets, area: areaGeometry, success: castSucceeded }).catch(error => console.warn("Last Arc | Spell animation failed", error));
-  if (defenceResults.length) {
-    const comparisons = defenceResults.map(result => `<li>${escapeHTML(result)}</li>`).join("");
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p><b>${game.i18n.localize("LA.SpellDefenceResults")}:</b></p><ul>${comparisons}</ul>` });
-  }
   if (castSucceeded && effects.length) {
     if (targets.length) {
       for (const { actor: target, token, areaSecondary = false } of targets) {
         const addle = target.effects.find(active => active.getFlag("last-arc-analogue", "addleEffect")?.casterActorId === actor.id);
-        for (const effect of effects) await applySpellEffect(effect, target, actor, item, checkTotal + (addle ? 5 : 0), results, amplificationPenalty * 2, selectedHighArcana, token, getDamageRider, { areaSecondary, damageRollCache, damageApplications, loggedDefenceChecks, defenceResults });
+        for (const effect of effects) await applySpellEffect(effect, target, actor, item, checkTotal + (addle ? 5 : 0), results, amplificationPenalty * 2, selectedHighArcana, token, getDamageRider, { areaSecondary, damageApplications, loggedDefenceChecks, defenceResults });
         if (addle && target.effects.has(addle.id)) await target.deleteEmbeddedDocuments("ActiveEffect", [addle.id]);
       }
-      for (const application of damageApplications?.values() ?? []) {
-        const targetTokens = application.targets.map(entry => entry.token).filter(Boolean);
-        const targetAmounts = application.targets.map(({ token, actor: target, amount }) => ({
-          tokenUuid: token?.document?.uuid ?? token?.uuid ?? "",
-          actorUuid: target.uuid,
-          amount
-        }));
-        await postDamageRoll(application.roll, {
-          speaker: ChatMessage.getSpeaker({ actor }),
-          flavor: `${escapeHTML(item.name)} — ${targetTokens.length} target(s) (${escapeHTML(application.formula)})`,
-          amount: application.roll.total,
-          type: application.type,
-          bypassDR: application.bypassDR,
-          targetTokens,
-          targetAmounts,
-          onApply: application.onApply
-        });
-      }
     } else {
-      // A spell can be rolled before choosing a token. Damage is still rolled
-      // from the Spellcraft tier, while target defence and damage reduction
-      // remain unapplied until the GM has a target to resolve against.
+      // A spell can be cast before choosing a token. Damage is still rolled from
+      // the Spellcraft tier; the GM then selects the token and applies it.
       for (const effect of effects.filter(entry => entry.type === "damage")) {
-        const baseFormula = spellDamageFormula(effect.formula, actor, intensifiedSpell);
+        const baseFormula = spellDamageFormula(effect.formula, actor, intensifiedSpell, effect.damageType, system.school);
         const formula = amplificationPenalty ? `(${baseFormula}) + ${amplificationPenalty * 2}` : baseFormula;
-        const damageRoll = await (new Roll(formula, { ...actor.getRollData(), level: actor.system.details.level })).evaluate();
-        results.push(`${item.name}: ${formula} = ${damageRoll.total} ${game.i18n.localize("LA.DamageRolledUnapplied")}`);
-        await postDamageRoll(damageRoll, { speaker: ChatMessage.getSpeaker({ actor }), flavor: `${escapeHTML(item.name)} — ${game.i18n.localize("LA.DamageRolledUnapplied")}`, type: effect.damageType ?? "unaspected", onApply: getDamageRider(effect) });
+        damageApplications.set(effect, { effect, formula, type: effect.damageType ?? "unaspected", bypassDR: Boolean(effect.bypassDR), onApply: getDamageRider(effect), targets: [] });
       }
     }
   }
-  const tierLabel = tier ? `${game.i18n.localize("LA.SpellThreshold")}: ${tier.dc}` : castSucceeded ? game.i18n.localize("LA.SpellNoTier") : `${game.i18n.localize("LA.SpellFailed")}: ${minimumDC}+`;
+
+  // ── One chat card: description, Spellcraft result, tiers, roll-damage button ──
+  const tiers = [...(system.automation.tiers ?? [])].sort((a, b) => number(a.dc) - number(b.dc));
+  const topDC = Math.max(minimumDC, ...tiers.map(entry => number(entry.dc)));
+  const reachedDC = tier ? number(tier.dc) : minimumDC;
+  const margin = checkTotal - reachedDC;
+  const span = Math.max(10, topDC - minimumDC + 6);
+  const intensity = castSucceeded ? Math.max(0, Math.min(1, (checkTotal - minimumDC) / span)) : 0;
+  const lerp = (from, to) => Math.round(from + (to - from) * intensity);
+  const checkColor = castSucceeded ? `hsl(${lerp(105, 140)}, ${lerp(42, 85)}%, ${lerp(58, 24)}%)` : "#b3261e";
+  const tierSummary = entry => {
+    const parts = (entry.effects ?? []).map(effect => {
+      if (effect.type === "damage") return `${spellDamageFormula(effect.formula, actor, intensifiedSpell, effect.damageType, system.school)} ${damageTypeLabel(effect.damageType)}`;
+      if (effect.type === "heal") return `+${String(effect.formula).replaceAll("@level", String(number(actor.system.details?.level)))} HP`;
+      if (effect.type === "condition") return String(effect.status ?? "");
+      if (effect.type === "change") return `${effect.label ?? ""} ${signed(number(effect.value))}`.trim();
+      return "";
+    }).filter(Boolean);
+    return parts.join(" · ");
+  };
+  const ladder = tiers.length > 1 || (tiers.length === 1 && tierSummary(tiers[0])) ? `<ol class="la-spell-ladder">${tiers.map(entry => {
+    const dc = number(entry.dc);
+    const state = tier && dc === number(tier.dc) ? "is-reached" : checkTotal >= dc ? "is-passed" : "is-missed";
+    const summary = tierSummary(entry);
+    return `<li class="${state}"><b>${game.i18n.localize("LA.SpellDC")} ${dc}</b>${summary ? `<span>${escapeHTML(summary)}</span>` : ""}${state === "is-missed" ? `<em>${game.i18n.format("LA.SpellTierShort", { value: dc - checkTotal })}</em>` : ""}</li>`;
+  }).join("")}</ol>` : "";
+  const natural = roll.dice?.[0]?.total;
+  const verdict = castSucceeded
+    ? game.i18n.format("LA.SpellCheckPassed", { dc: reachedDC, margin })
+    : game.i18n.format("LA.SpellCheckFailed", { dc: minimumDC, short: minimumDC - checkTotal });
+
   const targetLabel = targets.length ? targets.map(({ actor: target }) => escapeHTML(target.name)).join(", ") : game.i18n.localize("LA.SpellNoTargetApplication");
   const hasAutomatedEffects = Boolean(effects.length);
-  const effectsHtml = results.length ? `<ul>${results.map(result => `<li>${escapeHTML(result)}</li>`).join("")}</ul>`
+  const effectsHtml = results.length ? `<ul class="la-spell-results">${results.map(result => `<li>${escapeHTML(result)}</li>`).join("")}</ul>`
     : !castSucceeded ? `<p>${game.i18n.localize("LA.SpellNoEffect")}</p>`
-      : hasAutomatedEffects ? `<p>${game.i18n.localize("LA.SpellNoEffectApplied")}</p>`
+      : hasAutomatedEffects ? (damageApplications.size ? "" : `<p>${game.i18n.localize("LA.SpellNoEffectApplied")}</p>`)
         : `<p>${game.i18n.localize("LA.SpellManualAdjudication")}</p>`;
+  const defenceHtml = defenceResults.length ? `<p class="la-spell-subhead">${game.i18n.localize("LA.SpellDefenceResults")}</p><ul class="la-spell-results">${defenceResults.map(result => `<li>${escapeHTML(result)}</li>`).join("")}</ul>` : "";
   const meleeHint = threatsCount && !defensivePenalty ? `<p>${game.i18n.format("LA.SpellMeleeCounterattackHint", { count: threatsCount })}</p>` : "";
   const totalPenalty = defensivePenalty - amplificationPenalty;
   const amplificationNote = amplificationPenalty ? `<p>${game.i18n.localize("LA.Amplification")}: ${signed(-amplificationPenalty)} ${game.i18n.localize("LA.Spellcraft")}; +${amplificationPenalty * 2} ${game.i18n.localize("LA.Damage")}</p>` : "";
+  const penaltyNote = totalPenalty ? `<p>${game.i18n.localize("LA.Spellcraft")} ${signed(totalPenalty)}</p>` : "";
   const highArcanaNames = { adamantSpell: "Adamant Spell", distantSpell: "Distant Spell", enlargedSpell: "Enlarged Spell", intensifiedSpell: "Intensified Spell", lingeringSpell: "Lingering Spell", multiSpell: "Multi-Spell" };
   const highArcanaName = highArcanaNames[selectedHighArcana] ?? "";
   const highArcanaNote = selectedHighArcana ? `<p>${game.i18n.format("LA.HighArcanaUsed", { name: escapeHTML(highArcanaName) })}</p>` : "";
@@ -838,8 +828,121 @@ async function showSpellCard(item, actor = null) {
   };
   const arcanaEffectNote = arcanaEffectNotes[selectedHighArcana] ? `<p>${arcanaEffectNotes[selectedHighArcana]}</p>` : "";
   const distantNote = selectedHighArcana === "distantSpell" ? `<p>${game.i18n.format("LA.DistantSpellApplied", { target: escapeHTML(targetText) })}</p>` : "";
-  const content = `<h3>${escapeHTML(item.name)} — ${game.i18n.localize("LA.SpellcraftCheck")}</h3><p><b>${game.i18n.localize("LA.ManaSpent")}:</b> ${mpCost} MP · <b>${game.i18n.localize("LA.Targets")}:</b> ${targetLabel}</p><p class="la-result ${castSucceeded ? "success" : "failure"}">${tierLabel} (${roll.total}; ${game.i18n.localize("LA.Spellcraft")} ${signed(totalPenalty)})</p>${highArcanaNote}${arcanaEffectNote}${distantNote}${classCastingNote}${amplificationNote}${meleeHint}${effectsHtml}`;
-  return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content });
+  const notes = `${highArcanaNote}${arcanaEffectNote}${distantNote}${classCastingNote}${amplificationNote}${penaltyNote}${meleeHint}`;
+
+  const plainDescription = String(system.description ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const shortDescription = plainDescription.length > 220 ? `${plainDescription.slice(0, 217).trim()}…` : plainDescription;
+  const moreDetails = (plainDescription.length > 220 || special) ? `<details class="la-spell-details"><summary>${game.i18n.localize("LA.SpellMoreDetails")}</summary>${plainDescription.length > 220 ? `<p>${description}</p>` : ""}${special ? `<p><b>${game.i18n.localize("LA.Special")}:</b> ${special}</p>` : ""}</details>` : "";
+
+  const pendingDamage = [...damageApplications.values()].map(application => ({
+    formula: application.formula,
+    type: application.type,
+    bypassDR: application.bypassDR,
+    onApply: application.onApply,
+    targets: application.targets.map(({ token, actor: target, multiplier }) => ({
+      tokenUuid: token?.document?.uuid ?? token?.uuid ?? "",
+      actorUuid: target.uuid,
+      multiplier
+    }))
+  })).filter(entry => !entry.targets.length || entry.targets.some(target => target.multiplier > 0) || !targets.length);
+  const damageButtonLabel = pendingDamage.map(entry => `${entry.formula} ${damageTypeLabel(entry.type)}`).join(" + ");
+  const damageSlot = castSucceeded && pendingDamage.length
+    ? `<div class="la-spell-damage-slot"><button type="button" class="la-spell-roll-damage"><i class="fas fa-dice-d20" aria-hidden="true"></i><span>${game.i18n.localize("LA.SpellRollDamage")}</span><small>${escapeHTML(damageButtonLabel)}</small></button><p class="la-spell-damage-wait">${game.i18n.localize("LA.SpellDamageWaiting")}</p></div>`
+    : "";
+
+  const content = `<div class="la-spell-card ${castSucceeded ? "is-success" : "is-failure"}" style="--la-check:${checkColor};--la-glow:${intensity.toFixed(2)}">
+<header class="la-spell-head"><img src="${escapeHTML(resolveItemIcon(item))}" alt=""><div><h3>${escapeHTML(item.name)}</h3><small>${escapeHTML(system.school)} · ${escapeHTML(system.action)} · ${mpCost} MP</small></div></header>
+${shortDescription ? `<p class="la-spell-desc">${escapeHTML(shortDescription)}</p>` : ""}${moreDetails}
+<p class="la-spell-targets"><b>${game.i18n.localize("LA.Targets")}:</b> ${targetLabel}</p>
+<div class="la-spell-check"><div class="la-spell-check-total" title="${escapeHTML(roll.formula)}">${checkTotal}</div><div class="la-spell-check-text"><strong>${castSucceeded ? game.i18n.localize("LA.SpellCheckSuccess") : game.i18n.localize("LA.SpellCheckFailure")}</strong><span>${escapeHTML(verdict)}</span><small>${game.i18n.localize("LA.SpellcraftCheck")}: ${Number.isFinite(natural) ? `d20 (${natural})` : "d20"} ${signed(checkTotal - (Number.isFinite(natural) ? natural : 0))}</small></div></div>
+${ladder}${notes}${defenceHtml}${effectsHtml}${damageSlot}
+</div>`;
+
+  const messageData = {
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content,
+    rolls: [roll],
+    sound: CONFIG.sounds?.dice,
+    flags: { [SYSTEM_ID]: { spellCard: { casterUuid: actor.uuid, spellName: item.name, damage: pendingDamage, rolled: false } } }
+  };
+  ChatMessage.applyRollMode?.(messageData, game.settings.get("core", "rollMode"));
+  const message = await ChatMessage.create(messageData);
+  playSpellAnimation(item, actor, { targets, area: areaGeometry, success: castSucceeded }).catch(error => console.warn("Last Arc | Spell animation failed", error));
+  return message;
+}
+
+async function rollSpellCardDamage(message, button) {
+  const card = message.getFlag(SYSTEM_ID, "spellCard");
+  if (!card || card.rolled || !card.damage?.length) return;
+  button?.prop("disabled", true);
+  const caster = await fromUuid(card.casterUuid).catch(() => null);
+  const rollData = caster ? { ...caster.getRollData(), level: caster.system.details?.level } : {};
+  const speaker = message.speaker;
+  const rolled = [];
+  for (const entry of card.damage) {
+    const roll = await (new Roll(entry.formula, rollData)).evaluate();
+    if (game.dice3d?.showForRoll) await game.dice3d.showForRoll(roll, game.user, true).catch(() => {});
+    rolled.push({ entry, roll });
+  }
+  const resolveTokens = async entry => {
+    const tokens = [];
+    for (const target of entry.targets ?? []) {
+      const token = target.tokenUuid ? await fromUuid(target.tokenUuid).catch(() => null) : null;
+      if (token) tokens.push(token.object ?? token);
+    }
+    return tokens;
+  };
+  const amountsFor = (entry, total) => (entry.targets ?? []).map(target => ({
+    tokenUuid: target.tokenUuid, actorUuid: target.actorUuid, amount: Math.floor(total * number(target.multiplier, 1))
+  }));
+  const [first, ...rest] = rolled;
+  const firstTokens = await resolveTokens(first.entry);
+  const firstAmounts = amountsFor(first.entry, first.roll.total);
+  const { payload } = buildDamageApplication(first.roll, {
+    speaker, flavor: `${card.spellName} — ${game.i18n.localize("LA.Damage")}`,
+    amount: first.roll.total, type: first.entry.type, bypassDR: first.entry.bypassDR,
+    targetTokens: firstTokens, targetAmounts: firstAmounts, onApply: first.entry.onApply
+  });
+  const rollHtml = await first.roll.render();
+  const reduced = firstAmounts.some(target => target.amount !== first.roll.total);
+  const header = `<p class="la-spell-damage-head"><i class="fas fa-burst" aria-hidden="true"></i> ${game.i18n.localize("LA.Damage")}: <b>${first.roll.total}</b> ${escapeHTML(damageTypeLabel(first.entry.type))}${reduced ? ` <small>(${game.i18n.localize("LA.SpellDamageReducedHint")})</small>` : ""}</p>`;
+  const doc = document.createElement("div");
+  doc.innerHTML = message.content;
+  const slot = doc.querySelector(".la-spell-damage-slot");
+  if (slot) slot.innerHTML = `${header}${rollHtml}`;
+  await message.update({
+    content: doc.innerHTML,
+    [`flags.${SYSTEM_ID}.spellCard.rolled`]: true,
+    [`flags.${SYSTEM_ID}.damageApplication`]: payload
+  });
+  for (const { entry, roll } of rest) {
+    await postDamageRoll(roll, {
+      speaker, flavor: `${escapeHTML(card.spellName)} — ${escapeHTML(damageTypeLabel(entry.type))} (${escapeHTML(entry.formula)})`,
+      amount: roll.total, type: entry.type, bypassDR: entry.bypassDR,
+      targetTokens: await resolveTokens(entry), targetAmounts: amountsFor(entry, roll.total), onApply: entry.onApply
+    });
+  }
+}
+
+export function registerSpellChatControls() {
+  Hooks.on("renderChatMessage", (message, html) => {
+    const card = message.getFlag(SYSTEM_ID, "spellCard");
+    if (!card) return;
+    const root = html instanceof HTMLElement ? $(html) : html;
+    const button = root.find(".la-spell-roll-damage");
+    if (!button.length) return;
+    if (card.rolled) { button.closest(".la-spell-damage-slot").remove(); return; }
+    if (!message.isOwner) { button.remove(); return; }
+    root.find(".la-spell-damage-wait").remove();
+    button.on("click", event => {
+      event.preventDefault();
+      rollSpellCardDamage(message, button).catch(error => {
+        console.error("Last Arc | Spell damage roll failed", error);
+        ui.notifications.error(game.i18n.localize("LA.SpellDamageRollFailed"));
+        button.prop("disabled", false);
+      });
+    });
+  });
 }
 
 export async function rollSpell(item) {
