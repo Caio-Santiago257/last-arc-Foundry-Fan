@@ -833,7 +833,7 @@ class LastArcActor extends Actor {
     system.inventory.overBulk = Math.floor((10 + safeNumber(system.attributes.str.score)) / (legPenalty ? 2 : 1));
   }
 
-  async applyDamage(amount, { type = "unaspected", bypassDR = false, aeonEntity = "" } = {}) {
+  async applyDamage(amount, { type = "unaspected", bypassDR = false, aeonEntity = "", quiet = false } = {}) {
     let damage = Math.max(0, Math.floor(safeNumber(amount)));
     const kind = String(type).toLowerCase();
     const kindGroup = ["blunt", "piercing", "slashing"].includes(kind) ? "physical" : ["cold", "dark", "electric", "fire", "holy"].includes(kind) ? "elemental" : kind;
@@ -889,7 +889,10 @@ class LastArcActor extends Actor {
     await this.update(update);
     if (applied > 0) await wakeFromDamage(this, kind);
     const outcome = update["system.combat.dead"] ? `<strong>${game.i18n.localize("LA.Dead")}</strong>` : gauge >= 5 ? `<strong>${game.i18n.localize("LA.Unconscious")}</strong>` : `${game.i18n.localize("LA.BreakGauge")}: ${gauge}/5`;
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), content: `<p><strong>${game.i18n.localize("LA.ApplyDamage")}:</strong> ${applied} (${foundry.utils.escapeHTML(type)}). ${game.i18n.localize("LA.Health")}: ${newHp}/${hp.max}. ${game.i18n.localize("LA.BreakThreshold")}: ${threshold}; ${outcome}.</p>` });
+    // HP and Break Threshold are GM information: the line is whispered to the
+    // GM, and skipped entirely when the chat "Apply damage" button already
+    // posts its own compact summary.
+    if (!quiet) await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), whisper: ChatMessage.getWhisperRecipients("GM").map(user => user.id), content: `<p><strong>${game.i18n.localize("LA.ApplyDamage")}:</strong> ${applied} (${foundry.utils.escapeHTML(type)}). ${game.i18n.localize("LA.Health")}: ${newHp}/${hp.max}. ${game.i18n.localize("LA.BreakThreshold")}: ${threshold}; ${outcome}.</p>` });
     return applied;
   }
 

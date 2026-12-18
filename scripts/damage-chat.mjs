@@ -85,6 +85,30 @@ export async function postDamageRoll(roll, options = {}) {
   });
 }
 
+// One compact line per target, for the GM only: players never see HP.
+function appliedLine(name, actor, applied, resource, gaugeNote) {
+  const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
+  if (resource === "mp") {
+    const mp = actor.system.resources?.mp ?? {};
+    return `<b>${esc(name)}</b> −${applied} MP <span class="la-gm-state">${Number(mp.value) || 0}/${Number(mp.max) || 0}</span>`;
+  }
+  const hp = actor.system.resources?.hp ?? {};
+  const combat = actor.system.combat ?? {};
+  const state = combat.dead ? game.i18n.localize("LA.Dead")
+    : (Number(combat.breakGauge) || 0) >= 5 ? game.i18n.localize("LA.Unconscious") : "";
+  return `<b>${esc(name)}</b> −${applied} HP <span class="la-gm-state">${Number(hp.value) || 0}/${Number(hp.max) || 0}${gaugeNote}</span>${state ? ` <strong class="la-gm-down">${esc(state)}</strong>` : ""}`;
+}
+
+async function postAppliedSummary(message, lines) {
+  if (!lines.length) return;
+  const whisper = ChatMessage.getWhisperRecipients("GM").map(user => user.id);
+  await ChatMessage.create({
+    speaker: message.speaker,
+    whisper,
+    content: `<div class="la-gm-applied"><p class="la-gm-applied-head"><i class="fas fa-eye-slash" aria-hidden="true"></i> ${game.i18n.localize("LA.ApplyDamage")}</p><ul>${lines.map(line => `<li>${line}</li>`).join("")}</ul></div>`
+  });
+}
+
 function selectedTargets() {
   const controlled = [...(canvas?.tokens?.controlled ?? [])];
   const targets = [...(game.user?.targets ?? [])];
@@ -142,7 +166,7 @@ async function applyToActor(actor, payload, amount, type, aeonEntity = "", share
   const matches = actorHasStatus(actor, "drenched") && ["cold", "electric"].includes(String(type).toLowerCase())
     || actorHasStatus(actor, "oiled") && String(type).toLowerCase() === "fire";
   if (matches && sharedBonus) finalAmount += Math.floor(sharedBonus.total * Math.max(0, Math.min(1, Number(amount) / Math.max(1, Number(payload.baseRollTotal) || Number(payload.amount) || 1))));
-  const applied = await actor.applyDamage(finalAmount, { type, bypassDR: Boolean(payload.bypassDR), aeonEntity });
+  const applied = await actor.applyDamage(finalAmount, { type, bypassDR: Boolean(payload.bypassDR), aeonEntity, quiet: true });
   Hooks.callAll("lastArcDamageApplied", { target: actor, payload, applied });
   return applied;
 }
@@ -226,20 +250,24 @@ async function onChatApply(message, button) {
     const applied = await applyToActor(target.actor, payload, targetAmount, type, target.token?.document?.getFlag?.(SYSTEM_ID, "aeonEntity") ?? "", sharedBonus);
     totalApplied += applied;
     const gaugeAfter = Number(target.actor.system.combat?.breakGauge) || 0;
-    const gaugeNote = payload.resource === "mp" ? "" : ` · ${game.i18n.localize("LA.BreakGauge")}: ${gaugeBefore}→${gaugeAfter}/5`;
-    results.push(`${foundry.utils.escapeHTML(target.actor.name)}: ${applied} ${payload.resource === "mp" ? "MP" : game.i18n.localize("LA.Damage")}${gaugeNote}`);
+    const gaugeNote = payload.resource === "mp" || gaugeAfter === gaugeBefore ? "" : ` · Break ${gaugeBefore}→${gaugeAfter}`;
+    results.push(appliedLine(target.token?.document?.name ?? target.actor.name, target.actor, applied, payload.resource, gaugeNote));
   }
   await applyRiders(payload, totalApplied);
   await message.setFlag(SYSTEM_ID, "damageApplication", { ...payload, processing: false, applied: true });
-  const html = results.map(result => `<li>${result}</li>`).join("");
-  await ChatMessage.create({ speaker: message.speaker, content: `<p><strong>${game.i18n.localize("LA.ApplyDamage")}:</strong></p><ul>${html}</ul>` });
+  await postAppliedSummary(message, results);
 }
 
 export function registerDamageChatControls() {
   Hooks.on("renderChatMessage", (message, html) => {
     const payload = message.getFlag(SYSTEM_ID, "damageApplication");
-    if (!payload || payload.applied || payload.processing) return;
+    if (!payload) return;
     const root = html instanceof HTMLElement ? $(html) : html;
+    if (payload.applied || payload.processing) {
+      const slot = root.find(".la-spell-damage-slot");
+      if (payload.applied && slot.length && !slot.find(".la-damage-applied").length) slot.append(`<p class="la-damage-applied"><i class="fas fa-check" aria-hidden="true"></i> ${game.i18n.localize("LA.DamageApplied")}</p>`);
+      return;
+    }
     const content = root.find(".message-content");
     if (!content.length || content.find(".la-damage-chat-controls").length) return;
     // A spell card hosts the controls right under its damage roll and already
@@ -300,12 +328,12 @@ export function registerDamageChatControls() {
           const applied = await applyToActor(actor, payload, targetAmount, data.type, target.aeonEntity ?? targetTokenDocument?.getFlag?.(SYSTEM_ID, "aeonEntity") ?? "", sharedBonus);
           totalApplied += applied;
           const gaugeAfter = Number(actor.system.combat?.breakGauge) || 0;
-          const gaugeNote = payload.resource === "mp" ? "" : ` · ${game.i18n.localize("LA.BreakGauge")}: ${gaugeBefore}→${gaugeAfter}/5`;
-          results.push(`${foundry.utils.escapeHTML(actor.name)}: ${applied} ${payload.resource === "mp" ? "MP" : game.i18n.localize("LA.Damage")}${gaugeNote}`);
+          const gaugeNote = payload.resource === "mp" || gaugeAfter === gaugeBefore ? "" : ` · Break ${gaugeBefore}→${gaugeAfter}`;
+          results.push(appliedLine(targetTokenDocument?.name ?? actor.name, actor, applied, payload.resource, gaugeNote));
         }
         await applyRiders(payload, totalApplied);
         await message.setFlag(SYSTEM_ID, "damageApplication", { ...payload, processing: false, applied: true });
-        await ChatMessage.create({ speaker: message.speaker, content: `<p><strong>${game.i18n.localize("LA.ApplyDamage")}:</strong></p><ul>${results.map(result => `<li>${result}</li>`).join("")}</ul>` });
+        await postAppliedSummary(message, results);
       } catch (error) {
         console.error("Last Arc | GM could not apply chat damage", error);
         const message = game.messages.get(data.messageId);

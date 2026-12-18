@@ -29,6 +29,11 @@ function spellDamageFormula(formula, caster, intensified = false, damageType = "
   return improved.replace(/(\d*)d(\d+)/gi, (_match, count, faces) => `${Math.max(1, number(count, 1)) * 2}d${faces}`);
 }
 
+function spellStatusLabel(status) {
+  const key = `LA.SpellStatus.${status}`;
+  return game.i18n.has?.(key) ? game.i18n.localize(key) : String(status ?? "");
+}
+
 function damageTypeLabel(type) {
   const parts = String(type || "unaspected").split(/\s*,\s*|\s+or\s+/i).filter(Boolean);
   return parts.map(part => {
@@ -468,15 +473,7 @@ function recordSpellDefence(results, loggedChecks, target, check) {
   const signature = `${target.uuid ?? target.id}:${key}:${check.margin ?? 0}`;
   if (loggedChecks.has(signature)) return;
   loggedChecks.add(signature);
-  const labels = { fort: "LA.Fortitude", ref: "LA.Reflex", will: "LA.Will" };
-  const result = game.i18n.localize(check.success ? "LA.SpellDefenceBeaten" : "LA.SpellDefenceHeld");
-  results.push(game.i18n.format("LA.SpellDefenceComparison", {
-    target: target.name,
-    check: check.checkTotal,
-    defence: game.i18n.localize(labels[key] ?? "LA.Defence"),
-    total: check.total,
-    result
-  }));
+  results.push({ target, key, success: Boolean(check.success), total: check.total, checkTotal: check.checkTotal });
 }
 
 function durationData(effect) {
@@ -528,14 +525,14 @@ async function applySpellEffect(effect, target, caster, spell, checkTotal, resul
     const active = target.effects.filter(entry => entry.getFlag("last-arc-analogue", "spellName") === cancelsSpell);
     if (active.length) {
       await target.deleteEmbeddedDocuments("ActiveEffect", active.map(entry => entry.id));
-      results.push(`${target.name}: ${cancelsSpell} ended`);
+      results.push({ target, note: `${cancelsSpell} ended` });
       return;
     }
   }
   if (effect.type === "condition" && spell.name === "Polymorph" && target.effects.some(entry => entry.getFlag("last-arc-analogue", "condition") === "toad")) {
     const active = target.effects.filter(entry => entry.getFlag("last-arc-analogue", "condition") === "toad");
     await target.deleteEmbeddedDocuments("ActiveEffect", active.map(entry => entry.id));
-    results.push(`${target.name}: toad effect ended`);
+    results.push({ target, note: `toad effect ended` });
     return;
   }
   const defenceSpecifications = spellDefenceSpecifications(effect, spell, target, caster, targetToken);
@@ -577,7 +574,7 @@ async function applySpellEffect(effect, target, caster, spell, checkTotal, resul
     }
     application?.targets.push({ token: targetToken, actor: target, multiplier });
     const share = multiplier === 1 ? "" : multiplier === 0 ? " ×0" : multiplier === 0.25 ? " ×¼" : " ×½";
-    results.push(`${target.name}: ${game.i18n.format("LA.SpellDamagePending", { type: damageTypeLabel(effect.damageType) })}${share}${hasFailure ? ` (${game.i18n.localize("LA.SpellDefenceMiss")})` : ""}`);
+    results.push({ target, note: `${game.i18n.localize("LA.Damage").toLowerCase()}${share}` });
   } else if (effect.type === "heal") {
     const formula = String(effect.formula).replaceAll("@level", String(number(caster.system.details.level)));
     const healingRoll = await (new Roll(formula, caster.getRollData())).evaluate();
@@ -585,12 +582,12 @@ async function applySpellEffect(effect, target, caster, spell, checkTotal, resul
     const healing = Math.max(0, Math.floor(healingRoll.total));
     const healed = typeof target.applyHealing === "function" ? await target.applyHealing(healing) : Math.min(healing, Math.max(0, number(hp.max) - number(hp.value)));
     if (typeof target.applyHealing !== "function") await target.update({ "system.resources.hp.value": number(hp.value) + healed, "system.combat.persistentHpRecovery": false });
-    results.push(`${target.name}: +${healed} HP`);
+    results.push({ target, note: `+${healed} HP` });
   } else if (effect.type === "condition") {
     if (defenceSpecifications.length && hasFailure) return;
     const rounds = number(effect.durationRounds) * (highArcana === "lingeringSpell" ? 2 : 1);
     const applied = await applyCondition(target, caster, spell, effect.status, rounds, effect.changes ?? [], { statusData: effect.statusData ?? (effect.poisonAttackBonus !== undefined ? { poisonAttackBonus: effect.poisonAttackBonus } : {}) });
-    results.push(`${target.name}: ${applied ? effect.status : `immune to ${effect.status}`}`);
+    results.push({ target, note: applied ? spellStatusLabel(effect.status) : `${game.i18n.localize("LA.SpellGmImmune")} ${spellStatusLabel(effect.status)}` });
   } else if (effect.type === "change") {
     const rounds = number(effect.durationRounds) * (highArcana === "lingeringSpell" ? 2 : 1);
     const isMeleeStrike = effect.key === "system.combat.meleeDamageBonus";
@@ -603,17 +600,17 @@ async function applySpellEffect(effect, target, caster, spell, checkTotal, resul
       checkImmunity: false,
       ...(isMeleeStrike ? { spellChange: { key: effect.key, value: number(effect.value), damageType: ({ "Scorching Strike": "fire", "Gelid Strike": "cold", "Galvanic Strike": "electric" })[spell.name], expiresAtNextTurnFor: caster.id } } : {})
     });
-    results.push(`${target.name}: ${effect.label ?? "bonus"} ${effect.value >= 0 ? "+" : ""}${effect.value}`);
+    results.push({ target, note: `${effect.label ?? "bonus"} ${effect.value >= 0 ? "+" : ""}${effect.value}` });
   } else if (effect.type === "dispel") {
     if (hasFailure) return;
     const removable = target.effects.filter(active => active.getFlag("last-arc-analogue", "dispellable"));
     if (removable.length) await target.deleteEmbeddedDocuments("ActiveEffect", removable.map(active => active.id));
-    results.push(`${target.name}: ${removable.length ? `${removable.length} effect(s) dispelled` : "no dispellable effects"}`);
+    results.push({ target, note: `${removable.length ? `${removable.length} effect(s) dispelled` : "no dispellable effects"}` });
   } else if (effect.type === "removeConditions") {
     const statuses = new Set(effect.statuses ?? []);
     const removable = target.effects.filter(active => statuses.has(active.getFlag("last-arc-analogue", "condition")) || [...(active.statuses ?? [])].some(status => statuses.has(status)));
     if (removable.length) await target.deleteEmbeddedDocuments("ActiveEffect", removable.map(active => active.id));
-    results.push(`${target.name}: ${removable.length ? `${removable.length} effect(s) removed` : "no matching spell effects"}`);
+    results.push({ target, note: `${removable.length ? `${removable.length} effect(s) removed` : "no matching spell effects"}` });
   }
 }
 
@@ -788,7 +785,7 @@ async function showSpellCard(item, actor = null) {
     const parts = (entry.effects ?? []).map(effect => {
       if (effect.type === "damage") return `${spellDamageFormula(effect.formula, actor, intensifiedSpell, effect.damageType, system.school)} ${damageTypeLabel(effect.damageType)}`;
       if (effect.type === "heal") return `+${String(effect.formula).replaceAll("@level", String(number(actor.system.details?.level)))} HP`;
-      if (effect.type === "condition") return String(effect.status ?? "");
+      if (effect.type === "condition") return spellStatusLabel(effect.status);
       if (effect.type === "change") return `${effect.label ?? ""} ${signed(number(effect.value))}`.trim();
       return "";
     }).filter(Boolean);
@@ -805,13 +802,35 @@ async function showSpellCard(item, actor = null) {
     ? game.i18n.format("LA.SpellCheckPassed", { dc: reachedDC, margin })
     : game.i18n.format("LA.SpellCheckFailed", { dc: minimumDC, short: minimumDC - checkTotal });
 
-  const targetLabel = targets.length ? targets.map(({ actor: target }) => escapeHTML(target.name)).join(", ") : game.i18n.localize("LA.SpellNoTargetApplication");
+  const targetCounts = new Map();
+  for (const { actor: target, token } of targets) {
+    const name = token?.document?.name ?? token?.name ?? target.name;
+    targetCounts.set(name, (targetCounts.get(name) ?? 0) + 1);
+  }
+  const targetLabel = targetCounts.size ? [...targetCounts].map(([name, count]) => `${escapeHTML(name)}${count > 1 ? ` ×${count}` : ""}`).join(", ") : game.i18n.localize("LA.SpellNoTargetShort");
   const hasAutomatedEffects = Boolean(effects.length);
-  const effectsHtml = results.length ? `<ul class="la-spell-results">${results.map(result => `<li>${escapeHTML(result)}</li>`).join("")}</ul>`
-    : !castSucceeded ? `<p>${game.i18n.localize("LA.SpellNoEffect")}</p>`
-      : hasAutomatedEffects ? (damageApplications.size ? "" : `<p>${game.i18n.localize("LA.SpellNoEffectApplied")}</p>`)
-        : `<p>${game.i18n.localize("LA.SpellManualAdjudication")}</p>`;
-  const defenceHtml = defenceResults.length ? `<p class="la-spell-subhead">${game.i18n.localize("LA.SpellDefenceResults")}</p><ul class="la-spell-results">${defenceResults.map(result => `<li>${escapeHTML(result)}</li>`).join("")}</ul>` : "";
+  // Per-target outcomes (defences beaten, damage share, conditions) are for
+  // the GM only: players never see monster defences or numbers. The GM gets
+  // one compact row per target, rendered from the flag below.
+  const gmRows = [];
+  const rowFor = target => {
+    const key = target.uuid ?? target.id ?? target.name;
+    let row = gmRows.find(entry => entry.key === key);
+    if (!row) { row = { key, name: target.name, checks: [], notes: [] }; gmRows.push(row); }
+    return row;
+  };
+  for (const entry of defenceResults) {
+    const row = rowFor(entry.target);
+    if (!row.checks.some(check => check.key === entry.key)) row.checks.push({ key: entry.key, success: entry.success, total: entry.total, checkTotal: entry.checkTotal });
+  }
+  for (const entry of results) {
+    const row = rowFor(entry.target);
+    if (entry.note && !row.notes.includes(entry.note)) row.notes.push(entry.note);
+  }
+  const gmSummary = gmRows.map(({ name, checks, notes }) => ({ name, checks, notes }));
+  const effectsHtml = !castSucceeded ? ""
+    : !hasAutomatedEffects ? `<p class="la-spell-note">${game.i18n.localize("LA.SpellManualAdjudication")}</p>` : "";
+  const defenceHtml = "";
   const meleeHint = threatsCount && !defensivePenalty ? `<p>${game.i18n.format("LA.SpellMeleeCounterattackHint", { count: threatsCount })}</p>` : "";
   const totalPenalty = defensivePenalty - amplificationPenalty;
   const amplificationNote = amplificationPenalty ? `<p>${game.i18n.localize("LA.Amplification")}: ${signed(-amplificationPenalty)} ${game.i18n.localize("LA.Spellcraft")}; +${amplificationPenalty * 2} ${game.i18n.localize("LA.Damage")}</p>` : "";
@@ -863,7 +882,7 @@ ${ladder}${notes}${defenceHtml}${effectsHtml}${damageSlot}
     content,
     rolls: [roll],
     sound: CONFIG.sounds?.dice,
-    flags: { [SYSTEM_ID]: { spellCard: { casterUuid: actor.uuid, spellName: item.name, damage: pendingDamage, rolled: false } } }
+    flags: { [SYSTEM_ID]: { spellCard: { casterUuid: actor.uuid, spellName: item.name, damage: pendingDamage, rolled: false, gmSummary } } }
   };
   ChatMessage.applyRollMode?.(messageData, game.settings.get("core", "rollMode"));
   const message = await ChatMessage.create(messageData);
@@ -929,6 +948,17 @@ export function registerSpellChatControls() {
     const card = message.getFlag(SYSTEM_ID, "spellCard");
     if (!card) return;
     const root = html instanceof HTMLElement ? $(html) : html;
+    if (game.user?.isGM && card.gmSummary?.length && !root.find(".la-spell-gm").length) {
+      const labels = { fort: "LA.FortShort", ref: "LA.RefShort", will: "LA.WillShort" };
+      const rows = card.gmSummary.map(row => {
+        const checks = (row.checks ?? []).map(check => `<span class="la-gm-chip ${check.success ? "is-hit" : "is-held"}" title="${check.checkTotal} vs ${check.total}">${game.i18n.localize(labels[check.key] ?? "LA.Defence")} ${check.success ? "✓" : "✗"}</span>`).join("");
+        const notes = (row.notes ?? []).map(note => escapeHTML(note)).join(" · ");
+        return `<li><b>${escapeHTML(row.name)}</b>${checks}${notes ? `<span class="la-gm-notes">${notes}</span>` : ""}</li>`;
+      }).join("");
+      const block = $(`<details class="la-spell-gm" open><summary><i class="fas fa-eye-slash" aria-hidden="true"></i> ${game.i18n.localize("LA.SpellGmOnly")}</summary><ul>${rows}</ul></details>`);
+      const anchor = root.find(".la-spell-damage-slot");
+      if (anchor.length) anchor.before(block); else root.find(".la-spell-card").append(block);
+    }
     const button = root.find(".la-spell-roll-damage");
     if (!button.length) return;
     if (card.rolled) { button.closest(".la-spell-damage-slot").remove(); return; }

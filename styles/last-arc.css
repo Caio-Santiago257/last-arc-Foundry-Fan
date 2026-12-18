@@ -800,3 +800,19 @@
 .la-spell-damage-wait { font-size: .85em; color: #7d7263; font-style: italic; }
 .la-spell-damage-head { font-size: 1em; }
 .la-spell-damage-slot .dice-roll { margin: 0; }
+/* v1.8.1 GM-only compact outcome rows */
+.la-spell-note { font-size: .88em; color: #6b5b45; font-style: italic; }
+.la-spell-gm { border: 1px dashed #8a7f9e; border-radius: 4px; padding: 3px 6px; background: rgba(60, 50, 90, .06); font-size: .86em; }
+.la-spell-gm summary { cursor: pointer; color: #5b4f75; font-weight: 600; }
+.la-spell-gm ul { list-style: none; margin: 3px 0 0; padding: 0; display: grid; gap: 2px; }
+.la-spell-gm li { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.la-gm-chip { padding: 0 5px; border-radius: 8px; font-size: .9em; font-weight: 700; color: #fff; }
+.la-gm-chip.is-hit { background: #2e7d32; }
+.la-gm-chip.is-held { background: #9e3b2f; }
+.la-gm-notes { color: #4c4436; }
+.la-damage-applied { font-size: .88em; color: #2e7d32; font-weight: 700; margin: 0; }
+.la-gm-applied { font-size: .92em; }
+.la-gm-applied-head { margin: 0 0 2px; font-weight: 700; color: #5b4f75; }
+.la-gm-applied ul { list-style: none; margin: 0; padding: 0; }
+.la-gm-state { color: #6b5b45; }
+.la-gm-down { color: #9e3b2f; }
