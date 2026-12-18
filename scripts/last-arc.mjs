@@ -10,7 +10,8 @@ import { registerUISoundSettings } from "./ui-sounds.mjs";
 import { TALENT_TREE_DESCRIPTIONS } from "./talent-tree-catalog.mjs";
 import { canUseMancer, offerCharacterMancer, openCharacterMancer, registerCharacterMancer } from "./character-mancer.mjs";
 import { heroPointRestUpdate, prepareHeroPoints, promptSpendHeroPoint, registerHeroPoints } from "./hero-points.mjs";
-import { RULE_STATUS_EFFECTS, actionBlockReason, actorHasStatus, breakConfusionOnAllyAttack, createRuleStatus, registerRuleStatusEffects, statusAttackPenalty, statusDefencePenalty, statusHealingCap, statusManaCap, statusRollFormula, statusSkillPenalty, wakeFromDamage } from "./status-effects.mjs";
+import { activateCreatureListeners, AEON_UNIVERSAL_IMMUNITIES, buildCreatureContext, registerBossBar } from "./creature-sheet.mjs";
+import { RULE_STATUS_EFFECTS, actionBlockReason, actorImmuneToStatus, actorHasStatus, breakConfusionOnAllyAttack, createRuleStatus, registerRuleStatusEffects, statusAttackPenalty, statusDefencePenalty, statusHealingCap, statusManaCap, statusRollFormula, statusSkillPenalty, wakeFromDamage } from "./status-effects.mjs";
 
 const ATTRIBUTES = ["str", "vit", "agi", "int", "mnd", "cha"];
 /** Break Gauge steps that a recovery action or a short rest cannot remove. */
@@ -107,7 +108,7 @@ function prepareAeonDerivedData(actor, system) {
   system.combat.swimSpeed = safeNumber(system.aeon.speed?.swim);
   system.combat.reach = safeNumber(system.aeon.reach);
   system.combat.initiativeDie = "1d20";
-  system.combat.immunities = system.aeon.immunities ?? [];
+  system.combat.immunities = [...new Set([...AEON_UNIVERSAL_IMMUNITIES, ...(system.aeon.immunities ?? [])])];
   system.combat.resistances = [...new Set([...(system.aeon.resistances ?? []), ...(system.aeon.dragonphaseResistance ? [system.aeon.dragonphaseResistance] : [])])];
   system.combat.vulnerabilities = system.aeon.vulnerabilities ?? [];
   const fomalhautSpellDefence = system.aeon.aeonId === "fomalhaut" ? 5 : 0;
@@ -119,7 +120,7 @@ function prepareAeonDerivedData(actor, system) {
   return system;
 }
 
-function prepareAdversaryDerivedData(system) {
+function prepareAdversaryDerivedData(system, actor) {
   const adversary = system.adversary ??= {};
   adversary.isAdversary = true;
   system.details.level = Math.max(1, safeNumber(adversary.level, safeNumber(system.details.level, 1)));
@@ -128,7 +129,7 @@ function prepareAdversaryDerivedData(system) {
   system.combat.initiativeDie = adversary.initiativeDie || system.combat.initiativeDie || "1d10";
   system.combat.speed = safeNumber(adversary.speedText?.match(/\d+/)?.[0], safeNumber(system.combat.speed));
   system.combat.baseSpeed = system.combat.speed;
-  if (actorHasStatus(this, "slowed")) system.combat.speed = Math.max(1, Math.floor(system.combat.speed / 2));
+  if (actorHasStatus(actor, "slowed")) system.combat.speed = Math.max(1, Math.floor(system.combat.speed / 2));
   system.combat.damageReduction = safeNumber(adversary.damageReduction, safeNumber(system.combat.damageReduction));
   system.combat.baseDamageReduction = system.combat.damageReduction;
   system.combat.breakThreshold = safeNumber(adversary.breakThreshold, safeNumber(system.defences?.fort?.total, 10));
@@ -152,8 +153,8 @@ function prepareAdversaryDerivedData(system) {
     record.base = printed;
     record.attributeMod = 0;
     record.classBonus = 0;
-    const flatFooted = key === "ref" && (actorHasStatus(this, "petrified") || actorHasStatus(this, "sleeping"));
-    record.total = Math.max(0, (flatFooted ? safeNumber(adversary.defences?.flatFootedRef, printed) : printed) + gaugePenalty - statusDefencePenalty(this));
+    const flatFooted = key === "ref" && (actorHasStatus(actor, "petrified") || actorHasStatus(actor, "sleeping"));
+    record.total = Math.max(0, (flatFooted ? safeNumber(adversary.defences?.flatFootedRef, printed) : printed) + gaugePenalty - statusDefencePenalty(actor));
   }
   const skillValues = new Map((adversary.skills ?? []).filter(skill => skill.key).map(skill => [skill.key, safeNumber(skill.bonus)]));
   for (const [key, attribute] of Object.entries(SKILLS)) {
@@ -161,18 +162,18 @@ function prepareAdversaryDerivedData(system) {
     const printed = skillValues.get(key);
     system.skills[key] = {
       ...skill, attribute, trained: printed !== undefined || Boolean(skill.trained), halfLevel: 0,
-      attributeMod: 0, classSkill: false, total: (printed ?? safeNumber(skill.total)) + gaugePenalty + statusSkillPenalty(this, key)
+      attributeMod: 0, classSkill: false, total: (printed ?? safeNumber(skill.total)) + gaugePenalty + statusSkillPenalty(actor, key)
     };
   }
   const hp = system.resources.hp ?? {};
   const maxHP = Math.max(1, safeNumber(adversary.hp, safeNumber(hp.max, 1)));
   let effectiveMaxHP = maxHP;
-  if (actorHasStatus(this, "withering")) effectiveMaxHP = Math.min(effectiveMaxHP, Math.floor(maxHP / 2));
-  if (actorHasStatus(this, "diseased")) effectiveMaxHP = Math.min(effectiveMaxHP, safeNumber(hp.value, maxHP));
+  if (actorHasStatus(actor, "withering")) effectiveMaxHP = Math.min(effectiveMaxHP, Math.floor(maxHP / 2));
+  if (actorHasStatus(actor, "diseased")) effectiveMaxHP = Math.min(effectiveMaxHP, safeNumber(hp.value, maxHP));
   system.resources.hp = { ...hp, max: effectiveMaxHP, baseMax: maxHP, value: Math.min(effectiveMaxHP, Math.max(0, safeNumber(hp.value, maxHP))) };
   const mp = system.resources.mp ?? {};
   const maxMP = Math.max(0, safeNumber(adversary.mp, safeNumber(mp.max)));
-  const effectiveMaxMP = actorHasStatus(this, "dim") ? Math.min(maxMP, Math.floor(maxMP / 2)) : maxMP;
+  const effectiveMaxMP = actorHasStatus(actor, "dim") ? Math.min(maxMP, Math.floor(maxMP / 2)) : maxMP;
   system.resources.mp = { ...mp, max: effectiveMaxMP, baseMax: maxMP, value: Math.min(effectiveMaxMP, Math.max(0, safeNumber(mp.value, maxMP))) };
   system.initiative = { total: 0 };
   system.combat.passivePerception = safeNumber(adversary.passivePerception, 10);
@@ -564,6 +565,7 @@ Hooks.once("init", () => {
   registerDamageChatControls();
   registerSpellChatControls();
   registerRuleStatusEffects();
+  registerBossBar();
   Hooks.on("renderChatMessage", (_message, html) => applyImageFallbacks(html));
   Hooks.on("renderChatMessage", (message, html) => applyRollAuthor(message, html));
   CONFIG.Actor.documentClass = LastArcActor;
@@ -617,7 +619,7 @@ class LastArcActor extends Actor {
     system.details.racialEffects ??= {};
     system.inventory ??= {};
     if (this.type === "npc") {
-      prepareAdversaryDerivedData(system);
+      prepareAdversaryDerivedData(system, this);
       return;
     }
     system.combat.baseDamageReduction ??= safeNumber(system.combat.damageReduction);
@@ -1147,6 +1149,8 @@ class LastArcActorSheet extends ActorSheet {
   constructor(object, options = {}) {
     // The player-character sheet uses the wide portrait layout with ribbon tabs outside the right edge.
     if (object?.type === "character" && !object.system?.aeon?.isAeon) options = foundry.utils.mergeObject({ width: 1000, height: 860 }, options);
+    // Monsters and Aeons use the one-page "bestiary scan" sheet.
+    else if (object?.type === "npc") options = foundry.utils.mergeObject({ width: 920, height: 900 }, options);
     super(object, options);
   }
 
@@ -1175,8 +1179,7 @@ class LastArcActorSheet extends ActorSheet {
   }
 
   get template() {
-    if (this.actor.system.aeon?.isAeon) return "systems/last-arc-analogue/templates/aeon-sheet.hbs";
-    if (this.actor.type === "npc") return "systems/last-arc-analogue/templates/npc-sheet.hbs";
+    if (this.actor.type === "npc") return "systems/last-arc-analogue/templates/creature-sheet.hbs";
     return "systems/last-arc-analogue/templates/actor-sheet.hbs";
   }
   async getData(options) {
@@ -1281,6 +1284,7 @@ class LastArcActorSheet extends ActorSheet {
       && !this.actor.items.some(item => ["class", "advanced-class"].includes(item.type))
       && !this.actor.getFlag("last-arc-analogue", "attributesRolled");
     context.weaponProficiencyList = (this.actor.system.combat.weaponProficiencies ?? []).map(group => game.i18n.localize(`LA.WeaponGroup.${group}`));
+    if (this.actor.type === "npc") context.c = buildCreatureContext(this, { skillLabels: SKILL_LABELS, weaponSkillKey, weaponModeOf });
     return context;
   }
 
@@ -1327,8 +1331,10 @@ class LastArcActorSheet extends ActorSheet {
       event.preventDefault();
       const status = html.find("[name='ruleStatus']").val();
       if (!status) return;
+      if (actorImmuneToStatus(this.actor, status)) return ui.notifications.warn(game.i18n.format("LA.Creature.ImmuneToStatus", { name: this.actor.name }));
       await createRuleStatus(this.actor, status);
     });
+    if (this.actor.type === "npc") activateCreatureListeners(this, html);
   }
 
   async _onLevelUp(event) {

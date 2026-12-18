@@ -150,9 +150,9 @@
     ],
     "skills": [
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 13,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Perception",
@@ -310,7 +310,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Common The restless souls of the unfulfilled, lingering as impassioned and violent spectres in the mortal realm.",
+    "languages": "Common",
     "attributes": {
       "str": 1,
       "agi": 16,
@@ -422,7 +422,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Infernal These corpses, driven by unimaginable vanity, mindlessly gorge on the flesh of the living in a futile bid to reclaim the warmth of life.",
+    "languages": "Infernal",
     "attributes": {
       "str": 13,
       "agi": 15,
@@ -547,7 +547,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Infernal Wizards obsessed with forbidden power succumb to madness, their bones now puppeted by a malevolent instinct.",
+    "languages": "Infernal",
     "attributes": {
       "str": 12,
       "agi": 15,
@@ -607,6 +607,11 @@
         "name": "Persuasion",
         "bonus": 10,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 15,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -685,7 +690,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Common Tormented spirits of maidens who lost loved ones to war, endlessly mourning with wails that shatter mortal minds.",
+    "languages": "Common",
     "attributes": {
       "str": 1,
       "agi": 18,
@@ -811,9 +816,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "2-handed",
         "bonus": 19,
-        "key": ""
+        "key": "two-handed"
       },
       {
         "name": "Athletics",
@@ -894,7 +899,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Infernal Vessels of tormented souls, they devour both flesh and spirit; only in death do the lost find peace.",
+    "languages": "Infernal",
     "attributes": {
       "str": 17,
       "agi": 18,
@@ -1196,6 +1201,11 @@
         "name": "Persuasion",
         "bonus": 14,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 25,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -1504,7 +1514,7 @@
       "Slashing"
     ],
     "weaknesses": [
-      "Holy Block Bone Shield (+26)"
+      "Holy"
     ],
     "languages": "",
     "attributes": {
@@ -1526,9 +1536,9 @@
     ],
     "skills": [
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 24,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Deception",
@@ -1595,7 +1605,8 @@
     "sourcePage": 359,
     "profileLine": "Pure Evil Medium Undead 14; Aggressive",
     "species": "Undead",
-    "classLevels": ""
+    "classLevels": "",
+    "block": "Bone Shield (+26)"
   },
   {
     "name": "Dragon, Zombie",

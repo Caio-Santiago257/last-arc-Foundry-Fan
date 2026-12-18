@@ -27,7 +27,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common, Elven, Sylvan These elite warriors weave the dance of the fae into battle, each step a blur of grace and death entwined.",
+    "languages": "Common, Elven, Sylvan",
     "attributes": {
       "str": 10,
       "agi": 19,
@@ -167,7 +167,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue, Common, Primordial, Sylvan Many among the beast races believe that by mastering the wild forms of the creatures they resemble, they may find mastery over the beasts within themselves.",
+    "languages": "Beastongue, Common, Primordial, Sylvan",
     "attributes": {
       "str": 16,
       "agi": 12,
@@ -215,6 +215,11 @@
         "name": "Perception",
         "bonus": 15,
         "key": "perception"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 20,
+        "key": "spellcraft"
       },
       {
         "name": "Survival",
@@ -304,7 +309,7 @@
       "Fire"
     ],
     "weaknesses": [],
-    "languages": "Beastongue, Common, Elven, Sylvan, Primordial Revered as the wisest druid of the Faewood, she guides the secret village of Myrth with a calm hand and ancient wisdom.",
+    "languages": "Beastongue, Common, Elven, Sylvan, Primordial",
     "attributes": {
       "str": 14,
       "agi": 16,
@@ -347,6 +352,11 @@
         "name": "Perception",
         "bonus": 16,
         "key": "perception"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 23,
+        "key": "spellcraft"
       },
       {
         "name": "Survival",
@@ -433,7 +443,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common, Infernal Many reach for the dark powers, lured by whispers of wealth, influence, and eternal life—yet few ever receive what was promised.",
+    "languages": "Common, Infernal",
     "attributes": {
       "str": 8,
       "agi": 14,
@@ -483,6 +493,11 @@
         "name": "Persuasion",
         "bonus": 14,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 17,
+        "key": "spellcraft"
       }
     ],
     "description": "Many reach for the dark powers, lured by whispers of wealth, influence, and eternal life—yet few ever receive what was promised.",
@@ -550,7 +565,8 @@
       "Fear Effects",
       "Paralysis",
       "Poison",
-      "Stuns Toad",
+      "Stuns",
+      "Toad",
       "Zombify"
     ],
     "resistances": [],
@@ -558,7 +574,7 @@
       "Holy",
       "Fire"
     ],
-    "languages": "Common, Infernal The most devout acolytes may even receive the Blood Kiss. Little do they realize it binds them further to their master’s will… as an obedient spawn.",
+    "languages": "Common, Infernal",
     "attributes": {
       "str": 16,
       "agi": 18,
@@ -611,6 +627,11 @@
         "name": "Persuasion",
         "bonus": 17,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 15,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -701,7 +722,7 @@
       "Fire",
       "Holy"
     ],
-    "languages": "Common, Infernal Time has stripped these ancient vampyres of reason, leaving only madness and an insatiable bloodlust. Now, they roam as feral monsters, ruled by instinct alone.",
+    "languages": "Common, Infernal",
     "attributes": {
       "str": 22,
       "agi": 20,
@@ -751,6 +772,11 @@
         "name": "Persuasion",
         "bonus": 24,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 22,
+        "key": "spellcraft"
       },
       {
         "name": "Survival",
@@ -854,7 +880,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Celestial, Common, Dwarven, Elven, Infernal Hidden from the eyes of the living, these powerful undead dwell in shadow, guiding death-worshipping cults with a silent, malevolent will.",
+    "languages": "Celestial, Common, Dwarven, Elven, Infernal",
     "attributes": {
       "str": 10,
       "agi": 13,
@@ -907,6 +933,11 @@
         "name": "Smithing",
         "bonus": 23,
         "key": "smithing"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 28,
+        "key": "spellcraft"
       },
       {
         "name": "Unarmed",
@@ -998,7 +1029,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Celestial, Common, Infernal In the name of the goddess, these humble healers labor day and night, mending the sick and offering solace to all in need.",
+    "languages": "Celestial, Common, Infernal",
     "attributes": {
       "str": 11,
       "agi": 8,
@@ -1041,6 +1072,11 @@
         "name": "Perception",
         "bonus": 10,
         "key": "perception"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 15,
+        "key": "spellcraft"
       },
       {
         "name": "Survival",
@@ -1106,7 +1142,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Celestial, Common The holy knights of Lagryss stand as the kingdom’s unwavering shield—defenders of crown and its people.",
+    "languages": "Celestial, Common",
     "attributes": {
       "str": 18,
       "agi": 10,
@@ -1133,9 +1169,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "1-handed",
         "bonus": 20,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Athletics",
@@ -1161,6 +1197,11 @@
         "name": "Ride",
         "bonus": 11,
         "key": "ride"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 18,
+        "key": "spellcraft"
       },
       {
         "name": "Unarmed",
@@ -1252,7 +1293,7 @@
       "Dark"
     ],
     "weaknesses": [],
-    "languages": "Celestial, Common, Elven, Infernal High-ranking clerics of the Hieratium Order, they serve beneath the Supreme Patriarch himself, entrusted with the governance and spiritual guidance of their diocese. Only the most devout and righteous are chosen to bear such sacred responsibility.",
+    "languages": "Celestial, Common, Elven, Infernal",
     "attributes": {
       "str": 10,
       "agi": 10,
@@ -1300,6 +1341,11 @@
         "name": "Persuasion",
         "bonus": 15,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 25,
+        "key": "spellcraft"
       },
       {
         "name": "Survival",
@@ -1391,7 +1437,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue, Common Hardened by the streets, these thugs thrive in the cutthroat world of the slums, where strength and cunning mean survival.",
+    "languages": "Beastongue, Common",
     "attributes": {
       "str": 13,
       "agi": 11,
@@ -1411,9 +1457,9 @@
     ],
     "skills": [
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 12,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Athletics",
@@ -1481,7 +1527,7 @@
       "Electric"
     ],
     "weaknesses": [],
-    "languages": "Beastongue, Common, Goblin Quick of hand and quicker of wit, these criminals take whatever they can. A few steal to survive—but most, simply because they want more.",
+    "languages": "Beastongue, Common, Goblin",
     "attributes": {
       "str": 10,
       "agi": 18,
@@ -1580,10 +1626,10 @@
     "breakThreshold": 23,
     "immunities": [],
     "resistances": [
-      "Electric Parry Main-Gauche +22/20*"
+      "Electric"
     ],
     "weaknesses": [],
-    "languages": "Beastongue, Common These violent outlaws prey on unsuspecting travelers.",
+    "languages": "Beastongue, Common",
     "attributes": {
       "str": 12,
       "agi": 18,
@@ -1704,7 +1750,8 @@
     "sourcePage": 266,
     "profileLine": "Corrupt Evil Medium Human Rogue 5/ Warrior 2/Sabreur 2",
     "species": "Human",
-    "classLevels": "Rogue 5/ Warrior 2/Sabreur 2"
+    "classLevels": "Rogue 5/ Warrior 2/Sabreur 2",
+    "parry": "Main-Gauche +22/20*"
   },
   {
     "name": "Assassin",
@@ -1733,7 +1780,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common, Elven, Goblin, Infernal Silent as shadows and deadly as a whisper, these blades in the dark are among the world’s most elite killers.",
+    "languages": "Common, Elven, Goblin, Infernal",
     "attributes": {
       "str": 14,
       "agi": 19,
@@ -1878,7 +1925,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Goblin, Orcish* The lowest ranking minions in the Badlands’ armies—if soldiers they can be called. Their orcish masters discard them like broken tools, caring more for their rusted weapons than for the lives they waste.",
+    "languages": "Goblin, Orcish*",
     "attributes": {
       "str": 11,
       "agi": 15,
@@ -1905,9 +1952,9 @@
     ],
     "skills": [
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 7,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Perception",
@@ -1970,7 +2017,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Goblin* , Orcish The fierce heart of the orcish hordes, these warriors clash with brutal fury, fueled by bloodlust and an insatiable hunger for plunder.",
+    "languages": "Goblin* , Orcish",
     "attributes": {
       "str": 17,
       "agi": 13,
@@ -1997,9 +2044,9 @@
     ],
     "skills": [
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 11,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Athletics",
@@ -2056,7 +2103,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Goblin* , Orcish Driven mad by bloodlust, these orcs tear through enemy lines with savage, reckless fury.",
+    "languages": "Goblin* , Orcish",
     "attributes": {
       "str": 20,
       "agi": 15,
@@ -2083,9 +2130,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "2-handed",
         "bonus": 20,
-        "key": ""
+        "key": "two-handed"
       },
       {
         "name": "Athletics",
@@ -2157,7 +2204,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common, Goblin, Infernal, Orc Among the mages of the Badlands, infernal pacts are a common, desperate currency—where souls are cheap, and the price paid all too often regretted.",
+    "languages": "Common, Goblin, Infernal, Orc",
     "attributes": {
       "str": 6,
       "agi": 15,
@@ -2202,6 +2249,11 @@
         "name": "Perception",
         "bonus": 14,
         "key": "perception"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 22,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -2284,7 +2336,7 @@
     "weaknesses": [
       "Cold"
     ],
-    "languages": "Draconic, Goblin* , Orcish With brutal strength, these orcs tame the savage dragons of the Badlands, bending the beasts to their will as unstoppable war mounts.",
+    "languages": "Draconic, Goblin* , Orcish",
     "attributes": {
       "str": 20,
       "agi": 12,
@@ -2311,9 +2363,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "2-handed",
         "bonus": 20,
-        "key": ""
+        "key": "two-handed"
       },
       {
         "name": "Athletics",
@@ -2408,7 +2460,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common, Dwarven, Elven, Gnomish Apprentices of the arcane, they begin their journey into the secrets of magick, guided by the hands of seasoned mages.",
+    "languages": "Common, Dwarven, Elven, Gnomish",
     "attributes": {
       "str": 10,
       "agi": 13,
@@ -2461,6 +2513,11 @@
         "name": "Perception",
         "bonus": 10,
         "key": "perception"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 15,
+        "key": "spellcraft"
       }
     ],
     "description": "Apprentices of the arcane, they begin their journey into the secrets of magick, guided by the hands of seasoned mages.",
@@ -2520,7 +2577,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common, Dwarven, Elven, Gnomish From childhood, these arcane warriors are forged to oppose magick in every guise, guardians sworn to uphold peace and order within the hallowed halls of the Silvered Tower.",
+    "languages": "Common, Dwarven, Elven, Gnomish",
     "attributes": {
       "str": 16,
       "agi": 10,
@@ -2540,9 +2597,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "1-handed",
         "bonus": 18,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Alchemy",
@@ -2568,6 +2625,11 @@
         "name": "Smithing",
         "bonus": 12,
         "key": "smithing"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 18,
+        "key": "spellcraft"
       },
       {
         "name": "Unarmed",
@@ -2641,7 +2703,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common, Dwarven, Elven, Gnomish, Primordial As spiritual guides, they safeguard the fading rites and traditions of the old gods, striving to keep their ancient faiths alive.",
+    "languages": "Common, Dwarven, Elven, Gnomish",
     "attributes": {
       "str": 7,
       "agi": 14,
@@ -2689,6 +2751,11 @@
         "name": "Persuasion",
         "bonus": 13,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 25,
+        "key": "spellcraft"
       }
     ],
     "description": "Primordial As spiritual guides, they safeguard the fading rites and traditions of the old gods, striving to keep their ancient faiths alive.",
@@ -2773,7 +2840,7 @@
       "Holy"
     ],
     "weaknesses": [],
-    "languages": "Beastongue, Celestial, Common, Draconic, Dwarven, Elven, Giant, Gnomish, Infernal, Primordial, Sylvan Counted among the Arcanum’s highest-ranking magi, they command respect for their profound knowledge and arcane mastery. Rarely seen beyond their sanctum, their pursuits overshadow the mundane affairs of the world.",
+    "languages": "Beastongue, Celestial, Common, Draconic, Dwarven, Elven, Giant, Gnomish, Infernal, Primordial",
     "attributes": {
       "str": 7,
       "agi": 14,
@@ -2826,6 +2893,11 @@
         "name": "Persuasion",
         "bonus": 12,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 27,
+        "key": "spellcraft"
       }
     ],
     "description": "Sylvan Counted among the Arcanum’s highest-ranking magi, they command respect for their profound knowledge and arcane mastery. Rarely seen beyond their sanctum, their pursuits overshadow the mundane affairs of the world.",
@@ -2907,7 +2979,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common Serving as the vigilant eyes of Val’Daera, these men make up the city watch—protecting the streets and gates of towns and settlements throughout the many human kingdoms.",
+    "languages": "Common",
     "attributes": {
       "str": 14,
       "agi": 11,
@@ -2934,14 +3006,14 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "1-handed",
         "bonus": 10,
-        "key": ""
+        "key": "one-handed"
       },
       {
-        "name": "handed",
+        "name": "2-handed",
         "bonus": 15,
-        "key": ""
+        "key": "two-handed"
       },
       {
         "name": "Athletics",
@@ -3000,7 +3072,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common, Dwarven, Beastongue, Elven, Gnomish, Goblin, Sylvan From bustling street stalls to sturdy storefronts, these common folk keep the wheels of commerce turning.",
+    "languages": "Common, Dwarven, Beastongue, Elven",
     "attributes": {
       "str": 8,
       "agi": 9,
@@ -3103,7 +3175,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common Perched atop the walls and in the soaring towers above the city, these vigilant crossbowmen stand watch, ever alert for threats on the horizon.",
+    "languages": "Common",
     "attributes": {
       "str": 11,
       "agi": 14,
@@ -3211,7 +3283,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common, Elven, Sylvan No tavern is complete without a minstrel, weaving songs and tales of love, tragedy, and heroism to ease the weary hearts of its patrons.",
+    "languages": "Common, Elven, Sylvan",
     "attributes": {
       "str": 12,
       "agi": 14,
@@ -3319,7 +3391,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common, Dwarven As leader of the local guard, this battle-hardened veteran navigates both criminals and politicians with equal resolve. Always flanked by guards and sentries, he commands respect and caution.",
+    "languages": "Common, Dwarven",
     "attributes": {
       "str": 15,
       "agi": 15,
@@ -3339,9 +3411,9 @@
     ],
     "skills": [
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 16,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Athletics",
@@ -3420,7 +3492,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common Bound by chivalry and honor, these noble warriors are nonetheless impetuous, fearlessly plunging headfirst into the heart of battle.",
+    "languages": "Common",
     "attributes": {
       "str": 16,
       "agi": 12,
@@ -3454,14 +3526,14 @@
     ],
     "skills": [
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 16,
-        "key": ""
+        "key": "one-handed"
       },
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 16,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Athletics",
@@ -3547,7 +3619,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue, Celestial, Common, Dwarven, Elven, Gnomish Though they prefer the game of politics, these individuals are formidable with bow and blade, able to silence even the most daring brigand.",
+    "languages": "Beastongue, Celestial, Common",
     "attributes": {
       "str": 11,
       "agi": 15,
@@ -3675,11 +3747,11 @@
     "dr": 10,
     "breakThreshold": 36,
     "immunities": [
-      "Stuns Block War-Door +22"
+      "Stuns"
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue, Common Shaped by violence and cheered by bloodthirsty crowds, this underhanded brawler fights with relentless fury to secure victory—no matter the price.",
+    "languages": "Beastongue, Common",
     "attributes": {
       "str": 20,
       "agi": 16,
@@ -3706,9 +3778,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "1-handed",
         "bonus": 20,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Athletics",
@@ -3765,7 +3837,8 @@
     "sourcePage": 275,
     "profileLine": "Corrupt Neutral Medium Gawro Warrior 7/Gladiator 3",
     "species": "Gawro",
-    "classLevels": "Warrior 7/Gladiator 3"
+    "classLevels": "Warrior 7/Gladiator 3",
+    "block": "War-Door +22"
   },
   {
     "name": "Werewolf (werewolf form)",
@@ -3792,7 +3865,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common (cannot speak in werewolf form) Under the moon’s pale light, the curse of lycanthropy stirs the beast within, calling its victims to forsake reason and embrace their primal nature.",
+    "languages": "Common (cannot speak in werewolf form)",
     "attributes": {
       "str": 19,
       "agi": 13,
@@ -3896,7 +3969,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Common (cannot speak in werewolf form) Some lycans lose themselves entirely to the beast within, their human forms lost forever to the wild.",
+    "languages": "Common (cannot speak in werewolf form)",
     "attributes": {
       "str": 17,
       "agi": 16,

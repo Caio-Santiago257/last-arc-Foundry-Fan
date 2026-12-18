@@ -630,7 +630,7 @@
     "weaknesses": [
       "Blunt"
     ],
-    "languages": "Primordial Serene spirits that linger in quiet watch over the ancient ruins of Al-Sabrah.",
+    "languages": "Primordial",
     "attributes": {
       "str": 24,
       "agi": 10,
@@ -736,7 +736,7 @@
     "weaknesses": [
       "Cold"
     ],
-    "languages": "Primordial Brief-lived spirits, burning fiercely and fading quickly.",
+    "languages": "Primordial",
     "attributes": {
       "str": 18,
       "agi": 20,
@@ -840,7 +840,7 @@
       "Holy"
     ],
     "weaknesses": [],
-    "languages": "Primordial Once sacred spirits of Lynuria, now scorned for their wild and vexing nature.",
+    "languages": "Primordial",
     "attributes": {
       "str": 20,
       "agi": 22,
@@ -947,7 +947,7 @@
     "weaknesses": [
       "Fire"
     ],
-    "languages": "Primordial Spirits as cold and unfeeling as the Dread himself.",
+    "languages": "Primordial",
     "attributes": {
       "str": 25,
       "agi": 11,
@@ -1057,7 +1057,7 @@
     "weaknesses": [
       "Blunt"
     ],
-    "languages": "Primordial Majestic giants roaming the Highlands’ mountains, rumored gentler than their kin—though few live to confirm it.",
+    "languages": "Primordial",
     "attributes": {
       "str": 34,
       "agi": 8,
@@ -1196,7 +1196,7 @@
     "weaknesses": [
       "Cold"
     ],
-    "languages": "Primordial Ancient, ferocious elementals ravaging southern mountains—some say they punish orcs for failing the Raging Flame.",
+    "languages": "Primordial",
     "attributes": {
       "str": 30,
       "agi": 14,
@@ -1332,7 +1332,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Primordial Tempestuous colossi who terrorize the Dark Isles’ coasts—their arrival marked by sudden shifts in the Shattered Sea’s winds.",
+    "languages": "Primordial",
     "attributes": {
       "str": 26,
       "agi": 18,
@@ -1471,7 +1471,7 @@
     "weaknesses": [
       "Fire"
     ],
-    "languages": "Primordial Ancient beings haunting the northern wastes—a relentless threat to the dwarves of the northern holds.",
+    "languages": "Primordial",
     "attributes": {
       "str": 30,
       "agi": 11,

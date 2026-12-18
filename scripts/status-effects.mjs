@@ -28,12 +28,25 @@ export const RULE_STATUS_EFFECTS = [
 const ALIASES = {
   blind: "blinded", blindness: "blinded", confusion: "confused", disease: "diseased", drench: "drenched",
   oil: "oiled", paralysis: "paralysed", petrify: "petrified", poison: "poisoned", silence: "silenced",
-  sleep: "sleeping", slow: "slowed", zombify: "zombified"
+  sleep: "sleeping", slow: "slowed", zombify: "zombified", stun: "stunned", stuns: "stunned"
 };
 export const canonicalRuleStatus = value => {
   const key = String(value ?? "").toLowerCase().replace(/[\s_-]/g, "");
   return ALIASES[key] ?? key;
 };
+/** True when the actor's immunities (bestiary text, Aeon rules or gear) block this status. */
+export function actorImmuneToStatus(actor, status) {
+  const id = canonicalRuleStatus(status);
+  const combat = actor?.system?.combat ?? {};
+  const immunities = [combat.immunities, combat.equipmentImmunities]
+    .flatMap(value => Array.isArray(value) ? value : String(value ?? "").split(/[,;\n]+/))
+    .map(value => canonicalRuleStatus(String(value).trim())).filter(Boolean);
+  if (immunities.includes("all") || immunities.includes(id)) return true;
+  if (combat.equipmentAllStatusImmunities) return true;
+  const mind = ["charmed", "confused", "fear", "muddle", "sleeping"];
+  if ((combat.equipmentMindEffectImmunity || immunities.includes("mindeffects")) && mind.includes(id)) return true;
+  return false;
+}
 const localize = key => game.i18n.localize(`LA.${key}`);
 const statusForEffect = effect => canonicalRuleStatus(effect.getFlag(SYSTEM_ID, "ruleStatus")
   ?? effect.getFlag(SYSTEM_ID, "condition")

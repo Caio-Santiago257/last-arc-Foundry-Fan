@@ -251,7 +251,7 @@
       "Slashing"
     ],
     "weaknesses": [
-      "Fire Block Heater Shield +17"
+      "Fire"
     ],
     "languages": "",
     "attributes": {
@@ -273,9 +273,9 @@
     ],
     "skills": [
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 17,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Perception",
@@ -319,7 +319,8 @@
     "sourcePage": 314,
     "profileLine": "Neutral Medium Construct 6; Defensive",
     "species": "Constructs",
-    "classLevels": ""
+    "classLevels": "",
+    "block": "Heater Shield +17"
   },
   {
     "name": "Mimic",
@@ -862,9 +863,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "2-handed",
         "bonus": 24,
-        "key": ""
+        "key": "two-handed"
       },
       {
         "name": "Perception",

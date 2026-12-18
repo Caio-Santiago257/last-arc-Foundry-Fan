@@ -2,7 +2,16 @@
 
 Unofficial Foundry VTT system framework for Last Arc: Tactics Analogue. This release provides structured race, class, Technick, Performance, Magick, and advanced-class talent records with automation for character calculations and supported effects. The repository includes the system's structured rule data and user-provided FFXIV-inspired icon assets in `assets/ffxiv-icons/`.
 
-**Current stable release: 1.8.1** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+**Current stable release: 1.9.0** — Foundry VTT 13 compatible. The setup screen uses the official Last Arc cover at `assets/last-arc-background.webp`.
+
+## Version 1.9.0
+
+- New one-page monster and Aeon sheet ("bestiary scan"): portrait tied to HP/MP gauges (HP green above 70%, yellow 31–70%, red at 30% or less), attributes with modifiers and what each one feeds, defences, Break Gauge, protections as coloured chips, attacks with to-hit and damage, abilities with full text, spells with MP cost, gear, loot and steal.
+- Boss mode: the GM ticks "Boss" on a monster and every client sees a JRPG boss HP bar at the top of the screen while its token is on the scene (players see the percentage, the GM sees the numbers). Client setting "Boss bar" hides it.
+- Aeons: all Aeons now carry the rulebook's universal immunities; the sheet explains that Aeons have no attributes and their numbers come from the Summoner level table, which can be changed on the sheet.
+- Status effects respect immunities when applied from the sheet (and "Mind effects"/"Stuns" immunities now block the matching statuses from spells).
+- Status effects on monsters now affect their derived numbers (they were ignored before).
+- Bestiary data fixes: 28 spellcasting monsters were missing their Spellcraft skill; shield Block/Parry text that had leaked into immunities, resistances or weaknesses was moved out; Minotaur and Succubus protections cleaned; languages no longer repeat the description; "1-handed"/"2-handed"/"Light weapon" skills restored.
 
 ## Version 1.8.1
 

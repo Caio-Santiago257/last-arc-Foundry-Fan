@@ -32,7 +32,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Common, Infernal Cowardly daemons that feed on others’ magical essence.",
+    "languages": "Common, Infernal",
     "attributes": {
       "str": 10,
       "agi": 17,
@@ -80,6 +80,11 @@
         "name": "Perception",
         "bonus": 8,
         "key": "perception"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 13,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -253,7 +258,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Common, Infernal Wicked daemons that mimic the statues guarding Val’ daera’s castles and cathedrals.",
+    "languages": "Common, Infernal",
     "attributes": {
       "str": 15,
       "agi": 14,
@@ -358,7 +363,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Celestial, Common, Draconic, Infernal Accursed daemons that feast on living souls.",
+    "languages": "Celestial, Common, Draconic, Infernal",
     "attributes": {
       "str": 22,
       "agi": 13,
@@ -415,6 +420,11 @@
         "key": "persuasion"
       },
       {
+        "name": "Spellcraft",
+        "bonus": 17,
+        "key": "spellcraft"
+      },
+      {
         "name": "Stealth",
         "bonus": 10,
         "key": "stealth"
@@ -466,7 +476,7 @@
     "mp": 70,
     "initiativeDie": "1d8",
     "speed": "6, Fly 10 (hover)",
-    "senses": "Dark Vision;",
+    "senses": "Dark Vision; Passive Perception 24",
     "passivePerception": 24,
     "ref": 25,
     "flatFootedRef": 20,
@@ -485,19 +495,9 @@
       "Cold"
     ],
     "weaknesses": [
-      "of men",
-      "feeding on their lust and lifeforce. HP 100 MP 70 Init d8 Speed 6",
-      "Fly 10 (hover) Senses Dark Vision",
-      "Passive Perception 24 Defence Ref 25 (flat-footed 20)",
-      "Fort 25",
-      "Will 24 DR 10",
-      "Threshold 25 Immunity Dark",
-      "Electric",
-      "Fire",
-      "Poison",
-      "Toad Resistance Cold Weakness Holy"
+      "Holy"
     ],
-    "languages": "Celestial, Common, Draconic, Elven, Infernal Daemonic temptresses who prey on weakness of men, feeding on their lust and lifeforce.",
+    "languages": "Celestial, Common, Draconic, Elven, Infernal",
     "attributes": {
       "str": 13,
       "agi": 21,
@@ -630,7 +630,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Celestial, Infernal These fell steeds haunt the border between worlds, shifting in and out of their ghostly, incorporeal form.",
+    "languages": "Celestial, Infernal",
     "attributes": {
       "str": 31,
       "agi": 18,
@@ -768,9 +768,9 @@
       "Cold"
     ],
     "weaknesses": [
-      "Holy Block Daemon Shield +26"
+      "Holy"
     ],
-    "languages": "Celestial, Common, Draconic, Elven, Infernal Fierce daemons who strangely retain traces of their angelic past. Some wonder if they are truly fallen—or still destined for redemption before the Goddess.",
+    "languages": "Celestial, Common, Draconic, Elven, Infernal",
     "attributes": {
       "str": 20,
       "agi": 23,
@@ -797,9 +797,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "1-handed",
         "bonus": 22,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Acrobatics",
@@ -871,7 +871,8 @@
     "sourcePage": 348,
     "profileLine": "Pure Evil Medium Infernal 14; Aggressive",
     "species": "Infernals",
-    "classLevels": ""
+    "classLevels": "",
+    "block": "Daemon Shield +26"
   },
   {
     "name": "Behemoth",
@@ -1049,7 +1050,7 @@
     "weaknesses": [
       "Holy"
     ],
-    "languages": "Celestial, Common, Draconic, Dwarven, Elven, Orcish, Infernal Fearsome infernal lieutenants commanding abyssal armies, driving dark minions with ruthless authority.",
+    "languages": "Celestial, Common, Draconic, Dwarven, Elven, Orcish, Infernal",
     "attributes": {
       "str": 37,
       "agi": 29,
@@ -1069,9 +1070,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "1-handed",
         "bonus": 32,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Acrobatics",
@@ -1122,6 +1123,11 @@
         "name": "Persuasion",
         "bonus": 22,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 32,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",

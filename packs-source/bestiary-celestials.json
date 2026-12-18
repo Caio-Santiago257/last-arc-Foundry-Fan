@@ -35,7 +35,7 @@
     "weaknesses": [
       "Dark"
     ],
-    "languages": "Celestial, Draconic, Infernal; Truespeech Ever vigilant, these silent protectors are sent from above to shield the faithful.",
+    "languages": "Celestial, Draconic, Infernal; Truespeech",
     "attributes": {
       "str": 16,
       "agi": 17,
@@ -55,9 +55,9 @@
     ],
     "skills": [
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 17,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Acrobatics",
@@ -93,6 +93,11 @@
         "name": "Persuasion",
         "bonus": 13,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 17,
+        "key": "spellcraft"
       },
       {
         "name": "Unarmed",
@@ -165,9 +170,9 @@
       "Dark"
     ],
     "weaknesses": [
-      "Dark Block Duelling Buckler +25"
+      "Dark"
     ],
-    "languages": "Celestial, Draconic, Infernal; Truespeech Known as weeping angels, they veil their faces to prevent souls from mistaking them for goddesses—lest they commit sacrilege.",
+    "languages": "Celestial, Draconic, Infernal; Truespeech",
     "attributes": {
       "str": 20,
       "agi": 22,
@@ -197,6 +202,11 @@
         "key": "athletics"
       },
       {
+        "name": "Light Weapon",
+        "bonus": 23,
+        "key": "light-weapon"
+      },
+      {
         "name": "Lore (mystic)",
         "bonus": 16,
         "key": "lore-mystic"
@@ -212,11 +222,6 @@
         "key": ""
       },
       {
-        "name": "Light Weapon",
-        "bonus": 23,
-        "key": "light-weapon"
-      },
-      {
         "name": "Perception",
         "bonus": 17,
         "key": "perception"
@@ -225,6 +230,11 @@
         "name": "Persuasion",
         "bonus": 15,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 22,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -271,7 +281,8 @@
     "steal": "Moondust (5%), Angel Feather (20%), Holy Water (50%)",
     "sourcePage": 310,
     "species": "Celestials",
-    "classLevels": ""
+    "classLevels": "",
+    "block": "Duelling Buckler +25"
   },
   {
     "name": "Cherubim",
@@ -309,7 +320,7 @@
     "weaknesses": [
       "Dark"
     ],
-    "languages": "Celestial, Draconic, Infernal; Truespeech Mighty celestial beings who descend from the skies with resounding trumpets and proclamations, heralding fate and divine judgment.",
+    "languages": "Celestial, Draconic, Infernal; Truespeech",
     "attributes": {
       "str": 19,
       "agi": 17,
@@ -329,9 +340,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "1-handed",
         "bonus": 22,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Acrobatics",
@@ -362,6 +373,11 @@
         "name": "Persuasion",
         "bonus": 18,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 23,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -448,9 +464,9 @@
       "Fire"
     ],
     "weaknesses": [
-      "Dark Block Flame Shield +32"
+      "Dark"
     ],
-    "languages": "Celestial, Draconic, Infernal; Truespeech Eyes ablaze with flame and wings stained by the blood of the wicked—meeting their gaze means your fate is sealed.",
+    "languages": "Celestial, Draconic, Infernal; Truespeech",
     "attributes": {
       "str": 30,
       "agi": 27,
@@ -470,19 +486,19 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "1-handed",
         "bonus": 24,
-        "key": ""
-      },
-      {
-        "name": "Athletics",
-        "bonus": 24,
-        "key": "athletics"
+        "key": "one-handed"
       },
       {
         "name": "Acrobatics",
         "bonus": 22,
         "key": "acrobatics"
+      },
+      {
+        "name": "Athletics",
+        "bonus": 24,
+        "key": "athletics"
       },
       {
         "name": "Disable",
@@ -508,6 +524,11 @@
         "name": "Persuasion",
         "bonus": 20,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 29,
+        "key": "spellcraft"
       },
       {
         "name": "Unarmed",
@@ -567,6 +588,7 @@
     "sourcePage": 312,
     "profileLine": "Pure Good Large Celestial 18; Helpful/Aggressive",
     "species": "Celestials",
-    "classLevels": ""
+    "classLevels": "",
+    "block": "Flame Shield +32"
   }
 ]

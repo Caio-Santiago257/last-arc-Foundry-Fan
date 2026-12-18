@@ -24,7 +24,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue Vicious yet cowardly, these mongrels strike only when their numbers give them the advantage.",
+    "languages": "Beastongue",
     "attributes": {
       "str": 9,
       "agi": 13,
@@ -133,7 +133,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue Helpful to lone travelers but easily frightened, these creatures flee from larger groups.",
+    "languages": "Beastongue",
     "attributes": {
       "str": 14,
       "agi": 16,
@@ -238,7 +238,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue, Primordial One of the terrors of the Sphallien Sea, these creatures use their haunting song to lure sailors to a watery doom.",
+    "languages": "Beastongue, Primordial",
     "attributes": {
       "str": 10,
       "agi": 17,
@@ -344,11 +344,11 @@
     "breakThreshold": 21,
     "immunities": [
       "Confusion",
-      "Disease Block Spiked Pavis +18"
+      "Disease"
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue Rapacious brutes who hunt in packs, ganging up on weaker prey. The scent of blood drives them into a frenzied rage.",
+    "languages": "Beastongue",
     "attributes": {
       "str": 18,
       "agi": 14,
@@ -368,9 +368,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "1-handed",
         "bonus": 17,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Acrobatics",
@@ -420,7 +420,8 @@
     "sourcePage": 304,
     "profileLine": "Corrupt Neutral Medium Beastkin 7; Aggressive",
     "species": "Beastkin",
-    "classLevels": ""
+    "classLevels": "",
+    "block": "Spiked Pavis +18"
   },
   {
     "name": "Satyr",
@@ -449,7 +450,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue, Sylvan Mischievous tricksters who prey on those fooled into thinking they’re the gentler faun.",
+    "languages": "Beastongue, Sylvan",
     "attributes": {
       "str": 14,
       "agi": 15,
@@ -555,11 +556,11 @@
     "dr": 10,
     "breakThreshold": 30,
     "immunities": [
-      "Toad Block Heater Shield +21"
+      "Toad"
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue, Common Valiant warriors who charge fearlessly into battle, driven solely by the desire for victory.",
+    "languages": "Beastongue, Common",
     "attributes": {
       "str": 24,
       "agi": 12,
@@ -586,9 +587,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "1-handed",
         "bonus": 21,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Athletics",
@@ -643,7 +644,8 @@
     "sourcePage": 305,
     "profileLine": "Pure Neutral Large Beastkin 9; Helpful/Territorial",
     "species": "Beastkin",
-    "classLevels": ""
+    "classLevels": "",
+    "block": "Heater Shield +21"
   },
   {
     "name": "Harpy",
@@ -675,7 +677,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue, Truespeech Accursed beasts that terrorize the Knorhing Highlands, ruled by their dark queen, Garuda.",
+    "languages": "Beastongue, Truespeech",
     "attributes": {
       "str": 10,
       "agi": 20,
@@ -785,7 +787,7 @@
     "weaknesses": [
       "Electric"
     ],
-    "languages": "Beastongue The serpentfolk of the Faewood’s lakes and ponds, they lure the lost to watery graves with enchanting cunning.",
+    "languages": "Beastongue",
     "attributes": {
       "str": 18,
       "agi": 24,
@@ -805,9 +807,9 @@
     ],
     "skills": [
       {
-        "name": "Light",
+        "name": "Light weapon",
         "bonus": 21,
-        "key": ""
+        "key": "light-weapon"
       },
       {
         "name": "Lore (terrestrial)",
@@ -892,7 +894,7 @@
     ],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue, Common Elite warriors who wield siege weapons with ease, charging into battle with formidable power.",
+    "languages": "Beastongue, Common",
     "attributes": {
       "str": 23,
       "agi": 12,
@@ -1015,7 +1017,7 @@
     "weaknesses": [
       "Electric"
     ],
-    "languages": "Beastongue Serpentine rulers of the Labyrinth’s twisting depths.",
+    "languages": "Beastongue",
     "attributes": {
       "str": 22,
       "agi": 23,
@@ -1127,18 +1129,9 @@
       "Paralysis",
       "Petrify"
     ],
-    "resistances": [
-      "to all physical damage for the duration of the encounter. This effect may be dispelled",
-      "in which case",
-      "the minotaur may not use this ability again for 1d4+1 turns. Bulldoze: The minotaur is treated as having the Trample technick and is treated as both mount and rider while charging. Additionally",
-      "any creature the minotaur tramples is knocked prone",
-      "even if they took half damage. Butcher’s Grip: The minotaur may treat large weapons as 2-handed weapons",
-      "despite their size. Second Skin: Minotaurs are never treated as encumbered by heavy armour. Skewer: Whenever the minotaur successfully hits a target with its gore attack at the end of a charge",
-      "it deals +1 damage die. Additionally",
-      "the damage ignores all non-magickal DR."
-    ],
+    "resistances": [],
     "weaknesses": [],
-    "languages": "Beastongue Hulking brutes who patrol the Labyrinth’s narrow halls, crushing all who cross their path.",
+    "languages": "Beastongue",
     "attributes": {
       "str": 23,
       "agi": 10,
@@ -1165,9 +1158,9 @@
     ],
     "skills": [
       {
-        "name": "handed",
+        "name": "2-handed",
         "bonus": 21,
-        "key": ""
+        "key": "two-handed"
       },
       {
         "name": "Athletics",

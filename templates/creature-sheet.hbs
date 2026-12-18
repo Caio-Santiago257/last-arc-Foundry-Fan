@@ -1,0 +1,256 @@
+<form class="la-sheet la-creature {{#if c.isAeon}}is-aeon{{else}}is-monster{{/if}} {{#if c.isBoss}}is-boss{{/if}}" autocomplete="off">
+  <div class="lac-backdrop" aria-hidden="true"><div class="lac-backdrop-cover"></div><div class="lac-backdrop-runes"></div></div>
+
+  {{!-- ══ Hero band: portrait tied to HP / MP ══ --}}
+  <header class="lac-hero">
+    <div class="lac-portrait {{#if c.defaultPortrait}}is-default{{/if}}">
+      <div class="lac-portrait-frame"><img src="{{c.img}}" data-edit="img" alt="{{c.name}}" title="{{localize 'LA.Creature.ChangePortrait'}}"></div>
+      <div class="lac-crest" title="{{#if c.isAeon}}{{localize 'LA.SummonerClassLevel'}}{{else}}{{localize 'LA.Level'}}{{/if}}"><small>{{#if c.isAeon}}{{localize "LA.Creature.SummonerShort"}}{{else}}{{localize "LA.Creature.LevelShort"}}{{/if}}</small><b>{{c.level}}</b></div>
+      {{#if c.isBoss}}<div class="lac-boss-ribbon">{{localize "LA.Creature.BossTag"}}</div>{{/if}}
+    </div>
+
+    <div class="lac-hero-main">
+      <div class="lac-titleline">
+        <div class="lac-name-wrap">
+          <input class="lac-name {{#if c.longName}}is-long{{/if}}" name="name" type="text" value="{{c.name}}" spellcheck="false">
+          <div class="lac-tags">{{#each c.tags as |tag|}}<span>{{tag}}</span>{{/each}}{{#if c.classLevels}}<span class="lac-tag-class">{{c.classLevels}}</span>{{/if}}</div>
+        </div>
+        {{#if c.isAeon}}
+          <div class="lac-rank lac-rank-aeon">
+            <label><small>{{localize "LA.SummonerClassLevel"}}</small>
+              <select class="lac-aeon-level" {{#unless c.editable}}disabled{{/unless}}>{{#each c.aeon.levels as |row|}}<option value="{{row.level}}" {{#if row.selected}}selected{{/if}}>{{row.level}}</option>{{/each}}</select>
+            </label>
+            <div><small>{{localize "LA.AeonSummonCost"}}</small><b>{{c.aeon.summonCost}} <i>MP</i></b></div>
+          </div>
+        {{else}}
+          <div class="lac-rank">
+            <div><small>CR</small><b>{{c.cr}}</b></div>
+            <div><small>XP</small><b>{{c.xp}}</b></div>
+          </div>
+        {{/if}}
+      </div>
+
+      <div class="lac-gauge lac-hp" data-state="{{c.hp.state}}">
+        <span class="lac-gauge-label">HP</span>
+        <div class="lac-bar"><div class="lac-bar-fill" style="width: {{c.hp.percent}}%"></div><div class="lac-bar-shine"></div></div>
+        <div class="lac-gauge-num">
+          <button type="button" class="resource-control" data-resource="resources.hp" data-delta="-1" aria-label="−1">−</button>
+          <input class="lac-hp-input" type="text" name="system.resources.hp.value" value="{{c.hp.value}}" data-current="{{c.hp.value}}" data-dtype="Number" title="{{localize 'LA.Creature.HpInputHint'}}">
+          <span>/</span>
+          {{#if c.hp.maxPath}}<input type="number" name="{{c.hp.maxPath}}" value="{{c.hp.max}}" class="lac-max" {{#unless c.isGM}}readonly{{/unless}}>{{else}}<b class="lac-max">{{c.hp.max}}</b>{{/if}}
+          <button type="button" class="resource-control" data-resource="resources.hp" data-delta="1" aria-label="+1">+</button>
+        </div>
+      </div>
+      <div class="lac-gauge lac-mp {{#if c.mp.none}}is-empty{{/if}}">
+        <span class="lac-gauge-label">MP</span>
+        <div class="lac-bar"><div class="lac-bar-fill" style="width: {{c.mp.percent}}%"></div><div class="lac-bar-shine"></div></div>
+        <div class="lac-gauge-num">
+          <button type="button" class="resource-control" data-resource="resources.mp" data-delta="-1" aria-label="−1">−</button>
+          <input class="lac-hp-input" type="text" name="system.resources.mp.value" value="{{c.mp.value}}" data-current="{{c.mp.value}}" data-dtype="Number">
+          <span>/</span>
+          {{#if c.mp.maxPath}}<input type="number" name="{{c.mp.maxPath}}" value="{{c.mp.max}}" class="lac-max" {{#unless c.isGM}}readonly{{/unless}}>{{else}}<b class="lac-max">{{c.mp.max}}</b>{{/if}}
+          <button type="button" class="resource-control" data-resource="resources.mp" data-delta="1" aria-label="+1">+</button>
+        </div>
+      </div>
+
+      <div class="lac-quick">
+        {{#each c.quickStats as |stat|}}
+          {{#if stat.roll}}
+            <button type="button" class="lac-quick-stat rollable" data-roll="initiative" title="{{localize 'LA.Initiative'}}"><i class="fas {{stat.icon}}" aria-hidden="true"></i><span><small>{{stat.label}}</small><b>{{stat.value}}</b></span></button>
+          {{else}}
+            <div class="lac-quick-stat lac-q-{{stat.key}}" {{#if stat.hint}}title="{{stat.hint}}"{{/if}}><i class="fas {{stat.icon}}" aria-hidden="true"></i><span><small>{{stat.label}}</small><b>{{stat.value}}</b></span></div>
+          {{/if}}
+        {{/each}}
+        <div class="lac-hero-tools">
+          {{#if c.isGM}}<label class="lac-boss-switch" title="{{localize 'LA.Creature.BossHint'}}"><input type="checkbox" class="lac-boss-toggle" {{checked c.isBoss}}><span><i class="fas fa-dragon" aria-hidden="true"></i> {{localize "LA.Creature.BossToggle"}}</span></label>{{/if}}
+          {{#if c.editable}}<button type="button" class="lac-heal-full" title="{{localize 'LA.Creature.RestoreHint'}}"><i class="fas fa-redo" aria-hidden="true"></i></button>{{/if}}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="sheet-body lac-body">
+    <div class="lac-columns">
+
+      {{!-- ══ Left column: numbers ══ --}}
+      <aside class="lac-side">
+        {{#if c.isAeon}}
+          <section class="lac-panel lac-aeon-note">
+            <h2><i class="fas fa-gem" aria-hidden="true"></i>{{localize "LA.Attributes"}}</h2>
+            <p>{{localize "LA.Creature.AeonNoAttributes"}}</p>
+            <div class="lac-affinity" data-type="{{c.aeon.affinityKey}}"><small>{{localize "LA.Affinity"}}</small><b>{{c.aeon.affinity}}</b></div>
+          </section>
+        {{else}}
+          <section class="lac-panel lac-attributes">
+            <h2><i class="fas fa-dice-d20" aria-hidden="true"></i>{{localize "LA.Attributes"}}</h2>
+            <div class="lac-attr-grid">
+              {{#each c.attributes as |attr|}}
+                <button type="button" class="lac-attr rollable" data-roll="attribute" data-key="{{attr.key}}" data-tone="{{attr.tone}}" title="{{attr.hint}}">
+                  <span class="lac-attr-abbr">{{attr.abbr}}</span>
+                  <span class="lac-attr-mod">{{attr.modifierLabel}}</span>
+                  <span class="lac-attr-name">{{attr.label}}</span>
+                  <span class="lac-attr-score">{{attr.score}}</span>
+                </button>
+              {{/each}}
+            </div>
+            <p class="lac-foot">{{localize "LA.Creature.AttributeHelp"}}</p>
+          </section>
+        {{/if}}
+
+        <section class="lac-panel lac-defences">
+          <h2><i class="fas fa-shield-alt" aria-hidden="true"></i>{{localize "LA.Defenses"}}</h2>
+          <div class="lac-def-grid">
+            {{#each c.defences as |def|}}<div class="lac-def lac-def-{{def.key}}"><small>{{def.label}}</small><b>{{def.value}}</b>{{#if def.sub}}<em>{{def.sub}}</em>{{/if}}</div>{{/each}}
+          </div>
+          <div class="lac-break">
+            <div class="lac-break-head"><span>{{localize "LA.BreakGauge"}}</span><b>{{c.gauge}}/5 · {{c.gaugePenalty}}</b></div>
+            <div class="lac-break-steps">{{#each c.gaugeSteps as |step|}}{{#if step.step}}<button type="button" class="lac-gauge-step {{#if step.active}}on{{/if}} {{#if step.bottom}}bottom{{/if}}" data-step="{{step.step}}" aria-label="{{step.step}}"></button>{{/if}}{{/each}}</div>
+          </div>
+        </section>
+
+        <section class="lac-panel lac-protections">
+          <h2><i class="fas fa-fire-alt" aria-hidden="true"></i>{{localize "LA.Creature.Protections"}}</h2>
+          <div class="lac-dr-line"><span>{{localize "LA.Creature.DR"}}</span><b>{{c.dr}}</b>{{#if c.block}}<span class="lac-blockline" title="{{localize 'LA.Creature.Block'}}"><i class="fas fa-shield-alt" aria-hidden="true"></i> {{c.block}}</span>{{/if}}{{#if c.parry}}<span class="lac-blockline" title="{{localize 'LA.Creature.Parry'}}"><i class="fas fa-khanda" aria-hidden="true"></i> {{c.parry}}</span>{{/if}}</div>
+          {{#each c.protections as |group|}}
+            <div class="lac-prot lac-prot-{{group.cls}}">
+              <span class="lac-prot-label"><i class="fas {{group.icon}}" aria-hidden="true"></i>{{group.label}}</span>
+              <div class="lac-chips">{{#each group.entries as |entry|}}<span class="lac-chip" data-type="{{entry.type}}" {{#if entry.conditional}}title="{{localize 'LA.Creature.Conditional'}}"{{/if}}>{{entry.label}}{{#if entry.conditional}}*{{/if}}</span>{{else}}<span class="lac-none">—</span>{{/each}}</div>
+            </div>
+          {{/each}}
+          <button type="button" class="apply-damage lac-damage-button"><i class="fas fa-burst" aria-hidden="true"></i> {{localize "LA.ApplyDamage"}}</button>
+          <p class="lac-foot">{{localize "LA.Creature.DamageAutoHint"}}</p>
+        </section>
+
+        {{#if (or c.senses c.languages)}}
+        <section class="lac-panel lac-senses">
+          {{#if c.senses}}<div><small><i class="fas fa-eye" aria-hidden="true"></i> {{localize "LA.Creature.Senses"}}</small><p>{{c.senses}}</p></div>{{/if}}
+          {{#if c.languages}}<div><small><i class="fas fa-language" aria-hidden="true"></i> {{localize "LA.Creature.Languages"}}</small><p>{{c.languages}}</p></div>{{/if}}
+        </section>
+        {{/if}}
+
+        {{#if c.skills.length}}
+        <section class="lac-panel lac-skills">
+          <h2><i class="fas fa-star" aria-hidden="true"></i>{{localize "LA.Skills"}}</h2>
+          <div class="lac-skill-list">{{#each c.skills as |skill|}}<button type="button" class="rollable lac-skill" data-roll="npc-skill" data-label="{{skill.label}}" data-bonus="{{skill.bonus}}" title="{{localize 'LA.RollSkill'}}"><span>{{skill.label}}</span><b>{{skill.value}}</b></button>{{/each}}</div>
+        </section>
+        {{/if}}
+      </aside>
+
+      {{!-- ══ Right column: what it does ══ --}}
+      <div class="lac-main">
+        <section class="lac-panel lac-actions">
+          <h2><i class="fas fa-khanda" aria-hidden="true"></i>{{localize "LA.Creature.Actions"}}</h2>
+          {{#each c.attacks as |atk|}}
+            <div class="item lac-attack" data-item-id="{{atk.id}}">
+              <button type="button" class="item-roll lac-attack-icon" title="{{localize 'LA.Creature.AttackNow'}}"><img src="{{atk.img}}" alt=""></button>
+              <div class="lac-attack-name"><button type="button" class="item-edit lac-link">{{atk.name}}</button><small>{{atk.modeLabel}}{{#if atk.count}} · {{atk.count}}{{/if}}</small></div>
+              <div class="lac-attack-hit"><small>{{localize "LA.Creature.ToHit"}}</small><b>{{atk.attack}}</b></div>
+              <div class="lac-attack-dmg" data-type="{{atk.type}}"><small>{{localize "LA.Damage"}}</small><b>{{atk.damage}}</b><em>{{atk.typeLabel}}</em></div>
+              <button type="button" class="item-roll lac-go" title="{{localize 'LA.Creature.AttackNow'}}"><i class="fas fa-dice-d20" aria-hidden="true"></i></button>
+            </div>
+          {{else}}<p class="lac-empty">{{localize "LA.Creature.NoAttacks"}}</p>{{/each}}
+        </section>
+
+        {{#if c.abilities.length}}
+        <section class="lac-panel lac-abilities">
+          <h2><i class="fas fa-bolt" aria-hidden="true"></i>{{#if c.isAeon}}{{localize "LA.AeonTraitsAndUltimate"}}{{else}}{{localize "LA.Creature.Abilities"}}{{/if}}</h2>
+          {{#each c.abilities as |ab|}}
+            <article class="item lac-ability lac-kind-{{ab.kind}}" data-item-id="{{ab.id}}">
+              {{#if ab.rollable}}<button type="button" class="item-roll lac-ability-icon" title="{{localize 'LA.Roll'}}"><img src="{{ab.img}}" alt=""></button>{{else}}<span class="lac-ability-icon"><img src="{{ab.img}}" alt=""></span>{{/if}}
+              <div class="lac-ability-text">
+                <header><button type="button" class="item-edit lac-link">{{ab.name}}</button><span class="lac-kind">{{ab.kindLabel}}</span>{{#if @root.c.editable}}<button type="button" class="item-delete lac-del" title="{{localize 'LA.Delete'}}"><i class="fas fa-trash-alt" aria-hidden="true"></i></button>{{/if}}</header>
+                {{#if ab.description}}<p>{{ab.description}}</p>{{/if}}
+              </div>
+            </article>
+          {{/each}}
+        </section>
+        {{/if}}
+
+        {{#if c.spells.length}}
+        <section class="lac-panel lac-spells">
+          <h2><i class="fas fa-hat-wizard" aria-hidden="true"></i>{{localize "LA.Spells"}}<span class="lac-h-aside">{{localize "LA.Spellcraft"}} {{c.spellcraft}}</span></h2>
+          {{#each c.spells as |spell|}}
+            <div class="item lac-spell lac-expand" data-item-id="{{spell.id}}">
+              <button type="button" class="item-roll lac-spell-icon" title="{{localize 'LA.CastSpell'}}"><img src="{{spell.img}}" alt=""></button>
+              <div class="lac-spell-name"><b>{{spell.name}}</b><small>{{spell.school}}{{#if spell.action}} · {{spell.action}}{{/if}}{{#if spell.range}} · {{spell.range}}{{/if}}</small></div>
+              <span class="lac-mp-cost">{{spell.mp}} <i>MP</i></span>
+              <button type="button" class="item-roll lac-go" title="{{localize 'LA.CastSpell'}}"><i class="fas fa-magic" aria-hidden="true"></i></button>
+              {{#if spell.description}}<p class="lac-spell-desc">{{spell.description}}</p>{{/if}}
+            </div>
+          {{/each}}
+        </section>
+        {{/if}}
+
+        {{#if c.performances.length}}
+        <section class="lac-panel lac-spells">
+          <h2><i class="fas fa-music" aria-hidden="true"></i>{{localize "LA.Performances"}}</h2>
+          {{#each c.performances as |perf|}}
+            <div class="item lac-spell lac-expand" data-item-id="{{perf.id}}">
+              <button type="button" class="item-roll lac-spell-icon" title="{{localize 'LA.UsePerformance'}}"><img src="{{perf.img}}" alt=""></button>
+              <div class="lac-spell-name"><b>{{perf.name}}</b></div>
+              <span></span>
+              <button type="button" class="item-roll lac-go" title="{{localize 'LA.UsePerformance'}}"><i class="fas fa-music" aria-hidden="true"></i></button>
+              {{#if perf.description}}<p class="lac-spell-desc">{{perf.description}}</p>{{/if}}
+            </div>
+          {{/each}}
+        </section>
+        {{/if}}
+
+        {{#if c.techniques.length}}
+        <section class="lac-panel lac-techniques">
+          <h2><i class="fas fa-scroll" aria-hidden="true"></i>{{localize "LA.Technicks"}}</h2>
+          <div class="lac-tech-list">{{#each c.techniques as |tech|}}<span class="item lac-tech" data-item-id="{{tech.id}}" title="{{tech.description}}"><button type="button" class="item-edit lac-link">{{tech.name}}</button></span>{{/each}}</div>
+        </section>
+        {{/if}}
+
+        <section class="lac-panel lac-gear">
+          <h2><i class="fas fa-suitcase" aria-hidden="true"></i>{{localize "LA.Creature.Equipment"}}</h2>
+          {{#if c.gear.length}}
+          <div class="lac-gear-grid">
+            {{#each c.gear as |item|}}
+              <div class="item lac-gear-card {{#if item.equipped}}equipped{{/if}}" data-item-id="{{item.id}}" title="{{item.description}}">
+                <button type="button" class="item-edit lac-gear-icon"><img src="{{item.img}}" alt="">{{#if (gt item.quantity 1)}}<span class="lac-qty">×{{item.quantity}}</span>{{/if}}</button>
+                <div><b>{{item.name}}</b><small>{{item.typeLabel}}{{#if item.detail}} · {{item.detail}}{{/if}}</small></div>
+                {{#if item.equipped}}<span class="lac-eq" title="{{localize 'LA.Equipped'}}">E</span>{{/if}}
+              </div>
+            {{/each}}
+          </div>
+          {{else}}<p class="lac-empty">{{localize "LA.Creature.NoGear"}}</p>{{/if}}
+          {{#if c.hasDrops}}
+          <div class="lac-drops">
+            {{#if c.loot.length}}<div class="lac-drop-row"><span class="lac-drop-label"><i class="fas fa-gem" aria-hidden="true"></i> {{localize "LA.Creature.Loot"}}</span><div class="lac-chips">{{#each c.loot as |drop|}}<span class="lac-drop" data-rarity="{{drop.rarity}}">{{drop.name}}{{#if drop.chance}} <i>{{drop.chance}}%</i>{{/if}}</span>{{/each}}</div></div>{{/if}}
+            {{#if c.steal.length}}<div class="lac-drop-row"><span class="lac-drop-label"><i class="fas fa-hand-holding" aria-hidden="true"></i> {{localize "LA.Creature.Steal"}}</span><div class="lac-chips">{{#each c.steal as |drop|}}<span class="lac-drop" data-rarity="{{drop.rarity}}">{{drop.name}}{{#if drop.chance}} <i>{{drop.chance}}%</i>{{/if}}</span>{{/each}}</div></div>{{/if}}
+          </div>
+          {{/if}}
+        </section>
+
+        <section class="lac-panel lac-status">
+          <h2><i class="fas fa-skull-crossbones" aria-hidden="true"></i>{{localize "LA.StatusEffects"}}</h2>
+          <div class="lac-status-row">
+            {{#each c.effects as |effect|}}<span class="lac-effect" data-effect-id="{{effect.id}}" title="{{effect.name}}"><img src="{{effect.img}}" alt=""><span>{{effect.name}}</span>{{#if @root.c.editable}}<button type="button" class="active-effect-delete" title="{{localize 'LA.RemoveEffect'}}"><i class="fas fa-times" aria-hidden="true"></i></button>{{/if}}</span>{{else}}<span class="lac-none">{{localize "LA.Creature.NoStatus"}}</span>{{/each}}
+          </div>
+          {{#if c.editable}}<div class="lac-status-add"><select name="ruleStatus"><option value="">{{localize "LA.ChooseStatus"}}</option>{{#each c.statusOptions as |status|}}<option value="{{status.id}}">{{status.label}}</option>{{/each}}</select><button type="button" class="la-apply-status">{{localize "LA.ApplyStatus"}}</button></div>{{/if}}
+        </section>
+
+        {{#if c.description}}
+        <section class="lac-panel lac-lore">
+          <h2><i class="fas fa-feather-alt" aria-hidden="true"></i>{{localize "LA.Description"}}</h2>
+          <p>{{c.description}}</p>
+          {{#if c.sourcePage}}<small class="lac-source">Rules Cyclopedia p. {{c.sourcePage}}</small>{{/if}}
+        </section>
+        {{/if}}
+
+        {{#if c.isAeon}}
+        <details class="lac-panel lac-progression">
+          <summary><i class="fas fa-chart-line" aria-hidden="true"></i>{{localize "LA.AeonProgression"}}</summary>
+          <p class="lac-foot">{{localize "LA.AeonProgressionHint"}}</p>
+          <div class="lac-table-wrap"><table>
+            <thead><tr><th>{{localize "LA.Creature.SummonerShort"}}</th><th>HP</th><th>MP</th><th>{{localize "LA.Creature.ToHit"}}</th><th>{{localize "LA.Damage"}}</th><th>Ref</th><th>Fort</th><th>Will</th><th>DR</th><th>{{localize "LA.Creature.Unlocks"}}</th></tr></thead>
+            <tbody>{{#each c.aeon.rows as |row|}}<tr class="{{#if row.current}}current{{/if}}"><td>{{row.level}}</td><td>{{row.hp}}</td><td>{{row.mp}}</td><td>+{{row.attack}}</td><td>{{row.damage}}</td><td>{{row.ref}}/{{row.flatFootedRef}}</td><td>{{row.fort}}</td><td>{{row.will}}</td><td>{{row.dr}}</td><td class="lac-unlocks">{{row.spells}}{{#if (and row.spells row.technicks)}} · {{/if}}{{row.technicks}}</td></tr>{{/each}}</tbody>
+          </table></div>
+        </details>
+        {{/if}}
+      </div>
+    </div>
+  </section>
+</form>

@@ -222,7 +222,8 @@ function makeAdversaryActor(packName, entry, equipageCatalog, technickCatalog, t
       immunities: entry.immunities ?? [], resistances: entry.resistances ?? [], weaknesses: entry.weaknesses ?? [],
       skills: entry.skills ?? [], attacks: entry.attacks ?? [], abilities: entry.abilities ?? [],
       spells: entry.spells ?? [], performances: entry.performances ?? [],
-      equipped: entry.equipped || "", loot: entry.loot || "", steal: entry.steal || "", sourcePage: entry.sourcePage
+      equipped: entry.equipped || "", loot: entry.loot || "", steal: entry.steal || "", sourcePage: entry.sourcePage,
+      block: entry.block || "", parry: entry.parry || ""
     }
   };
   const tokenSize = ({ fine: 0.25, diminutive: 0.5, tiny: 0.5, small: 1, medium: 1, large: 2, huge: 3, gargantuan: 4, colossal: 6 })[entry.size] ?? 1;

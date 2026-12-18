@@ -239,7 +239,7 @@
     "weaknesses": [
       "Cold"
     ],
-    "languages": "Draconic Iconic dragons of Val’daera’s skies, often used in heraldry to symbolize majesty.",
+    "languages": "Draconic",
     "attributes": {
       "str": 25,
       "agi": 16,
@@ -470,7 +470,7 @@
       "Blunt"
     ],
     "weaknesses": [],
-    "languages": "Draconic Dreaded dragons of the Badlands, awakening from long slumbers to lay waste to cities in hunger.",
+    "languages": "Draconic",
     "attributes": {
       "str": 33,
       "agi": 10,
@@ -589,7 +589,7 @@
       "Blunt"
     ],
     "weaknesses": [],
-    "languages": "Draconic Majestic and regal, these azure dragons are prized above all by the dragoneers of Akarta.",
+    "languages": "Draconic",
     "attributes": {
       "str": 31,
       "agi": 10,
@@ -720,7 +720,7 @@
     "weaknesses": [
       "Fire"
     ],
-    "languages": "Draconic Ancient dragons of the Jorunheim Tundra, where their immense hunger is matched only by the land’s savage bounty.",
+    "languages": "Draconic",
     "attributes": {
       "str": 41,
       "agi": 8,
@@ -857,7 +857,7 @@
       "Slashing*"
     ],
     "weaknesses": [],
-    "languages": "Draconic Vast and ancient, their shells are often mistaken for sea stacks or islands—until the “land” begins to move. Pity those who anchor too close.",
+    "languages": "Draconic",
     "attributes": {
       "str": 36,
       "agi": 10,

@@ -1,7 +1,7 @@
 import { playSpellAnimation } from "./animations.mjs";
 import { buildDamageApplication, postDamageRoll } from "./damage-chat.mjs";
 import { resolveItemIcon } from "./item-icons.mjs";
-import { canonicalRuleStatus, createRuleStatus, statusRollFormula } from "./status-effects.mjs";
+import { actorImmuneToStatus, canonicalRuleStatus, createRuleStatus, statusRollFormula } from "./status-effects.mjs";
 
 const SYSTEM_ID = "last-arc-analogue";
 
@@ -492,7 +492,8 @@ async function applyCondition(target, caster, spell, condition, rounds = 0, chan
   const statusImmune = checkImmunity && target.system.combat?.equipmentAllStatusImmunities && !["curse", "curses"].includes(normalizedStatus);
   const mindEffectImmune = checkImmunity && target.system.combat?.equipmentMindEffectImmunity
     && ["charm", "charmed", "confused", "fear", "muddle", "sleeping"].includes(normalizedStatus);
-  if (statusImmune || mindEffectImmune || (checkImmunity && (immunities.includes("all") || immunities.includes(normalizedStatus) || (normalizedStatus === "cursed" && immunities.includes("curse"))))) return false;
+  const ruleImmune = checkImmunity && !["curse", "curses", "cursed"].includes(normalizedStatus) && actorImmuneToStatus(target, normalizedStatus);
+  if (ruleImmune || statusImmune || mindEffectImmune || (checkImmunity && (immunities.includes("all") || immunities.includes(normalizedStatus) || (normalizedStatus === "cursed" && immunities.includes("curse"))))) return false;
   if (["blinded", "confused", "agony", "exhaustion", "misfortune", "withering", "dim", "doom", "diseased", "drenched", "oiled", "paralysed", "petrified", "poisoned", "silenced", "sleeping", "slowed", "toad", "zombified"].includes(ruleStatus)) {
     await createRuleStatus(target, ruleStatus, {
       origin: caster.uuid,

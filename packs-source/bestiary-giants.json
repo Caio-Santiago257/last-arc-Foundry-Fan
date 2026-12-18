@@ -29,7 +29,7 @@
     "weaknesses": [
       "Fire"
     ],
-    "languages": "Giant Foul-smelling lurkers of bogs and swamps, ambushing prey from the mire.",
+    "languages": "Giant",
     "attributes": {
       "str": 18,
       "agi": 14,
@@ -132,7 +132,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Giant Savage and violent, these hulking brutes often join orcs and goblins in inland raids.",
+    "languages": "Giant",
     "attributes": {
       "str": 21,
       "agi": 8,
@@ -152,9 +152,9 @@
     ],
     "skills": [
       {
-        "name": "Handed",
+        "name": "1-handed",
         "bonus": 18,
-        "key": ""
+        "key": "one-handed"
       },
       {
         "name": "Athletics",
@@ -232,7 +232,7 @@
       "Slashing"
     ],
     "weaknesses": [],
-    "languages": "Giant Mountain-dwelling brutes that skulk along cliffside paths, waiting to strike unwary prey.",
+    "languages": "Giant",
     "attributes": {
       "str": 25,
       "agi": 12,
@@ -339,7 +339,7 @@
       "Holy"
     ],
     "weaknesses": [],
-    "languages": "Giant To meet a cyclops’s gaze is to invite ruin—a curse whispered through ancient tales.",
+    "languages": "Giant",
     "attributes": {
       "str": 30,
       "agi": 14,
@@ -449,7 +449,7 @@
     "weaknesses": [
       "Fire"
     ],
-    "languages": "Giant Dubbed abominable snowmen, these towering brutes may seem jolly—until it’s far too late.",
+    "languages": "Giant",
     "attributes": {
       "str": 28,
       "agi": 14,
@@ -563,7 +563,7 @@
       "Fire"
     ],
     "weaknesses": [],
-    "languages": "Giant Enormous and blood-rune-covered, this powerful giant resists magick’s touch.",
+    "languages": "Giant",
     "attributes": {
       "str": 39,
       "agi": 14,
@@ -693,7 +693,7 @@
     "weaknesses": [
       "Fire"
     ],
-    "languages": "Giant Ancient giants of Jorunheim’s northern wastes, a looming threat to dwarves. Some say they’re kin to the mythic Nephilim.",
+    "languages": "Giant",
     "attributes": {
       "str": 40,
       "agi": 9,

@@ -24,7 +24,7 @@
     "immunities": [],
     "resistances": [],
     "weaknesses": [],
-    "languages": "Elven, Sylvan Once benevolent faeries, now marked by a menacing, eerie glow.",
+    "languages": "Elven, Sylvan",
     "attributes": {
       "str": 5,
       "agi": 19,
@@ -67,6 +67,11 @@
         "name": "Perception",
         "bonus": 8,
         "key": "perception"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 8,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -148,7 +153,7 @@
       "Dark",
       "Fire"
     ],
-    "languages": "Sylvan Small, plant-like fae that emit ear-piercing shrieks before fleeing when spooked.",
+    "languages": "Sylvan",
     "attributes": {
       "str": 11,
       "agi": 18,
@@ -252,7 +257,7 @@
     "weaknesses": [
       "Fire"
     ],
-    "languages": "Common, Elven, Sylvan Generous faeries of the Lowlands, known to aid those pure of heart.",
+    "languages": "Common, Elven, Sylvan",
     "attributes": {
       "str": 3,
       "agi": 21,
@@ -300,6 +305,11 @@
         "name": "Perception",
         "bonus": 9,
         "key": "perception"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 9,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -380,7 +390,7 @@
     "weaknesses": [
       "Fire"
     ],
-    "languages": "Sylvan Said to be fallen druids, they defend the Faewood even in death.",
+    "languages": "Sylvan",
     "attributes": {
       "str": 10,
       "agi": 19,
@@ -423,6 +433,11 @@
         "name": "Persuasion",
         "bonus": 11,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 15,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -501,7 +516,7 @@
     "weaknesses": [
       "Dark"
     ],
-    "languages": "Sylvan Sacred fae of Val’ daera, revered as symbols of purity and grace.",
+    "languages": "Sylvan",
     "attributes": {
       "str": 18,
       "agi": 16,
@@ -551,6 +566,11 @@
         "name": "Perception",
         "bonus": 13,
         "key": "perception"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 18,
+        "key": "spellcraft"
       },
       {
         "name": "Survival",
@@ -622,7 +642,7 @@
       "Dark",
       "Fire"
     ],
-    "languages": "Sylvan Higher fae who guard and guide the Faewood with unseen grace.",
+    "languages": "Sylvan",
     "attributes": {
       "str": 10,
       "agi": 21,
@@ -670,6 +690,11 @@
         "name": "Persuasion",
         "bonus": 12,
         "key": "persuasion"
+      },
+      {
+        "name": "Spellcraft",
+        "bonus": 21,
+        "key": "spellcraft"
       },
       {
         "name": "Stealth",
@@ -857,7 +882,7 @@
     "weaknesses": [
       "Slashing"
     ],
-    "languages": "Elven, Sylvan In their final days, some druids enter a deep trance, allowing the Faewood to consume their bodies. What emerges is one of nature’s mightiest protectors.",
+    "languages": "Elven, Sylvan",
     "attributes": {
       "str": 29,
       "agi": 8,
